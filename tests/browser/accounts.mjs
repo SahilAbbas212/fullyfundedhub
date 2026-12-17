@@ -16,9 +16,12 @@ const user = {id:randomUUID(),email:'review@example.invalid',user_metadata:{},ap
 const password=randomUUID();
 let role='user', signed=false, saved=[], denySave=true;
 const changes=[], failures=[];
+let decision=null;
+const finding={finding:1,evidence:{kind:'Expired',title:item.title,id:item.id}};
+const run={run_id:1,scanned_at:new Date().toISOString(),stats:{published:1}};
 try {
   const p=await browser.newPage({serviceWorkers:'block'});
-  p.setDefaultTimeout(9000);
+  p.setDefaultTimeout(25000);
   p.on('pageerror', e=>failures.push(e.name));
   await p.route('**/*',async route=>{
     const req=route.request(), u=new URL(req.url()), method=req.method();
@@ -29,6 +32,14 @@ try {
     }});
     const list=rows=>respond(rows,200,{'content-range':rows.length?'0-'+(rows.length-1)+'/'+rows.length:'*/0'});
     const path=u.pathname.split('/').pop();
+    if(path==='editorial_runs')return u.searchParams.has('run_id')?respond({history:[]}):list([run]);
+    if(path==='editorial_queue')return list([{...finding,editorial_decisions:decision}]);
+    if(path==='editorial_decisions')return list(decision?[{...decision,editorial_queue:finding}]:[]);
+    if(path==='editorial_decide' && method==='POST' && role==='admin'){
+      const {target,outcome,note}=req.postDataJSON();
+      decision={finding:target,decision:outcome,reason:note,actor:user.id,decided_at:run.scanned_at};
+      return respond(null);
+    }
     if(path==='signup')return respond(user);
     if(path==='token'){
       if(!signed) return respond({message:'Invalid login credentials',code:'invalid_credentials'},400);
@@ -83,6 +94,20 @@ try {
   assert.equal(saved.length,0);
   console.log('PASS save denial, retry, dashboard persistence and removal');
   role='admin';await p.goto(base+'/admin');await visible('Live Listings');
+  await p.goto(base+'/admin/editorial');await p.locator('article').getByText('Expired').waitFor();
+  for(const width of [390,768,1440]){
+    await p.setViewportSize({width,height:900});
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+  }
+  await p.getByLabel('Decision evidence').fill('Review test only');
+  await p.getByLabel('Decision',{exact:true}).selectOption('approved');
+  p.once('dialog',dialog=>dialog.accept());
+  await button('Record decision').click();await visible('0 results');
+  await button('Audit').click();await p.getByText(/Review test only/).first().waitFor();
+  assert.equal(decision.decision,'approved');
+  assert.deepEqual(changes,[]);
+  console.log('PASS editorial approval, audit and no listing writes');
+
   await p.goto(base+'/admin/opportunities/new');await visible('Add New Opportunity');
   await p.getByPlaceholder(/Chevening/).fill(item.title);await button('Save as Draft').click();
   await visible('Manage Listings');

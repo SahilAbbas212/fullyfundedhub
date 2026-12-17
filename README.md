@@ -57,3 +57,7 @@ Built by a student, for students, this platform cuts through the noise to provid
 ```bash
 git clone [https://github.com/SahilAbbas212/fullyfundedhub.git](https://github.com/SahilAbbas212/fullyfundedhub.git)
 cd fullyfundedhub
+
+### Editorial operations
+
+[Admin workflow, verification rules, activation and recovery](editorial/operations.md)

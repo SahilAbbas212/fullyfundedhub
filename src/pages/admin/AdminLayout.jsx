@@ -5,6 +5,7 @@ import { LayoutDashboard, Briefcase, Inbox, FileText, Mail, Plus, ArrowLeft, Shi
 
 const navItems = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/admin/editorial', label: 'Editorial', icon: Shield },
   { to: '/admin/opportunities', label: 'Listings', icon: Briefcase },
   { to: '/admin/opportunities/new', label: 'Add Opportunity', icon: Plus },
   { to: '/admin/submissions', label: 'Submissions', icon: Inbox },
