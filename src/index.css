@@ -291,3 +291,58 @@
 
 
 
+
+/* Student tools and discovery */
+:root { --muted-foreground: 218 20% 73%; }
+:focus-visible { outline: 3px solid #66efda; outline-offset: 4px; }
+.eyebrow {font: 650 .72rem/1.6 var(--font-body);letter-spacing:.17em;text-transform:uppercase;color:#65e3ce}
+.atlas-hero {background:radial-gradient(ellipse at 80% 32%,#15385370,transparent 58%),linear-gradient(130deg,#101930,#0b1122 64%);border-bottom:1px solid #ffffff16}
+.atlas-grid,.atlas-strip {max-width:1230px;margin:auto;display:grid;align-items:center;padding:0 32px}
+.atlas-grid {grid-template-columns:1.05fr 1fr;min-height:560px;padding-block:42px}
+.atlas-grid h1 {font:700 clamp(3.6rem,6.6vw,6rem)/1.05 var(--font-heading);letter-spacing:-.055em;margin:22px 0}
+.atlas-grid em {color:#61e4cc}
+.atlas-grid form:focus-within {box-shadow:0 0 0 2px #69ebdb;border-radius:16px}
+.atlas-art {position:relative;animation:atlas-arrive 850ms ease-out both}
+.atlas-art img {width:100%;filter:drop-shadow(0 20px 38px #0004)}
+@keyframes atlas-arrive {from{opacity:.15;transform:translateY(12px) rotate(-5deg)}}
+.atlas-strip {grid-template-columns:1fr 1fr 1.2fr;gap:24px;padding-block:25px;border-top:1px solid #ffffff18;font-size:.91rem;color:#c8d2e2}
+.atlas-strip div,.atlas-strip a {display:flex;align-items:center;gap:16px}
+.atlas-strip strong {font-size:2rem;color:white;font-variant-numeric:tabular-nums}
+.atlas-strip a {justify-self:end;color:#62e8d0;font-weight:600}
+.planner-tabs,.notice,.plan-action {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.planner-tabs {margin:24px 0;gap:4px;border-bottom:1px solid #ffffff22}
+.planner-tabs button {padding:12px 16px;border-bottom:2px solid transparent}
+.planner-tabs button[aria-pressed=true]{border-color:#61e4cc;color:#61e4cc}
+.planner-body {display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
+.planner-panel,.planner-card,.comparison,.notice,.dashboard-links a {border:1px solid #ffffff1c;border-radius:20px;background:linear-gradient(125deg,#172540,#101930);padding:24px;overflow-wrap:anywhere}
+.planner-panel {display:grid;gap:18px;min-width:0}
+.planner-panel select,.planner-panel input,.planner-card select {min-width:0;max-width:100%;color-scheme:dark}
+.planner-panel option,.planner-card option {color:#fafafa;background:#152039}
+.plan-action {padding:10px 14px;border:1px solid #a2cfff40;border-radius:12px;min-height:44px;font-size:.88rem;width:fit-content}
+.plan-action:hover,.plan-action[aria-pressed=true] {background:#14433f;color:#84ffe3}
+.plan-action:disabled {opacity:.5}
+.notice {margin-top:20px;border-color:#f4c86f66;color:#ffdf94}
+.notice button {text-align:left}
+.comparison {overflow:auto;padding:0}
+.comparison table {min-width:100%;text-align:left;font-size:.92rem}
+.comparison td,.comparison th {min-width:215px;vertical-align:top;border-bottom:1px solid #ffffff22;padding:18px}
+.comparison th:first-child {min-width:115px;color:#90ebdb}
+.dashboard-links {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.dashboard-links a {color:#80ecd6;transition:transform .2s}
+.dashboard-links a:hover{transform:translateY(-3px)}
+.dashboard-links span {display:block;color:white;font:700 1.45rem var(--font-heading);margin-bottom:10px}
+@media(max-width:900px){
+ .atlas-grid,.planner-body {grid-template-columns:minmax(0,1fr)}
+ .atlas-grid {min-height:0;position:relative;padding:56px 22px 36px}
+ .atlas-art {position:absolute;width:54%;top:-2%;right:-11%;opacity:.25;animation:none;mask-image:linear-gradient(260deg,black,transparent)}
+ .atlas-grid h1 {font-size:clamp(3rem,10vw,5.4rem)}
+ .atlas-strip {grid-template-columns:1fr 1fr;padding:20px 22px;gap:16px;font-size:.82rem}
+ .atlas-strip div {align-items:start;flex-direction:column;gap:1px}
+ .atlas-strip a {grid-column:1/-1;justify-self:start}
+ .dashboard-links {grid-template-columns:1fr}
+ .planner-tabs button {font-size:.82rem;padding:11px 6px}
+ .planner-panel,.planner-card {padding:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

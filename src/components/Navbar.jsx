@@ -18,6 +18,7 @@ export default function Navbar() {
 
   const navLinks = [
     { label: 'Opportunities', to: '/opportunities' },
+    { label: 'Planner', to: '/planner' },
     { label: 'Blog', to: '/blog' },
     { label: 'About', to: '/about' },
     { label: 'Contact', to: '/contact' },
@@ -30,6 +31,9 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
   const handleLogout = async () => {
     await logout();
     window.location.href = '/';
@@ -57,7 +61,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1 lg:gap-4 lg:ml-10">
+          <div className="hidden xl:flex items-center gap-1 lg:gap-4 lg:ml-10">
             {navLinks.map((link) => {
               const active = isActive(link.to);
               return (
@@ -82,7 +86,7 @@ export default function Navbar() {
           </div>
 
           {/* Desktop Auth/Admin Actions */}
-          <div className="hidden md:flex items-center gap-1 lg:gap-2 flex-shrink-0">
+          <div className="hidden xl:flex items-center gap-1 lg:gap-2 flex-shrink-0">
             {loading ? null : user ? (
               <>
                 <Link
@@ -126,9 +130,9 @@ export default function Navbar() {
 
           {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden p-2 text-foreground"
+            className="xl:hidden p-2 text-foreground"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen} aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -142,7 +146,7 @@ export default function Navbar() {
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="md:hidden overflow-hidden border-t border-white/5"
+              className="xl:hidden overflow-hidden border-t border-white/5"
             >
               <div className="flex flex-col gap-1 py-4">
                 {navLinks.map((link, i) => {

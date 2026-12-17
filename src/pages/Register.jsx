@@ -10,6 +10,7 @@ import { getAuthErrorMessage } from "@/lib/authErrors";
 import { useResendCooldown } from "@/lib/useResendCooldown";
 import AuthLayout from "@/components/AuthLayout";
 import GoogleIcon from "@/components/GoogleIcon";
+import { returnPath } from "@/lib/returnPath";
 import SEO from "@/components/SEO";
 
 export default function Register() {
@@ -25,7 +26,7 @@ export default function Register() {
   const [resendLoading, setResendLoading] = useState(false);
   const { secondsLeft, start, isActive } = useResendCooldown(45);
 
-  const nextUrl = new URLSearchParams(window.location.search).get("next") || "/";
+  const nextUrl = returnPath(window.location.search, window.location.origin);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

@@ -1,7 +1,7 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useRef } from 'react';
 import { supabase } from '@/api/supabaseClient';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -12,28 +12,33 @@ export const AuthProvider = ({ children }) => {
   const [authChecked, setAuthChecked] = useState(false);
   const [appPublicSettings, setAppPublicSettings] = useState(null); // No longer used, kept for compatibility
 
-  useEffect(() => {
-    // Check for an existing session on load
-    checkUserAuth();
+  const authRevision = useRef(0);
 
-    // Listen for auth state changes (login, logout, token refresh)
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session?.user) {
-        await loadUserWithRole(session.user);
-      } else {
+  useEffect(() => {
+    // INITIAL_SESSION also fires on startup. Leave the auth callback before querying profiles.
+    let timer;
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Invalidate any pending profile request as soon as the session changes.
+      authRevision.current++;
+      if (!session?.user) {
         setUser(null);
         setIsAuthenticated(false);
+      } else {
+        setUser(previous => previous?.id === session.user.id ? previous : null);
       }
-      setIsLoadingAuth(false);
-      setAuthChecked(true);
+      setIsLoadingAuth(true);
+      clearTimeout(timer);
+      timer = setTimeout(checkUserAuth, 0);
     });
 
     return () => {
+      authRevision.current++;
+      clearTimeout(timer);
       authListener?.subscription?.unsubscribe();
     };
   }, []);
 
-  const loadUserWithRole = async (authUser) => {
+  const loadUserWithRole = async (authUser, revision) => {
     // Fetch the role from the profiles table
     const { data: profile, error } = await supabase
       .from('profiles')
@@ -41,38 +46,45 @@ export const AuthProvider = ({ children }) => {
       .eq('id', authUser.id)
       .single();
 
-    if (error) {
-      console.error('Failed to load profile:', error);
-    }
+    if (revision !== authRevision.current) return;
+    if (error) console.error('Failed to load profile');
 
     setUser({
+      ...authUser.user_metadata,
       id: authUser.id,
       email: authUser.email,
-      role: profile?.role || 'user',
-      ...authUser.user_metadata
+      role: profile?.role || 'user'
     });
     setIsAuthenticated(true);
   };
 
   const checkUserAuth = async () => {
+    const revision = ++authRevision.current;
     try {
       setIsLoadingAuth(true);
+      setAuthError(null);
       const { data: { session }, error } = await supabase.auth.getSession();
 
+      if (revision !== authRevision.current) return;
       if (error) throw error;
 
       if (session?.user) {
-        await loadUserWithRole(session.user);
+        await loadUserWithRole(session.user, revision);
       } else {
+        setUser(null);
         setIsAuthenticated(false);
       }
     } catch (error) {
-      console.error('Auth check failed:', error);
+      if (revision !== authRevision.current) return;
+      console.error('Auth check failed');
+      setUser(null);
       setAuthError({ type: 'unknown', message: error.message });
       setIsAuthenticated(false);
     } finally {
-      setIsLoadingAuth(false);
-      setAuthChecked(true);
+      if (revision === authRevision.current) {
+        setIsLoadingAuth(false);
+        setAuthChecked(true);
+      }
     }
   };
 
@@ -89,7 +101,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) return checkUserAuth();
     setUser(null);
     setIsAuthenticated(false);
   };

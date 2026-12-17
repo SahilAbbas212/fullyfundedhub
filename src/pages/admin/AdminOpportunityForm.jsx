@@ -1,13 +1,13 @@
 ﻿import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
-import { Loader2, Save, Send, Sparkles, ArrowLeft } from 'lucide-react';
+import { Save, Send, Sparkles, ArrowLeft } from 'lucide-react';
 
 const emptyForm = {
   title: '', organization: '', country: '', country_code: '',
   opportunity_type: 'Scholarship', degree_level: 'Masters', field_of_study: '',
   funding_type: 'Full', funding_amount: '', deadline: '', application_url: '',
-  eligibility_criteria: [], raw_notes: '', description: '', is_featured: false, deadline_note: '', deadline_note: '',
+  eligibility_criteria: [], raw_notes: '', description: '', is_featured: false, deadline_note: '',
   status: 'draft',
 };
 
@@ -203,7 +203,7 @@ export default function AdminOpportunityForm() {
   );
 }
 
-function FormField({ label, required, children }) {
+function FormField({ label, required = false, children }) {
   return (
     <div>
       <label className="block text-sm font-medium mb-1.5">{label}{required && <span className="text-primary ml-0.5">*</span>}</label>

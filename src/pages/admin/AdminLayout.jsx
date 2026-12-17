@@ -49,7 +49,7 @@ export default function AdminLayout() {
   );
 }
 
-function AdminNavLink({ to, label, icon: Icon, end }) {
+function AdminNavLink({ to, label, icon: Icon, end = false }) {
   const location = useLocation();
   const active = end ? location.pathname === to : location.pathname.startsWith(to);
   return (

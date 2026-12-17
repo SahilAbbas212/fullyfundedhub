@@ -11,36 +11,13 @@
 // runs before every `npm run build` and the fresh file gets copied into
 // dist/ by Vite's static `public/` copy step.
 
-import { createClient } from '@supabase/supabase-js';
-import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { publicClient, publishedPages } from './public-client.js';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_URL = 'https://fullyfundedhub.com';
-
-function loadEnv() {
-  // Prefer real process env (what Vercel provides during build). Fall back
-  // to reading .env directly for local `npm run build` runs.
-  let url = process.env.VITE_SUPABASE_URL;
-  let key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-  if ((!url || !key)) {
-    const envPath = path.resolve(__dirname, '..', '.env');
-    if (existsSync(envPath)) {
-      const lines = readFileSync(envPath, 'utf-8').split(/\r?\n/);
-      for (const line of lines) {
-        const match = line.match(/^([A-Z_]+)=(.*)$/);
-        if (!match) continue;
-        const [, k, v] = match;
-        if (k === 'VITE_SUPABASE_URL') url = url || v.trim();
-        if (k === 'VITE_SUPABASE_PUBLISHABLE_KEY') key = key || v.trim();
-      }
-    }
-  }
-
-  return { url, key };
-}
 
 function xmlEscape(str) {
   return String(str).replace(/[<>&'"]/g, (c) => ({
@@ -57,7 +34,7 @@ function urlEntry(loc, { priority, lastmod } = {}) {
 }
 
 async function main() {
-  const { url, key } = loadEnv();
+  const client = publicClient();
 
   const staticUrls = [
     { loc: `${SITE_URL}/`, priority: '1.0' },
@@ -74,41 +51,29 @@ async function main() {
 
   let dynamicUrls = [];
 
-  if (!url || !key) {
-    console.warn('[generate-sitemap] Missing Supabase env vars — writing static-only sitemap.');
-  } else {
-    try {
-      const supabase = createClient(url, key);
+  try {
+    const [opportunities, posts] = await Promise.all([
+      publishedPages(client, 'opportunities', 'id,updated_at,created_at'),
+      publishedPages(client, 'blog_posts', 'id,updated_at,created_at'),
+    ]);
+    if (!opportunities.length) throw new Error('No visible opportunities');
+    dynamicUrls = [
+      ...(opportunities || []).map((o) => ({
+        loc: `${SITE_URL}/opportunities/${o.id}`,
+        priority: '0.85',
+        lastmod: (o.updated_at || o.created_at || '').slice(0, 10) || undefined,
+      })),
+      ...(posts || []).map((p) => ({
+        loc: `${SITE_URL}/blog/${p.id}`,
+        priority: '0.6',
+        lastmod: (p.updated_at || p.created_at || '').slice(0, 10) || undefined,
+      })),
+    ];
 
-      const { data: opportunities, error: oppErr } = await supabase
-        .from('opportunities')
-        .select('id, updated_at, created_at')
-        .eq('status', 'published');
-      if (oppErr) throw oppErr;
-
-      const { data: posts, error: postErr } = await supabase
-        .from('blog_posts')
-        .select('id, updated_at, created_at')
-        .eq('published', true);
-      if (postErr) throw postErr;
-
-      dynamicUrls = [
-        ...(opportunities || []).map((o) => ({
-          loc: `${SITE_URL}/opportunities/${o.id}`,
-          priority: '0.85',
-          lastmod: (o.updated_at || o.created_at || '').slice(0, 10) || undefined,
-        })),
-        ...(posts || []).map((p) => ({
-          loc: `${SITE_URL}/blog/${p.id}`,
-          priority: '0.6',
-          lastmod: (p.updated_at || p.created_at || '').slice(0, 10) || undefined,
-        })),
-      ];
-
-      console.log(`[generate-sitemap] Included ${opportunities?.length ?? 0} opportunities and ${posts?.length ?? 0} blog posts.`);
-    } catch (err) {
-      console.warn('[generate-sitemap] Failed to fetch dynamic URLs, writing static-only sitemap:', err.message);
-    }
+    console.log(`[generate-sitemap] Included ${opportunities?.length ?? 0} opportunities and ${posts?.length ?? 0} blog posts.`);
+  } catch {
+    console.warn('[generate-sitemap] Fetch failed. Keeping existing sitemap.');
+    return;
   }
 
   const allUrls = [...staticUrls, ...dynamicUrls];
@@ -120,7 +85,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[generate-sitemap] Fatal error:', err);
-  // Don't fail the whole build over the sitemap — worst case it's stale.
-  process.exit(0);
+  console.error('[generate-sitemap]', err.message);
+  process.exitCode = 1;
 });
