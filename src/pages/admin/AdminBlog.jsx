@@ -1,7 +1,6 @@
-﻿import { useState, useRef } from 'react';
+﻿import { useState, useRef, useEffect } from 'react';
 import { supabase } from '@/api/supabaseClient';
 import { Plus, Pencil, Trash2, X, Loader2, Eye, ImagePlus } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
 
 const emptyPost = { title: '', excerpt: '', content: '', cover_image_url: '', author: '', category: '', published: false };
 
@@ -23,7 +22,7 @@ export default function AdminBlog() {
       });
   };
 
-  useState(() => { load(); }, []);
+  useEffect(() => { load(); }, []);
 
   const handleDelete = async (id) => {
     if (!confirm('Delete this post permanently?')) return;

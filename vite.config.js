@@ -7,7 +7,7 @@ import { visualizer } from 'rollup-plugin-visualizer'
 export default defineConfig({
   plugins: [
     react(),
-    visualizer({ open: true, gzipSize: true, filename: 'dist/stats.html' }),
+    process.env.ANALYZE === 'true' && visualizer({ open: false, gzipSize: true, filename: 'dist/stats.html' }),
   ],
   build: {
     rollupOptions: {

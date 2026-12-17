@@ -1,41 +1,24 @@
-﻿import { useState, useEffect, useMemo } from 'react';
+﻿import { useMemo } from 'react';
+import { useSaved } from '@/hooks/useSaved';
+import { useCatalog } from '@/hooks/useCatalog';
+import CatalogError from '@/components/CatalogError';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { supabase } from '@/api/supabaseClient';
+
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import OpportunityCard from '@/components/OpportunityCard';
 import { getDaysUntil } from '@/components/CountdownBadge';
 import SEO from '@/components/SEO';
-import { Bookmark, Trash2, Calendar, AlertTriangle, Clock } from 'lucide-react';
+import { Bookmark, AlertTriangle } from 'lucide-react';
 
 export default function Dashboard() {
   const { user, loading } = useCurrentUser();
-  const [saved, setSaved] = useState([]);
-  const [opportunities, setOpportunities] = useState([]);
-  const [dataLoading, setDataLoading] = useState(true);
-
-  useEffect(() => {
-    if (!user) {
-      setDataLoading(false);
-      return;
-    }
-
-    const loadSaved = async () => {
-      const { data: savedRecords } = await supabase
-        .from('saved_opportunities')
-        .select('*, opportunities(*)')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(100);
-
-      const records = savedRecords || [];
-      setSaved(records);
-      setOpportunities(records.map((r) => r.opportunities).filter(Boolean));
-      setDataLoading(false);
-    };
-
-    loadSaved().catch(() => setDataLoading(false));
-  }, [user]);
+  const { query } = useSaved(user?.id);
+  const catalog = useCatalog(true);
+  const opportunities = useMemo(() => {
+    const ids = new Set(query.data?.map(row => row.opportunity_id));
+    return (catalog.data || []).filter(row => ids.has(row.id));
+  }, [catalog.data, query.data]);
 
   const sortedOpps = useMemo(() => {
     return [...opportunities].sort((a, b) => {
@@ -45,15 +28,14 @@ export default function Dashboard() {
     });
   }, [opportunities]);
 
-  const handleRemove = async (oppId) => {
-    const savedRecord = saved.find((s) => s.opportunity_id === oppId);
-    if (!savedRecord) return;
-    await supabase.from('saved_opportunities').delete().eq('id', savedRecord.id);
-    setSaved((prev) => prev.filter((s) => s.id !== savedRecord.id));
-    setOpportunities((prev) => prev.filter((o) => o.id !== oppId));
-  };
+  if (query.isError || catalog.isError) {
+    return <CatalogError label="your saved opportunities" retry={() => {
+      query.refetch();
+      catalog.refetch();
+    }} />;
+  }
 
-  if (loading || dataLoading) {
+  if (loading || (user && (query.isPending || catalog.isPending))) {
     return (
       <>
         <SEO title="Dashboard — FullyFundedHub" description="Your saved opportunities and deadlines." noindex />
@@ -95,6 +77,10 @@ export default function Dashboard() {
       >
         <h1 className="font-heading text-4xl font-bold">My Dashboard</h1>
         <p className="text-muted-foreground mt-2">Your saved opportunities, sorted by deadline urgency.</p>
+        <div className="dashboard-links">
+          <Link to="/planner?view=Track"><span>My applications</span>Review stages & alerts →</Link>
+          <Link to="/planner"><span>Explore matches</span>Compare scholarships →</Link>
+        </div>
       </motion.div>
 
       {upcoming.length > 0 && (
@@ -135,13 +121,6 @@ export default function Dashboard() {
               className="relative group"
             >
               <OpportunityCard opportunity={opp} />
-              <button
-                onClick={() => handleRemove(opp.id)}
-                className="absolute top-2 right-12 z-10 w-9 h-9 rounded-full bg-background/80 border border-white/10 flex items-center justify-center text-muted-foreground hover:text-destructive hover:border-destructive/30 transition-all opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-                aria-label="Remove from saved"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
             </motion.div>
           ))}
         </div>

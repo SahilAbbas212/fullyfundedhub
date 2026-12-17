@@ -1,4 +1,5 @@
-﻿import { Link } from 'react-router-dom';
+﻿import { fundingLabel } from '@/lib/catalog';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Building2, GraduationCap } from 'lucide-react';
 import CountdownBadge from '@/components/CountdownBadge';
@@ -18,8 +19,7 @@ export default function OpportunityCard({ opportunity }) {
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
     >
-      <Link
-        to={`/opportunities/${opportunity.id}`}
+      <article
         className={`group relative glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl border border-white/5 ${
           isScholarship
             ? 'hover:shadow-primary/20 hover:border-primary/30'
@@ -68,24 +68,26 @@ export default function OpportunityCard({ opportunity }) {
               <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
                 isScholarship
                   ? 'bg-primary/15 text-primary border-primary/30'
-                  : 'bg-accent/15 text-accent border-accent/30'
+                  : 'bg-accent/15 text-violet-300 border-accent/30'
               }`}>
                 {opportunity.opportunity_type}
               </span>
               <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
                 opportunity.funding_type === 'Full'
-                  ? 'bg-accent/10 text-accent border-accent/25'
+                  ? 'bg-accent/10 text-violet-300 border-accent/25'
                   : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
               }`}>
-                {opportunity.funding_type} Funding
+                {fundingLabel(opportunity)}
               </span>
             </div>
-            <SaveButton opportunityId={opportunity.id} />
+            <SaveButton className="relative z-10 shrink-0" opportunityId={opportunity.id} />
           </div>
 
           <div>
             <h3 className="font-heading text-lg font-bold leading-snug group-hover:text-primary transition-colors line-clamp-2">
-              {opportunity.title}
+              <Link to={`/opportunities/${opportunity.id}`} className="after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary">
+                {opportunity.title}
+              </Link>
             </h3>
             <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5" />
@@ -96,7 +98,7 @@ export default function OpportunityCard({ opportunity }) {
           <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
             {flagUrl && (
               <span className="flex items-center gap-1.5">
-                <img src={flagUrl} alt={opportunity.country} className="w-5 h-3.5 rounded-sm object-cover" />
+                <img loading="lazy" decoding="async" src={flagUrl} alt={opportunity.country} className="w-5 h-3.5 rounded-sm object-cover" />
                 {opportunity.country}
               </span>
             )}
@@ -115,7 +117,7 @@ export default function OpportunityCard({ opportunity }) {
             )}
           </div>
         </div>
-      </Link>
+      </article>
     </motion.div>
   );
 }

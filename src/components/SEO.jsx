@@ -4,8 +4,11 @@ const SITE_NAME = 'FullyFundedHub';
 const DEFAULT_IMAGE = '/logo.jpg';
 
 function setMetaByAttr(attr, key, content) {
-  if (!content) return;
   let el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (!content) {
+    el?.remove();
+    return;
+  }
   if (!el) {
     el = document.createElement('meta');
     el.setAttribute(attr, key);
@@ -35,7 +38,7 @@ function setJsonLd(data) {
   }
   if (!el) {
     el = document.createElement('script');
-    el.type = 'application/ld+json';
+    el.setAttribute('type', 'application/ld+json');
     el.id = JSON_LD_ID;
     document.head.appendChild(el);
   }
@@ -43,7 +46,7 @@ function setJsonLd(data) {
 }
 
 /**
- * @param {object|object[]} [jsonLd] - one schema.org object, or an array of
+ * @param {{ title: string, description?: string, image?: string, noindex?: boolean, type?: string, jsonLd?: object|object[] }} props - one schema.org object, or an array of
  *   them (rendered as a single JSON-LD script containing a JSON array, which
  *   Google explicitly supports for multiple structured data items per page).
  */

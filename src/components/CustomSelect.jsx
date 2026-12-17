@@ -14,10 +14,15 @@ export default function CustomSelect({ value, onChange, options, placeholder }) 
   }, []);
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} onKeyDown={event => {
+      if (open && event.key === 'Escape') {
+        setOpen(false);
+        event.currentTarget.querySelector('button')?.focus();
+      }
+    }}>
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open} onClick={() => setOpen((prev) => !prev)}
         className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-background/60 border border-white/10 text-sm text-left hover:border-white/20 transition-colors focus:outline-none focus:border-primary/40"
       >
         <span className={`truncate ${value ? 'text-foreground' : 'text-muted-foreground'}`}>{value || placeholder}</span>

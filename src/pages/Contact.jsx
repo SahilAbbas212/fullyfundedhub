@@ -1,8 +1,8 @@
-﻿import { useState } from 'react';
+﻿import { useState, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/api/supabaseClient';
 import SEO from '@/components/SEO';
-import { Mail, MessageSquare, Send, Lightbulb, CheckCircle2, Loader2 } from 'lucide-react';
+import { MessageSquare, Send, Lightbulb, CheckCircle2, Loader2 } from 'lucide-react';
 
 export default function Contact() {
   const [activeTab, setActiveTab] = useState('contact');
@@ -201,10 +201,12 @@ function SubmitForm() {
   );
 }
 
-function FloatingInput({ label, type = 'text', required, value, onChange }) {
+function FloatingInput({ label, type = 'text', required = false, value, onChange }) {
+  const id = useId();
   return (
     <div className="relative">
       <input
+        id={id}
         type={type}
         required={required}
         value={value}
@@ -212,7 +214,7 @@ function FloatingInput({ label, type = 'text', required, value, onChange }) {
         placeholder=" "
         className="peer w-full px-4 pt-6 pb-2 rounded-xl bg-background/60 border border-white/10 outline-none text-sm transition-all duration-200 focus:border-primary/50 focus:shadow-[0_0_0_4px_hsl(var(--primary)/0.15)]"
       />
-      <label className="absolute left-4 top-1.5 text-xs text-primary transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:text-muted-foreground peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-primary">
+      <label htmlFor={id} className="absolute left-4 top-1.5 text-xs text-primary transition-all duration-200 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-sm peer-placeholder-shown:text-muted-foreground peer-focus:top-1.5 peer-focus:text-xs peer-focus:text-primary">
         {label}{required && <span className="text-accent"> *</span>}
       </label>
     </div>
@@ -221,10 +223,10 @@ function FloatingInput({ label, type = 'text', required, value, onChange }) {
 
 function Field({ label, children }) {
   return (
-    <div>
-      <label className="block text-sm font-medium mb-1.5">{label}</label>
+    <label className="block">
+      <span className="block text-sm font-medium mb-1.5">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }
 

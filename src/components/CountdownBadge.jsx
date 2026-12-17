@@ -1,13 +1,7 @@
 ﻿import { Clock } from 'lucide-react';
 
-export function getDaysUntil(deadline) {
-  if (!deadline) return null;
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  const d = new Date(deadline);
-  d.setHours(0, 0, 0, 0);
-  return Math.ceil((d - now) / (1000 * 60 * 60 * 24));
-}
+import { daysUntil as getDaysUntil } from '@/lib/catalog';
+export { getDaysUntil };
 
 export function getDeadlineStatus(deadline) {
   const days = getDaysUntil(deadline);

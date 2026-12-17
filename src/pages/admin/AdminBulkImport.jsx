@@ -145,7 +145,7 @@ export default function AdminBulkImport() {
                       <textarea rows={4} className="input-base resize-none text-xs" value={opp.description} onChange={(e) => updateField(i, 'description', e.target.value)} />
                     </div>
                   </div>
-                  {opp.deadline ? <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-1.5 flex-shrink-0" /> : <XCircle className="w-4 h-4 text-amber-400 mt-1.5 flex-shrink-0" title="No deadline parsed - check manually" />}
+                  {opp.deadline ? <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-1.5 flex-shrink-0" /> : <XCircle className="w-4 h-4 text-amber-400 mt-1.5 flex-shrink-0" aria-label="No deadline parsed - check manually" />}
                 </div>
               </div>
             ))}

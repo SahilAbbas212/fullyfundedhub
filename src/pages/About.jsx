@@ -1,4 +1,4 @@
-﻿import { ShieldCheck, Users, Globe2, Heart, Eye, Search, BadgeCheck, ArrowRight } from 'lucide-react';
+﻿import { ShieldCheck, Globe2, Heart, Eye, BadgeCheck, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';

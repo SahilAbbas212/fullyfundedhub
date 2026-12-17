@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import { GraduationCap, Globe2, Sparkles, ShieldCheck } from "lucide-react";
 
-export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
+export default function AuthLayout({ icon: Icon, title, subtitle, footer = null, children }) {
   return (
     <div className="relative min-h-screen w-full flex bg-background overflow-hidden">
 

@@ -11,6 +11,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 // Lazy-loaded pages â€” each downloads only when its route is visited
 const PageNotFound = lazy(() => import('@/pages/PageNotFound'));
 const Home = lazy(() => import('@/pages/Home'));
+const Planner = lazy(() => import('@/pages/Planner'));
 const Opportunities = lazy(() => import('@/pages/Opportunities'));
 const OpportunityDetail = lazy(() => import('@/pages/OpportunityDetail'));
 const Blog = lazy(() => import('@/pages/Blog'));
@@ -77,6 +78,7 @@ const AuthenticatedApp = () => {
         {/* Main site â€” public layout with navbar + footer */}
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/planner" element={<Planner />} />
           <Route path="/opportunities" element={<Opportunities />} />
           <Route path="/opportunities/:id" element={<OpportunityDetail />} />
           <Route path="/blog" element={<Blog />} />
