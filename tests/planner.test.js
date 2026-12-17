@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assess, reminders } from '../src/lib/planner.js';
-import { calendarEvent } from '../src/lib/deadlines.js';
+import { calendarEvent, deadlineCalendar } from '../src/lib/deadlines.js';
 import { drafts } from '../scripts/funding-review.js';
 
 const row = { ...drafts('2026-12-17')[0], id: 'test' };
@@ -36,4 +36,14 @@ test('alerts include the final day and stop after submission or expiry', () => {
   assert.match(calendarEvent(row, before(2)), /TRIGGER:-P1D/);
   assert.doesNotMatch(calendarEvent(row, before(0)), /VALARM/);
   assert.equal(calendarEvent(row, before(-1)), null);
+});
+
+test('a shortlist exports one calendar with distinct future deadlines', () => {
+  const entries = drafts('2026-12-17').slice(0, 2).map((item, id) => ({ ...item, id }));
+  const calendar = deadlineCalendar([...entries, entries[0]], before(3));
+  assert.equal(calendar.match(/BEGIN:VCALENDAR/g).length, 1);
+  assert.equal(calendar.match(/BEGIN:VEVENT/g).length, 2);
+  assert.equal(calendar.match(/END:VEVENT/g).length, 2);
+  assert.equal(deadlineCalendar(entries, before(-1)), null);
+  assert.equal(deadlineCalendar([]), null);
 });

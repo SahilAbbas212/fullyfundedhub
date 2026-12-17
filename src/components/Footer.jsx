@@ -1,6 +1,6 @@
-﻿import { useState } from 'react';
+﻿import { supabase } from '@/api/supabaseClient';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   Mail,
   Globe2,
@@ -13,26 +13,23 @@ import {
   Check,
 } from 'lucide-react';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
-};
+
 
 const trustSignals = [
   {
     icon: ShieldCheck,
-    title: 'Manually verified',
-    text: 'Every opportunity is reviewed by hand — official source and application link checked before it goes live.',
+    title: 'Provider details',
+    text: 'Check eligibility and confirm the award terms on the provider’s website.',
   },
   {
     icon: Clock3,
-    title: 'Updated often',
-    text: 'New scholarships and internships added a few times a week, not left to go stale.',
+    title: 'Deadline reminders',
+    text: 'Add deadlines to your calendar and track applications in your planner.',
   },
   {
     icon: MessageSquare,
-    title: 'Real replies',
-    text: "Reach out any time — we personally respond to every message within a few days.",
+    title: 'Report a change',
+    text: "Let us know if a date, funding amount or application link has changed.",
   },
 ];
 
@@ -46,7 +43,8 @@ export default function Footer() {
   const [subscribed, setSubscribed] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubscribe = (e) => {
+  const [pending, setPending] = useState(false);
+  const handleSubscribe = async (e) => {
     e.preventDefault();
     const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     if (!isValid) {
@@ -54,24 +52,25 @@ export default function Footer() {
       return;
     }
     setError('');
-    setSubscribed(true);
-    setEmail('');
+    if (pending) return;
+    setPending(true);
+    try {
+      const { error: issue } = await supabase.from('newsletter_signups').insert({ email: email.trim() });
+      if (issue) throw issue;
+      setSubscribed(true);
+      setEmail('');
+    } catch {
+      setError('Could not subscribe. Check your address or try again later.');
+    } finally { setPending(false); }
   };
 
   return (
     <footer className="relative border-t border-white/5 bg-background overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-24 left-1/4 w-[420px] h-[420px] rounded-full bg-primary/10 blur-[110px]" />
-        <div className="absolute -bottom-32 right-1/4 w-[380px] h-[380px] rounded-full bg-accent/10 blur-[110px]" />
-      </div>
+
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: '-80px' }}
+        <div
           className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-10 border-b border-white/5"
         >
           {trustSignals.map(({ icon: Icon, title, text }) => (
@@ -85,25 +84,21 @@ export default function Footer() {
               </div>
             </div>
           ))}
-        </motion.div>
+        </div>
 
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: '-80px' }}
+        <div
           className="grid grid-cols-1 md:grid-cols-5 gap-10 py-14"
         >
           <div className="md:col-span-2">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <img src="/logo-small.jpg" alt="FullyFundedHub logo" className="w-9 h-9 rounded-lg object-cover object-left" />
+              <img src="/mark.svg" alt="FullyFundedHub logo" className="w-9 h-9 rounded-lg object-cover object-left" />
               <span className="font-heading text-xl font-bold">
                 FullyFunded<span className="gradient-text">Hub</span>
               </span>
             </Link>
             <p className="text-sm text-muted-foreground max-w-md leading-relaxed mb-6">
-              Curated, fully funded scholarships and internships for students who want to
-              study and work abroad. Real opportunities. Verified. No noise.
+              International scholarships and internships for students who want to
+              study and work abroad.
             </p>
 
             <form onSubmit={handleSubscribe} className="max-w-sm">
@@ -117,20 +112,20 @@ export default function Footer() {
                     id="footer-newsletter"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {setEmail(e.target.value);setSubscribed(false);}}
                     placeholder="you@example.com"
                     className="input-premium !pl-10"
                   />
                 </div>
                 <button
                   type="submit"
-                  aria-label="Subscribe to newsletter"
+                  disabled={pending} aria-label="Subscribe to newsletter"
                   className="shrink-0 inline-flex items-center gap-1.5 rounded-xl px-4 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
                   {subscribed ? <Check className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                 </button>
               </div>
-              <div className="h-5 mt-1.5">
+              <div className="min-h-5 mt-1.5" role="status">
                 {error && <p className="text-xs text-destructive">{error}</p>}
                 {subscribed && !error && (
                   <p className="text-xs text-primary">You're subscribed — welcome aboard.</p>
@@ -175,7 +170,7 @@ export default function Footer() {
               <li><Link to="/cookie-policy" className="legal-link">Cookie Policy</Link></li>
             </ul>
           </div>
-        </motion.div>
+        </div>
 
         <div className="py-6 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-xs text-muted-foreground">

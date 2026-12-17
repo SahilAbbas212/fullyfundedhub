@@ -1,31 +1,26 @@
+import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import ScrollToTop from '@/components/ScrollToTop';
+
 
 export default function Layout() {
   const location = useLocation();
 
   return (
-    <MotionConfig reducedMotion="user"><div className="min-h-screen flex flex-col bg-background">
-      <ScrollToTop />
+    <div className="min-h-screen flex flex-col bg-background">
       <a className="sr-only focus:not-sr-only focus:p-4" href="#content">Skip to content</a>
       <Navbar />
       <main id="content" tabIndex={-1} className="flex-1">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          <div
+            key={location.pathname} className="page-frame"
           >
-            <Outlet />
-          </motion.div>
-        </AnimatePresence>
+            <Suspense fallback={<div className="route-placeholder" role="status"><span className="sr-only">Loading page</span><i/><i/><i/></div>}>
+              <Outlet />
+            </Suspense>
+          </div>
       </main>
       <Footer />
-    </div></MotionConfig>
+    </div>
   );
 }

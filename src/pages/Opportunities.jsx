@@ -22,6 +22,7 @@ export default function Opportunities() {
   ), [searchParams]);
   const sortByDeadline = searchParams.get('sort') !== 'latest';
   const due = windows.find(([key]) => key === searchParams.get('due'))?.[0] || '';
+  const [archive, setArchive] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
   const countries = useMemo(() => {
@@ -58,11 +59,19 @@ export default function Opportunities() {
       <SEO title="All Scholarships & Internships — FullyFundedHub" description="Search and filter verified scholarships and internships by country, degree level, and field of study. Undergraduate to PhD, worldwide." />
 
       <div className="mb-8">
-        <h1 className="font-heading text-4xl font-bold">All Opportunities</h1>
+        <p className="eyebrow mb-3">Funding directory</p><h1 className="font-heading text-4xl font-bold">All Opportunities</h1>
         <Link className="inline-block text-primary mt-3 underline underline-offset-4" to="/planner">Find matches and compare funding →</Link>
-        <p className="text-muted-foreground mt-2">Browse verified scholarships and internships from around the world.</p>
+        <p className="text-muted-foreground mt-2">Check the provider’s requirements and closing time before applying.</p>
       </div>
 
+      {hasActiveFilters && <div className="flex flex-wrap gap-2 mb-5" role="group" aria-label="Active filters">
+        {Object.entries({...filters, due}).filter(([,value]) => value).map(([key,value]) => {
+          const label = key==='due' ? windows.find(([k])=>k===value)?.[1] : value;
+          return <button key={key} className="filter-token" onClick={()=>updateFilter(key,'')} aria-label={'Remove '+label}>
+            <span className="truncate">{label}</span><X size={14}/>
+          </button>;
+        })}
+      </div>}
       {/* Search + sort */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
@@ -154,13 +163,12 @@ export default function Opportunities() {
 
               {expiredListings.length > 0 && (
                 <div className="mt-12 pt-8 border-t border-white/5">
-                  <div className="flex items-center gap-2 mb-5">
-                    <Clock className="w-5 h-5 text-muted-foreground" />
-                    <h2 className="font-heading text-xl font-bold text-muted-foreground">Expired ({expiredListings.length})</h2>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 opacity-60">
+                  <button className="plan-action" aria-expanded={archive} onClick={() => setArchive(!archive)}>
+                    <Clock size={16}/> {archive ? 'Hide' : 'Show'} expired opportunities ({expiredListings.length})
+                  </button>
+                  {archive && <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mt-5">
                     {expiredListings.map((opp) => <OpportunityCard key={opp.id} opportunity={opp} />)}
-                  </div>
+                  </div>}
                 </div>
               )}
             </>
@@ -177,7 +185,7 @@ export default function Opportunities() {
                 <Clock className="w-5 h-5 text-muted-foreground" />
                 <h2 className="font-heading text-xl font-bold text-muted-foreground">Expired ({expiredListings.length})</h2>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 opacity-60">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                 {expiredListings.map((opp) => <OpportunityCard key={opp.id} opportunity={opp} />)}
               </div>
             </>

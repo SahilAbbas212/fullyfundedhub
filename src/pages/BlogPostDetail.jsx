@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+﻿import { useQuery } from '@tanstack/react-query';
+import CatalogError from '@/components/CatalogError';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import ReactMarkdown from 'react-markdown';
@@ -7,42 +8,26 @@ import { Calendar, User, ArrowLeft, ArrowRight } from 'lucide-react';
 
 export default function BlogPostDetail() {
   const { id } = useParams();
-  const [post, setPost] = useState(null);
-  const [related, setRelated] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setLoading(true);
-    const loadPost = async () => {
-      const { data, error } = await supabase
-        .from('blog_posts')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (error || !data) {
-        setLoading(false);
-        return;
-      }
-
-      setPost(data);
-      setLoading(false);
-
-      if (data.category) {
-        const { data: relatedResults } = await supabase
-          .from('blog_posts')
-          .select('*')
-          .eq('published', true)
-          .eq('category', data.category)
-          .order('created_at', { ascending: false })
-          .limit(4);
-
-        setRelated((relatedResults || []).filter((r) => r.id !== id).slice(0, 3));
-      }
-    };
-
-    loadPost().catch(() => setLoading(false));
-  }, [id]);
+  const {data:post, isPending:loading, isError, refetch} = useQuery({
+    queryKey: ['public-article',id], staleTime:60000,
+    queryFn: async ({signal}) => {
+      const {data,error} = await supabase.from('blog_posts').select('*')
+        .eq('published',true).eq('id',id).abortSignal(signal).maybeSingle();
+      if(error) throw error;
+      return data;
+    }
+  });
+  const {data:related=[]} = useQuery({
+    queryKey: ['other-articles',id,post?.category], enabled:Boolean(post?.category), staleTime:60000,
+    queryFn:async ({signal})=>{
+      const {data,error}=await supabase.from('blog_posts').select('id,title,cover_image_url')
+        .eq('published',true).eq('category',post.category).neq('id',id)
+        .order('created_at',{ascending:false}).limit(3).abortSignal(signal);
+      if(error) throw error;
+      return data || [];
+    }
+  });
+  if(isError) return <CatalogError label="this article" retry={refetch}/>;
 
   if (loading) {
     return (
@@ -140,7 +125,7 @@ export default function BlogPostDetail() {
               <Link key={r.id} to={`/blog/${r.id}`} className="group glass-card glass-card-hover rounded-2xl overflow-hidden">
                 {r.cover_image_url && (
                   <div className="aspect-video overflow-hidden">
-                    <img src={r.cover_image_url} alt={r.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img loading="lazy" decoding="async" src={r.cover_image_url} alt={r.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   </div>
                 )}
                 <div className="p-5">

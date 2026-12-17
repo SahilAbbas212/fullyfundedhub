@@ -1,9 +1,15 @@
 ﻿import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import ThemeToggle from './ThemeToggle';
 import { Menu, X, LayoutDashboard, LogOut, Shield } from 'lucide-react';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useAuth } from '@/lib/AuthContext';
+
+// Warm only the route the visitor is about to open.
+function warmRoute(path) {
+  if (path === '/opportunities') void import('@/pages/Opportunities').catch(() => {});
+  if (path === '/planner') void import('@/pages/Planner').catch(() => {});
+}
 
 export default function Navbar() {
   const { user, loading } = useCurrentUser();
@@ -47,12 +53,12 @@ export default function Navbar() {
           : 'bg-background/40 backdrop-blur-md border-white/5'
       }`}
     >
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav aria-label="Main" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 group flex-shrink-0">
             <img
-              src="/logo-small.jpg"
-              alt="FullyFundedHub logo"
+              src="/mark.svg"
+              alt=""
               className="w-9 h-9 rounded-lg object-cover object-left shadow-lg group-hover:scale-105 transition-transform duration-300"
             />
             <span className="font-heading text-xl font-bold tracking-tight">
@@ -61,22 +67,20 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden xl:flex items-center gap-1 lg:gap-4 lg:ml-10">
+          <div className="hidden xl:flex items-center gap-1 lg:gap-1">
             {navLinks.map((link) => {
               const active = isActive(link.to);
               return (
                 <Link
-                  key={link.to}
-                  to={link.to}
+                  key={link.to} aria-current={isActive(link.to) ? 'page' : undefined}
+                  to={link.to} onPointerEnter={() => warmRoute(link.to)} onFocus={() => warmRoute(link.to)}
                   className={`relative px-3 lg:px-4 py-2 text-sm font-medium transition-colors duration-300 rounded-full ${
                     active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {active && (
-                    <motion.span
-                      layoutId="navActivePill"
+                    <span
                       className="absolute inset-0 bg-white/10 rounded-full shadow-[0_0_15px_rgba(255,255,255,0.03)] backdrop-blur-md"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
                   <span className="relative z-10">{link.label}</span>
@@ -128,6 +132,7 @@ export default function Navbar() {
             )}
           </div>
 
+          <div className="ml-auto xl:ml-0 mr-2 xl:mr-0"><ThemeToggle /></div>
           {/* Mobile Menu Toggle */}
           <button
             className="xl:hidden p-2 text-foreground"
@@ -139,27 +144,19 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Navigation Dropdown */}
-        <AnimatePresence>
           {mobileOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="xl:hidden overflow-hidden border-t border-white/5"
+            <div
+              className="xl:hidden max-h-[80dvh] overflow-y-auto border-t border-white/5"
             >
               <div className="flex flex-col gap-1 py-4">
-                {navLinks.map((link, i) => {
+                {navLinks.map((link) => {
                   const active = isActive(link.to);
                   return (
-                    <motion.div
-                      key={link.to}
-                      initial={{ opacity: 0, x: -8 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.04 }}
+                    <div
+                      key={link.to} aria-current={isActive(link.to) ? 'page' : undefined}
                     >
                       <Link
-                        to={link.to}
+                        to={link.to} onPointerEnter={() => warmRoute(link.to)} onFocus={() => warmRoute(link.to)}
                         onClick={() => setMobileOpen(false)}
                         className={`block px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
                           active
@@ -169,7 +166,7 @@ export default function Navbar() {
                       >
                         {link.label}
                       </Link>
-                    </motion.div>
+                    </div>
                   );
                 })}
                 <div className="h-px bg-white/5 my-2" />
@@ -194,9 +191,8 @@ export default function Navbar() {
                   </>
                 )}
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
       </nav>
     </header>
   );

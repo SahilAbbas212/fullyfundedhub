@@ -1,19 +1,14 @@
 ﻿import { ShieldCheck, Globe2, Heart, Eye, BadgeCheck, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';
 
 function Reveal({ children, delay = 0, className = '' }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay }}
+    <div
       className={className}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -41,10 +36,7 @@ export default function About() {
         <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-primary/10 blur-[100px]" />
         <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-accent/10 blur-[100px]" />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          <div
           >
             <span className="text-xs font-semibold text-primary uppercase tracking-wider">Our Story</span>
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mt-3">
@@ -53,7 +45,7 @@ export default function About() {
             <p className="text-lg text-muted-foreground mt-6 leading-relaxed max-w-2xl mx-auto">
               FullyFundedHub started as a personal spreadsheet. After spending hundreds of hours hunting for fully funded scholarships and internships — only to find dead links, expired deadlines, and half-true funding claims — we decided to build the platform we wished existed.
             </p>
-          </motion.div>
+          </div>
         </div>
       </section>
 

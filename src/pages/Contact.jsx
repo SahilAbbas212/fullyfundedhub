@@ -1,5 +1,4 @@
 ﻿import { useState, useId } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/api/supabaseClient';
 import SEO from '@/components/SEO';
 import { MessageSquare, Send, Lightbulb, CheckCircle2, Loader2 } from 'lucide-react';
@@ -28,10 +27,8 @@ export default function Contact() {
             }`}
           >
             {activeTab === key && (
-              <motion.div
-                layoutId="contactTabPill"
+              <div
                 className="absolute inset-0 bg-primary rounded-lg -z-10"
-                transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
               />
             )}
             <Icon className="w-4 h-4" /> {label}
@@ -39,17 +36,11 @@ export default function Contact() {
         ))}
       </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div
+        <div
           key={activeTab}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25 }}
         >
           {activeTab === 'contact' ? <ContactForm /> : <SubmitForm />}
-        </motion.div>
-      </AnimatePresence>
+        </div>
     </div>
   );
 }
@@ -232,38 +223,30 @@ function Field({ label, children }) {
 
 function SubmitButton({ loading, label }) {
   return (
-    <motion.button
+    <button
       type="submit"
       disabled={loading}
-      whileHover={{ scale: loading ? 1 : 1.01 }}
-      whileTap={{ scale: loading ? 1 : 0.98 }}
       className="flex items-center justify-center gap-2 w-full px-6 py-3.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold transition-all shadow-lg shadow-primary/20 hover:shadow-primary/40 disabled:opacity-50"
     >
       {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Submitting…</> : <><Send className="w-4 h-4" /> {label}</>}
-    </motion.button>
+    </button>
   );
 }
 
 function SuccessMessage({ title, desc, onReset }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+    <div
       className="glass-card rounded-2xl p-10 text-center max-w-md mx-auto"
     >
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 0.1, type: 'spring', stiffness: 200, damping: 12 }}
+      <div
         className="w-16 h-16 rounded-2xl bg-accent/15 flex items-center justify-center mx-auto mb-5"
       >
         <CheckCircle2 className="w-8 h-8 text-accent" />
-      </motion.div>
+      </div>
       <h3 className="font-heading text-2xl font-bold">{title}</h3>
       <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{desc}</p>
       <button onClick={onReset} className="mt-6 text-sm text-primary hover:underline">Send another</button>
-    </motion.div>
+    </div>
   );
 }
 

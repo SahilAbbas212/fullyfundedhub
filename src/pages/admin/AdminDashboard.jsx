@@ -4,6 +4,8 @@ import { supabase } from '@/api/supabaseClient';
 import { Briefcase, Inbox, Users, Heart, TrendingUp, Plus, ArrowRight } from 'lucide-react';
 
 export default function AdminDashboard() {
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [stats, setStats] = useState({ live: 0, pending: 0, users: 0, drafts: 0 });
   const [topSaved, setTopSaved] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,9 +17,12 @@ export default function AdminDashboard() {
         supabase.from('submissions').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
         supabase.from('opportunities').select('id', { count: 'exact', head: true }).eq('status', 'draft'),
-        supabase.from('saved_opportunities').select('opportunity_id, opportunities(*)').limit(500),
+        supabase.from('saved_opportunities').select('opportunity_id, opportunities(id,title,organization,country)').limit(500),
       ]);
 
+      if ([liveRes,pendingRes,usersRes,draftsRes,savesRes].some(result => result.error)) {
+        throw new Error('Statistics unavailable');
+      }
       const saves = savesRes.data || [];
       const counts = {};
       const oppMap = {};
@@ -43,8 +48,15 @@ export default function AdminDashboard() {
       setLoading(false);
     };
 
-    loadStats().catch(() => setLoading(false));
-  }, []);
+    loadStats().catch(() => { setLoading(false); setFailed(true); });
+  }, [attempt]);
+
+  if (failed) return <div role="alert" className="glass-card p-6">
+    Some statistics could not be loaded.
+    <button className="plan-action mt-4" onClick={() => {
+      setLoading(true); setFailed(false); setAttempt(x => x + 1);
+    }}>Retry</button>
+  </div>;
 
   const cards = [
     { label: 'Live Listings', value: stats.live, icon: Briefcase, color: 'text-emerald-400', bg: 'bg-accent/15' },
@@ -56,8 +68,8 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-heading text-2xl font-bold">Overview</h2>
-        <p className="text-sm text-muted-foreground">Platform statistics at a glance.</p>
+        <h2 className="font-heading text-3xl font-bold">Overview</h2>
+        <p className="text-sm text-muted-foreground">Published listings, editorial queue and account totals.</p>
       </div>
 
       {loading ? (
@@ -83,9 +95,9 @@ export default function AdminDashboard() {
         <div className="glass-card rounded-2xl p-6">
           <div className="flex items-center gap-2 mb-4">
             <Heart className="w-5 h-5 text-primary" />
-            <h3 className="font-heading text-lg font-bold">Most Saved Opportunities</h3>
+            <h3 className="font-heading text-lg font-bold">Most saved · up to 500 saves</h3>
           </div>
-          {topSaved.length > 0 ? (
+          {loading ? <p role="status">Loading saved listings…</p> : topSaved.length > 0 ? (
             <div className="space-y-3">
               {topSaved.map((opp, i) => (
                 <Link key={opp.id} to={`/admin/opportunities`} className="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors">

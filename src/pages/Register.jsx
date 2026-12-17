@@ -1,6 +1,5 @@
 ﻿import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { supabase } from "@/api/supabaseClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -85,10 +84,7 @@ export default function Register() {
         title="Check your email"
         subtitle={`We sent a confirmation link to ${email}`}
       >
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.15 }}
+        <div
         >
           <p className="text-center text-sm text-muted-foreground leading-relaxed">
             Click the link in the email to confirm your account. Once confirmed, you can log in and start saving opportunities.
@@ -118,7 +114,7 @@ export default function Register() {
               Go to log in
             </Button>
           </Link>
-        </motion.div>
+        </div>
       </AuthLayout>
       </>
     );

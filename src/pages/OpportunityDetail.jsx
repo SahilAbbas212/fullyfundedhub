@@ -41,7 +41,7 @@ export default function OpportunityDetail() {
     );
   }
 
-  const flagUrl = opp.country_code ? `https://flagcdn.com/w80/${opp.country_code.toLowerCase()}.png` : null;
+  const reviewed = opp.description?.match(/^Reviewed (\d{4}-\d{2}-\d{2})$/m)?.[1];
   const deadlineStatus = getDeadlineStatus(opp.deadline);
   const daysLeft = getDaysUntil(opp.deadline);
   const official = applicationLink(opp.application_url);
@@ -85,8 +85,7 @@ export default function OpportunityDetail() {
     <div>
       <SEO title={`${opp.title} — FullyFundedHub`} description={opp.description?.trim().replace(/\s+/g, ' ').slice(0, 160) || `${opp.opportunity_type} at ${opp.organization || 'various organizations'} in ${opp.country || 'multiple countries'}. ${fundingLabel(opp)}.`} jsonLd={jsonLd} />
 
-      <div className="relative border-b border-white/5 bg-card/30 overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-primary/10 blur-[100px]" />
+      <div className="detail-banner relative border-b border-white/5 overflow-hidden">
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <Link to="/opportunities" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-6">
             <ArrowLeft className="w-4 h-4" /> All opportunities
@@ -121,21 +120,9 @@ export default function OpportunityDetail() {
               </div>
             </div>
 
-            {/* PROMINENT COUNTRY FLAG — large badge on the hero */}
-            {opp.country && (
-              <div className="flex flex-col items-center gap-2 flex-shrink-0">
-                <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-white/15 shadow-xl shadow-black/30 glass-card">
-                  {flagUrl ? (
-                    <img src={flagUrl} alt={opp.country} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <MapPin className="w-8 h-8 text-muted-foreground" />
-                    </div>
-                  )}
-                </div>
-                <span className="text-xs font-semibold text-foreground/80 text-center max-w-[100px]">{opp.country}</span>
-              </div>
-            )}
+            {opp.country && <span className="inline-flex items-center gap-2 rounded-full glass-card px-4 py-2 text-sm">
+              <MapPin size={16} className="text-primary"/>{opp.country}
+            </span>}
           </div>
         </div>
       </div>
@@ -179,6 +166,12 @@ export default function OpportunityDetail() {
             {opp.description && (
               <div>
                 <h2 className="font-heading text-xl font-bold mb-3">Overview</h2>
+                <div className="source-note">
+                  {reviewed
+                    ? 'Last reviewed ' + reviewed
+                    : 'Review date unavailable'}
+                  {official && <> · Check current terms at <a className="underline" href={official.href} target="_blank" rel="noopener noreferrer">{official.hostname}</a></>}
+                </div>
                 <div className="text-muted-foreground leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
                   {opp.description.split('\n').map((line, index) => {
                     const url = applicationLink(line);

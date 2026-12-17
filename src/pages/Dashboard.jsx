@@ -3,7 +3,6 @@ import { useSaved } from '@/hooks/useSaved';
 import { useCatalog } from '@/hooks/useCatalog';
 import CatalogError from '@/components/CatalogError';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import OpportunityCard from '@/components/OpportunityCard';
@@ -24,7 +23,7 @@ export default function Dashboard() {
     return [...opportunities].sort((a, b) => {
       const da = a.deadline ? getDaysUntil(a.deadline) : 9999;
       const db = b.deadline ? getDaysUntil(b.deadline) : 9999;
-      return da - db;
+      return Number(da < 0) - Number(db < 0) || da - db;
     });
   }, [opportunities]);
 
@@ -69,25 +68,19 @@ export default function Dashboard() {
     <>
     <SEO title="Dashboard — FullyFundedHub" description="Your saved opportunities, sorted by deadline urgency." noindex />
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      <div
         className="mb-8"
       >
-        <h1 className="font-heading text-4xl font-bold">My Dashboard</h1>
-        <p className="text-muted-foreground mt-2">Your saved opportunities, sorted by deadline urgency.</p>
+        <p className="eyebrow mb-3">Personal workspace</p><h1 className="font-heading text-4xl font-bold">My Dashboard</h1>
+        <p className="text-muted-foreground mt-2">{sortedOpps.length} saved · {upcoming.length} due in the next 14 days</p>
         <div className="dashboard-links">
           <Link to="/planner?view=Track"><span>My applications</span>Review stages & alerts →</Link>
           <Link to="/planner"><span>Explore matches</span>Compare scholarships →</Link>
         </div>
-      </motion.div>
+      </div>
 
       {upcoming.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        <div
           className="glass-card rounded-2xl p-5 mb-8 border-l-4 border-l-amber-500"
         >
           <div className="flex items-center gap-2 mb-3">
@@ -107,21 +100,18 @@ export default function Dashboard() {
               );
             })}
           </div>
-        </motion.div>
+        </div>
       )}
 
       {sortedOpps.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {sortedOpps.map((opp, i) => (
-            <motion.div
+            <div
               key={opp.id}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: Math.min(i * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }}
               className="relative group"
             >
               <OpportunityCard opportunity={opp} />
-            </motion.div>
+            </div>
           ))}
         </div>
       ) : (
