@@ -1,5 +1,4 @@
 ﻿import { useState } from 'react';
-import { motion } from 'framer-motion';
 import SEO from '@/components/SEO';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
@@ -49,24 +48,17 @@ export default function FAQ() {
         description="Is FullyFundedHub really free? How do you verify listings? Can I submit an opportunity? Answers to the questions students ask most."
         jsonLd={faqJsonLd}
       />
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      <div
         className="text-center mb-12"
       >
         <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Support</span>
         <h1 className="font-heading text-4xl sm:text-5xl font-bold mt-3">Frequently Asked Questions</h1>
         <p className="text-muted-foreground mt-4 max-w-lg mx-auto">Everything you need to know about using FullyFundedHub to find verified scholarships and internships.</p>
-      </motion.div>
+      </div>
       <div className="space-y-3">
         {faqs.map((faq, i) => (
-          <motion.div
+          <div
             key={i}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: i * 0.05 }}
             className="glass-card rounded-2xl overflow-hidden"
           >
             <button
@@ -81,7 +73,7 @@ export default function FAQ() {
                 <p className="px-5 pb-5 text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
               </div>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
       <div className="text-center mt-12 glass-card rounded-2xl p-8">

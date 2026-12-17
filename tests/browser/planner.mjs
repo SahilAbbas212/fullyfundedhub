@@ -56,6 +56,7 @@ try {
   await page.locator('.atlas-strip strong').first().waitFor();
   await page.waitForTimeout(650);
   await check('home');
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
   await page.getByText('Build my shortlist').click();
   const cards = page.locator('.planner-card');
   await cards.first().waitFor();
@@ -80,6 +81,7 @@ try {
   await page.getByRole('button', { name: 'Track (1)' }).click();
   await page.waitForURL(/view=Track/);
   await page.reload();
+  await page.getByRole('button', { name: 'Switch to dark theme' }).waitFor();
   await cards.first().waitFor();
   assert.equal(await cards.count(), 1);
   assert.equal(

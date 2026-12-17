@@ -14,7 +14,7 @@ const request = signal => typeof AbortSignal.any === 'function'
 export function useCatalog(home = false) {
   return useQuery({
     queryKey: ['published', home ? 'home' : 'directory'],
-    staleTime: 30000,
+    staleTime: 60000,
     retry: false,
     queryFn: ({ signal }) => readPages((from, to) =>
       published(home ? cards : cards + ',description,eligibility_criteria', { count: 'exact' })
@@ -26,6 +26,7 @@ export function useCatalog(home = false) {
 export function useOpportunity(id) {
   return useQuery({
     queryKey: ['public-detail', id],
+    staleTime: 60000,
     retry: false,
     queryFn: async ({ signal }) => {
       const find = (includeLists) => (includeLists
@@ -45,6 +46,7 @@ export function useOpportunity(id) {
 
 export function useRelated(opp) {
   return useQuery({
+    staleTime: 60000,
     queryKey: ['related', opp?.id, opp?.field_of_study],
     enabled: Boolean(opp?.field_of_study),
     retry: false,

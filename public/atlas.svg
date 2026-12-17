@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
 <defs>
-<radialGradient id="sea" cx=".3" cy=".18" r=".85"><stop stop-color="#146472"/><stop offset=".55" stop-color="#10364d"/><stop offset="1" stop-color="#0c142f"/></radialGradient>
+<radialGradient id="sea" cx=".3" cy=".18" r=".85"><stop stop-color="#225be1"/><stop offset=".55" stop-color="#143584"/><stop offset="1" stop-color="#09193b"/></radialGradient>
 <radialGradient id="halo"><stop offset=".68" stop-color="#22c5bf" stop-opacity=".27"/><stop offset="1" stop-color="#16a398" stop-opacity="0"/></radialGradient>
 <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.34" fill="#68ebd2"/></pattern>
 </defs>
@@ -17,12 +17,12 @@
 <path d="M318.79339590849764 178.5653493159101 Q386.4994927013828 112.56534931591011 504.205589494268 255.59919055560448" stroke="#fff7d6" stroke-width="1.4" fill="none"/>
 <path d="M209.88163309780583 354.19438485602126 Q231.91286365044084 288.19438485602126 303.94409420307585 418.29250606783387" stroke="#fff7d6" stroke-width="1.4" fill="none"/>
 <path d="M264.99912075456257 193.50466720049533 Q212.4403769261842 127.50466720049533 209.88163309780583 354.19438485602126" stroke="#fff7d6" stroke-width="1.4" fill="none"/>
-<g transform="translate(264.99912075456257,193.50466720049533)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffe4a3" stroke="#0f2942" stroke-width="2"/></g>
-<g transform="translate(454.3468345956332,305.1628264866156)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffe4a3" stroke="#0f2942" stroke-width="2"/></g>
-<g transform="translate(523.6292617480572,403.80563456214384)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffe4a3" stroke="#0f2942" stroke-width="2"/></g>
-<g transform="translate(303.94409420307585,418.29250606783387)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffe4a3" stroke="#0f2942" stroke-width="2"/></g>
-<g transform="translate(203.69602731102083,245.72687096125526)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffe4a3" stroke="#0f2942" stroke-width="2"/></g>
-<g transform="translate(318.79339590849764,178.5653493159101)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffe4a3" stroke="#0f2942" stroke-width="2"/></g>
-<g transform="translate(504.205589494268,255.59919055560448)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffe4a3" stroke="#0f2942" stroke-width="2"/></g>
-<g transform="translate(209.88163309780583,354.19438485602126)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffe4a3" stroke="#0f2942" stroke-width="2"/></g>
+<g transform="translate(264.99912075456257,193.50466720049533)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffdf88" stroke="#0f2942" stroke-width="2"/></g>
+<g transform="translate(454.3468345956332,305.1628264866156)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffdf88" stroke="#0f2942" stroke-width="2"/></g>
+<g transform="translate(523.6292617480572,403.80563456214384)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffdf88" stroke="#0f2942" stroke-width="2"/></g>
+<g transform="translate(303.94409420307585,418.29250606783387)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffdf88" stroke="#0f2942" stroke-width="2"/></g>
+<g transform="translate(203.69602731102083,245.72687096125526)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffdf88" stroke="#0f2942" stroke-width="2"/></g>
+<g transform="translate(318.79339590849764,178.5653493159101)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffdf88" stroke="#0f2942" stroke-width="2"/></g>
+<g transform="translate(504.205589494268,255.59919055560448)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffdf88" stroke="#0f2942" stroke-width="2"/></g>
+<g transform="translate(209.88163309780583,354.19438485602126)"><circle r="12" fill="#fff" opacity=".22"/><circle r="5" fill="#ffdf88" stroke="#0f2942" stroke-width="2"/></g>
 </svg>

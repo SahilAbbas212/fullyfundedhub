@@ -1,5 +1,4 @@
 ﻿import { Suspense, lazy } from 'react';
-import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
@@ -10,7 +9,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 
 // Lazy-loaded pages â€” each downloads only when its route is visited
 const PageNotFound = lazy(() => import('@/pages/PageNotFound'));
-const Home = lazy(() => import('@/pages/Home'));
+import Home from '@/pages/Home';
 const Planner = lazy(() => import('@/pages/Planner'));
 const Opportunities = lazy(() => import('@/pages/Opportunities'));
 const OpportunityDetail = lazy(() => import('@/pages/OpportunityDetail'));
@@ -38,9 +37,7 @@ const AdminBlog = lazy(() => import('@/pages/admin/AdminBlog'));
 const AdminLeads = lazy(() => import('@/pages/admin/AdminLeads'));
 
 const PageLoader = () => (
-  <div className="fixed inset-0 flex items-center justify-center">
-    <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
-  </div>
+  <div className="route-placeholder" role="status"><span className="sr-only">Loading page</span><i/><i/><i/></div>
 );
 
 const AuthenticatedApp = () => {
@@ -112,7 +109,6 @@ function App() {
           <ScrollToTop />
           <AuthenticatedApp />
         </Router>
-        <Toaster />
       </QueryClientProvider>
     </AuthProvider>
   )

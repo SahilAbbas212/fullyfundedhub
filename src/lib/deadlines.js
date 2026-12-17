@@ -38,14 +38,13 @@ function fold(line) {
   return output;
 }
 
-export function calendarEvent({ id, title, deadline }, now = new Date()) {
+function eventBlock({ id, title, deadline }, now) {
   const day = deadline?.slice(0, 10);
   if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || daysUntil(day, now) === null ||
       daysUntil(day, now) < 0 || new Date(day).toISOString().slice(0, 10) !== day) return null;
   const safeId = encodeURIComponent(id);
   const summary = title.replace(/[\r\n]+/g, ' ').replace(/[\\,;]/g, '\\$&');
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FullyFundedHub//Deadlines//EN',
     'BEGIN:VEVENT', 'UID:' + safeId + '@fullyfundedhub.com',
     'DTSTAMP:' + now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'),
     'DTSTART;VALUE=DATE:' + day.replaceAll('-', ''),
@@ -53,6 +52,20 @@ export function calendarEvent({ id, title, deadline }, now = new Date()) {
     'URL:https://fullyfundedhub.com/opportunities/' + safeId,
     'DESCRIPTION:Confirm the exact closing time with the official provider.',
     ...(daysUntil(day, now) > 1 ? ['BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Application deadline tomorrow','END:VALARM'] : []),
-    'END:VEVENT', 'END:VCALENDAR', '',
+    'END:VEVENT',
   ].map(fold).join('\r\n');
+}
+
+export function deadlineCalendar(items, now = new Date()) {
+  const events = [...new Map(items.map(item => [item.id, item])).values()]
+    .map(item => eventBlock(item, now)).filter(Boolean);
+  if (!events.length) return null;
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FullyFundedHub//Deadlines//EN',
+    ...events, 'END:VCALENDAR', '',
+  ].join('\r\n');
+}
+
+export function calendarEvent(item, now = new Date()) {
+  return deadlineCalendar([item], now);
 }

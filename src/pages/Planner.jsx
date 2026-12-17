@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Bell,
@@ -12,7 +12,7 @@ import { useSaved } from '@/hooks/useSaved';
 import { useCatalog } from '@/hooks/useCatalog';
 import { assess, stages, reminders } from '@/lib/planner';
 import { fundingLabel } from '@/lib/catalog';
-import { calendarEvent } from '@/lib/deadlines';
+import { calendarEvent, deadlineCalendar } from '@/lib/deadlines';
 import CatalogError from '@/components/CatalogError';
 import SEO from '@/components/SEO';
 
@@ -109,19 +109,22 @@ function Workspace({ account, rows, saved }) {
       setFailed(true);
     }
   }
+  const [compatible, setCompatible] = useState(false);
+  const calendars = useMemo(() => new Map(rows.map(row => [row.id,calendarEvent(row,now)])), [rows,now]);
   const active = rows.filter(
     (r) =>
       r.opportunity_type === 'Scholarship' || progress[r.id] || r.id === focus,
   );
   const alerts = reminders(active, progress, now);
   const selected = rows.filter((r) => compare.includes(r.id));
+  const exportCalendar = view==='Track' ? deadlineCalendar(active.filter(r=>stages.slice(0,2).includes(progress[r.id])),now) : null;
   const ranked = active
     .map((r) => ({ r, ...assess(r, prefs, now) }))
-    .filter(({ r, expired }) =>
+    .filter(({ r, expired, mismatch }) =>
       view === 'Track'
         ? progress[r.id]
         : r.id === focus ||
-          (!expired &&
+          (!expired && !(compatible && mismatch) &&
             (!onlySaved || saved.data?.some((s) => s.opportunity_id === r.id))),
     )
     .sort(
@@ -137,6 +140,7 @@ function Workspace({ account, rows, saved }) {
   ).sort();
   function switchTo(next) {
     setParams({ view: next });
+    window.scrollTo({top:0});
   }
   function toggle(id) {
     setCompare((prev) =>
@@ -175,7 +179,7 @@ function Workspace({ account, rows, saved }) {
           </button>
         </div>
       )}
-      <div className="planner-tabs">
+      <div className="planner-tabs" role="group" aria-label="Planner views">
         {choices.map((choice) => (
           <button
             key={choice}
@@ -216,12 +220,13 @@ function Workspace({ account, rows, saved }) {
                 <caption className="sr-only">Selected scholarships</caption>
                 <thead>
                   <tr>
-                    <th>Opportunity</th>
+                    <th scope="col">Opportunity</th>
                     {selected.map((r) => (
-                      <th key={r.id}>
+                      <th scope="col" key={r.id}>
                         {r.title}
                         <br />
                         <button
+                          aria-label={'Remove '+r.title+' from comparison'}
                           className="text-primary"
                           onClick={() => toggle(r.id)}
                         >
@@ -308,6 +313,10 @@ function Workspace({ account, rows, saved }) {
                     ...countries.map((x) => [x, x]),
                   ]}
                 />
+                {prefs.degree && <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={compatible} onChange={e=>setCompatible(e.target.checked)}/>
+                  Hide degree mismatches
+                </label>}
                 <Select
                   label="Funding"
                   value={prefs.funding}
@@ -345,6 +354,7 @@ function Workspace({ account, rows, saved }) {
                       country: '',
                       funding: '',
                     });
+                    setCompatible(false);
                     setOnlySaved(false);
                     switchTo('Find');
                   }}
@@ -360,6 +370,10 @@ function Workspace({ account, rows, saved }) {
             ) : (
               <>
                 <h2 className="font-semibold">Application progress</h2>
+                {exportCalendar && <a className="plan-action" download="my-deadlines.ics"
+                  href={'data:text/calendar;charset=utf-8,'+encodeURIComponent(exportCalendar)}>
+                  Export upcoming deadlines
+                </a>}
                 {stages.map((stage) => (
                   <p className="flex justify-between" key={stage}>
                     {stage}
@@ -385,10 +399,11 @@ function Workspace({ account, rows, saved }) {
             </p>
             {!ranked.length && (
               <p>
-                No listings here yet.{' '}
+                {view === 'Track' ? 'Choose an application stage on a scholarship to start tracking it.' : 'No listings match these preferences.'}{' '}
                 <button
                   className="text-primary"
                   onClick={() => {
+                    setCompatible(false);
                     setOnlySaved(false);
                     switchTo('Find');
                   }}
@@ -398,7 +413,7 @@ function Workspace({ account, rows, saved }) {
               </p>
             )}
             {ranked.map(({ r, days, mismatch, expired, reasons }) => {
-              const event = calendarEvent(r, now);
+              const event = calendars.get(r.id);
               return (
                 <article key={r.id} className="planner-card">
                   <p className="text-sm text-primary">

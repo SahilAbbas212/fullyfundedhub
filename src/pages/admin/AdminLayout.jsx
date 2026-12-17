@@ -1,3 +1,4 @@
+import ThemeToggle from '@/components/ThemeToggle';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import AdminRoute from '@/components/AdminRoute';
 import { LayoutDashboard, Briefcase, Inbox, FileText, Mail, Plus, ArrowLeft, Shield } from 'lucide-react';
@@ -14,7 +15,7 @@ const navItems = [
 export default function AdminLayout() {
   return (
     <AdminRoute>
-      <div className="min-h-screen bg-background">
+      <div className="admin-shell min-h-screen bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
@@ -26,14 +27,14 @@ export default function AdminLayout() {
                 <p className="text-xs text-muted-foreground">FullyFundedHub management</p>
               </div>
             </div>
-            <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
+            <ThemeToggle /><Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to site
             </Link>
           </div>
 
           <div className="flex flex-col lg:flex-row gap-6">
-            <aside className="lg:w-56 flex-shrink-0">
-              <nav className="glass-card rounded-2xl p-2 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+            <aside className="min-w-0 max-w-full lg:w-56 flex-shrink-0">
+              <nav aria-label="Administration" className="glass-card rounded-2xl p-2 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
                 {navItems.map((item) => (
                   <AdminNavLink key={item.to} {...item} />
                 ))}

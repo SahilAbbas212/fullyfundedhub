@@ -5,7 +5,7 @@ export { getDaysUntil };
 
 export function getDeadlineStatus(deadline) {
   const days = getDaysUntil(deadline);
-  if (days === null) return { label: 'Open', tone: 'neutral' };
+  if (days === null) return { label: 'Check date', tone: 'neutral' };
   if (days < 0) return { label: 'Expired', tone: 'expired' };
   if (days === 0) return { label: 'Today', tone: 'urgent' };
   if (days <= 7) return { label: `${days} day${days === 1 ? '' : 's'} left`, tone: 'urgent' };

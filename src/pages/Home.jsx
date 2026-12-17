@@ -1,6 +1,5 @@
 ﻿import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { supabase } from '@/api/supabaseClient';
 
 import OpportunityCard from '@/components/OpportunityCard';
@@ -11,22 +10,18 @@ import CatalogError from '@/components/CatalogError';
 import { useCatalog } from '@/hooks/useCatalog';
 import { shortcuts, summarize } from '@/lib/catalog';
 
-function Reveal({ children, delay = 0, className = '' }) {
+function Reveal({ children, className = '' }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay }}
-      className={className}
+    <div
+      className={'reveal ' + className}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export default function Home() {
-  const [search, setSearch] = useState('');
+
   const { data, isPending: loading, isError, refetch } = useCatalog(true);
   const { featured, count, countries } = useMemo(() => summarize(data || []), [data]);
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -37,7 +32,7 @@ export default function Home() {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    navigate(`/opportunities?q=${encodeURIComponent(search)}`);
+    navigate(`/opportunities?q=${encodeURIComponent(e.currentTarget.elements.keyword.value.trim())}`);
   };
 
   const handleNewsletter = async (e) => {
@@ -76,17 +71,16 @@ export default function Home() {
       <section className="atlas-hero">
         <div className="atlas-grid">
         <div className="relative z-10 min-w-0">
-          <p className="eyebrow flex items-center gap-2"><Globe2 size={17}/> International study & funding</p>
+          <p className="eyebrow flex items-center gap-2"><Globe2 size={17}/> Global scholarship directory</p>
           <h1>Find funding.<br/><em>Go further.</em></h1>
-          <p className="text-lg leading-relaxed max-w-lg text-slate-300">Explore scholarships and internships worldwide. Compare what’s covered and plan your next application.</p>
+          <p className="text-lg leading-relaxed max-w-lg">Compare scholarships and internships worldwide. See what’s covered and keep every deadline in one place.</p>
           <form onSubmit={handleSearch} className="mt-7 max-w-xl" style={{ animationDelay: '0.2s' }}>
             <div className="relative glass-card rounded-2xl p-2 flex items-center gap-2 shadow-2xl shadow-black/40">
               <Search className="w-5 h-5 text-muted-foreground ml-3 flex-shrink-0" />
               <input
                 type="text" aria-label="Search opportunities"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by keyword, country, or field…"
+                name="keyword"
+                placeholder="Search subjects or countries"
                 className="min-w-0 flex-1 bg-transparent border-0 outline-none text-sm py-2.5 placeholder:text-muted-foreground"
               />
               <button
@@ -111,8 +105,15 @@ export default function Home() {
             ))}
           </div>
         </div>
-        <div className="atlas-art" aria-hidden="true">
-          <img src="/atlas.svg" width="640" height="640" alt="" />
+        <div className="atlas-art">
+          <picture>
+            <source media="(max-width: 900px)" srcSet="/orbit.svg"/>
+            <img src="/atlas.svg" width="640" height="640" alt="" fetchPriority="high" />
+          </picture>
+          <Link className="atlas-pass" to="/planner">
+            <span className="pass-icon"><Compass size={23}/></span>
+            <span><small>STUDENT PLANNER</small>Match &amp; compare</span><ArrowRight size={18}/>
+          </Link>
         </div>
         </div>
         <div className="atlas-strip">
@@ -127,7 +128,7 @@ export default function Home() {
           <div className="flex items-end justify-between mb-10">
             <div>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold">Trending opportunities</h2>
-              <p className="text-muted-foreground mt-2">Open opportunities, with featured listings first.</p>
+              <p className="text-muted-foreground mt-2">Featured first, then the nearest deadlines.</p>
             </div>
             <Link to="/opportunities" className="hidden sm:flex items-center gap-2 text-sm font-medium text-primary hover:gap-3 transition-all">
               View all <ArrowRight className="w-4 h-4" />
@@ -169,7 +170,7 @@ export default function Home() {
           </Reveal>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {steps.map((step, i) => (
-              <Reveal key={i} delay={i * 0.1}>
+              <Reveal key={i}>
                 <div className="glass-card rounded-2xl p-8 text-center relative h-full">
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center">
                     {i + 1}
@@ -191,8 +192,10 @@ export default function Home() {
         <Reveal>
           <div className="relative rounded-3xl overflow-hidden h-[420px] sm:h-[480px] border border-white/10 group">
             <img
+              sizes="(max-width: 800px) 100vw, 1200px"
+              srcSet="https://images.unsplash.com/photo-1658235081452-c2ded30b8d9f?w=600&q=70&auto=format&fit=crop 600w, https://images.unsplash.com/photo-1658235081452-c2ded30b8d9f?w=1200&q=75&auto=format&fit=crop 1200w"
               src="https://images.unsplash.com/photo-1658235081452-c2ded30b8d9f?w=1200&h=800&q=75&auto=format&fit=crop"
-              alt="International graduates celebrating, holding their graduation caps up together"
+              decoding="async" width="1200" height="800" alt="International graduates celebrating, holding their graduation caps up together"
               loading="lazy"
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
@@ -216,8 +219,6 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <Reveal>
           <div className="glass-card rounded-3xl p-10 sm:p-16 text-center relative overflow-hidden">
-            <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-primary/15 blur-[100px]" />
-            <div className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-accent/15 blur-[100px]" />
             <div className="relative z-10">
               <div className="w-16 h-16 rounded-2xl bg-accent/10 flex items-center justify-center mx-auto mb-6">
                 <Mail className="w-8 h-8 text-accent" />
@@ -227,14 +228,11 @@ export default function Home() {
                 Join thousands of students. We send curated, verified listings weekly — no spam, ever.
               </p>
               {newsletterSent ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3 }}
+                <div
                   className="mt-8 max-w-md mx-auto p-4 rounded-xl bg-accent/15 text-emerald-400 text-sm font-medium"
                 >
                   ✓ You're subscribed! Watch your inbox for the next batch.
-                </motion.div>
+                </div>
               ) : (
                 <form onSubmit={handleNewsletter} className="mt-8 max-w-md mx-auto">
                   {newsletterError && (
