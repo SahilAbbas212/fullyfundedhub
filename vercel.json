@@ -1,5 +1,7 @@
 {
+  "buildCommand": "npm run build && mv dist/sitemap.xml dist/build-sitemap.xml",
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     {
       "source": "/(.*)",
       "destination": "/index.html"

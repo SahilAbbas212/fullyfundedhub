@@ -28,6 +28,7 @@ const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const AdminLayout = lazy(() => import('@/pages/admin/AdminLayout'));
+const Editorial = lazy(() => import("@/pages/admin/Editorial"));
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
 const AdminOpportunities = lazy(() => import('@/pages/admin/AdminOpportunities'));
 const AdminOpportunityForm = lazy(() => import('@/pages/admin/AdminOpportunityForm'));
@@ -62,6 +63,7 @@ const AuthenticatedApp = () => {
 
         {/* Admin panel â€” admin-only, own layout */}
         <Route path="/admin" element={<AdminLayout />}>
+          <Route path="editorial" element={<Editorial />} />
           <Route index element={<AdminDashboard />} />
           <Route path="opportunities" element={<AdminOpportunities />} />
           <Route path="opportunities/new" element={<AdminOpportunityForm />} />

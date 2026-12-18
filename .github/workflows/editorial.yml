@@ -2,35 +2,65 @@ name: Editorial watch
 on:
   workflow_dispatch:
   schedule:
-    - cron: '25 5 * * 1,4'
+    - cron: '25 5 * * *'
 permissions:
   contents: read
+concurrency:
+  group: editorial-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m pip install beautifulsoup4==4.14.3
-      - run: python3 scripts/watch-sources.py > sources.json
       - uses: actions/setup-node@v4
-        if: vars.VITE_SUPABASE_URL != '' && vars.VITE_SUPABASE_PUBLISHABLE_KEY != ''
         with:
           node-version: 24
-      - name: Check public deadlines and duplicates
-        if: vars.VITE_SUPABASE_URL != '' && vars.VITE_SUPABASE_PUBLISHABLE_KEY != ''
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          node scripts/monitor-catalog.js > catalog.json
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: python3 -m pip install beautifulsoup4==4.14.3
+      - run: python3 scripts/watch-sources.py > sources.json
+      - name: Monitor published catalog and live SEO
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/monitor-catalog.js > catalog.json
+      - name: Test candidate sitemap and report live differences
+        if: github.ref != 'refs/heads/main'
+        run: node scripts/monitor-catalog.js sources.json --candidate > catalog.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: editorial-review
           retention-days: 7
           path: |
             sources.json
             catalog.json
+      - name: Summarize and deliver only on opted-in main
+        env:
+          ENABLED: ${{ github.ref == 'refs/heads/main' && vars.EDITORIAL_ENABLED == 'true' }}
+          EDITORIAL_TOKEN: ${{ github.ref == 'refs/heads/main' && vars.EDITORIAL_ENABLED == 'true' && secrets.EDITORIAL_TOKEN || '' }}
+        run: node scripts/deliver.js
+  alert:
+    needs: monitor
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Notify maintainers without sending source data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='Editorial monitor needs attention'
+          body="Inspect $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID and close after recovery."
+          id=$(gh issue list -R "$GITHUB_REPOSITORY" --author 'app/github-actions' --state open --json title,number --jq '.[] | select(.title=="Editorial monitor needs attention") | .number' | head -1)
+          if [ -n "$id" ]; then
+            gh issue comment "$id" -R "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi

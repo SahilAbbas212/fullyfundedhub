@@ -24,3 +24,14 @@ jobs:
       - run: npm test
       - name: Check bundling without connecting to a database
         run: npm exec -- vite build
+      - name: Exercise editorial permissions in ephemeral PostgreSQL
+        run: |
+          docker run -d --name queue-test --network none -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=ffh_editorial_test postgres:16-alpine
+          for i in {1..45}; do
+            if docker exec queue-test pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          docker cp editorial queue-test:/editorial
+          docker cp tests queue-test:/tests
+          docker exec queue-test psql -X -U postgres -d ffh_editorial_test -c 'create role anon; create role authenticated;'
+          docker exec queue-test psql -X -U postgres -d ffh_editorial_test -f /tests/editorial-local.sql

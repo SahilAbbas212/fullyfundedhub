@@ -38,7 +38,7 @@ export default function AdminOpportunities() {
   const handleBulkExpire = async () => {
     const expired = opportunities.filter((o) => {
       const d = getDaysUntil(o.deadline);
-      return d !== null && d < 0 && o.status !== 'inactive';
+      return d !== null && d < 0 && o.status === 'published';
     });
     if (expired.length === 0) {
       alert('No expired listings to mark inactive.');
@@ -46,9 +46,13 @@ export default function AdminOpportunities() {
     }
     if (!confirm(`Mark ${expired.length} expired listing(s) as inactive?`)) return;
     setBulkLoading(true);
-    await Promise.all(
-      expired.map((o) => supabase.from('opportunities').update({ status: 'inactive' }).eq('id', o.id))
-    );
+    // Recheck each reviewed deadline and publication state at write time.
+    const results = await Promise.allSettled(expired.map(o =>
+      supabase.from('opportunities').update({ status: 'inactive' })
+        .eq('id', o.id).eq('status', 'published').eq('deadline', o.deadline).select('id').single()
+    ));
+    const skipped = results.filter(r => r.status === 'rejected' || r.value.error).length;
+    if (skipped) alert(`${skipped} listings changed or could not be updated. Review the refreshed list.`);
     load();
     setBulkLoading(false);
   };
