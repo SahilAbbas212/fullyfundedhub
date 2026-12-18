@@ -10,7 +10,7 @@ const faqs = [
   },
   {
     q: 'How do you verify listings?',
-    a: 'Every listing is manually checked by our team before it is published. We verify that the application link is live, the deadline is current, the funding amount is accurate, and the eligibility criteria are real. We do not auto-publish listings — each one goes through a human review process.'
+    a: 'We monitor source pages for changes and check funding, eligibility, links and deadlines. A scan cannot publish a listing. Check the current call before applying.'
   },
   {
     q: 'Can I submit an opportunity?',
@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: 'How often are new opportunities added?',
-    a: 'We add new opportunities regularly — typically on a weekly basis. The best way to stay updated is to subscribe to our newsletter, which sends curated new listings directly to your inbox.'
+    a: 'The monitor checks provider pages daily. Publication depends on an editor checking the evidence. There is no fixed publishing schedule.'
   },
   {
     q: "Do you guarantee I'll get accepted?",

@@ -1,4 +1,4 @@
-﻿import { supabase } from '@/api/supabaseClient';
+import { supabase } from '@/api/supabaseClient';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -146,7 +146,8 @@ export default function Footer() {
             <h3 className="text-sm font-semibold mb-4 text-foreground">Explore</h3>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li><Link to="/opportunities" className="hover:text-primary transition-colors">Opportunities</Link></li>
-              <li><Link to="/blog" className="hover:text-primary transition-colors">Blog</Link></li>
+              <li><Link to="/guides" className="hover:text-primary">Scholarship guides</Link></li>
+              <li><Link to="/blog"  className="hover:text-primary transition-colors">Blog</Link></li>
               <li><Link to="/about" className="hover:text-primary transition-colors">About</Link></li>
               <li><Link to="/contact" className="hover:text-primary transition-colors">Contact</Link></li>
             </ul>
@@ -164,7 +165,9 @@ export default function Footer() {
           <div className="md:col-span-1">
             <h3 className="text-sm font-semibold mb-4 text-foreground">Legal</h3>
             <ul className="space-y-3 text-sm text-muted-foreground">
-              <li><Link to="/privacy" className="legal-link">Privacy Policy</Link></li>
+              <li><Link to="/editorial-policy" className="legal-link">Editorial policy</Link></li>
+              <li><Link to="/advertising" className="legal-link">Advertising &amp; privacy choices</Link></li>
+              <li><Link to="/privacy"  className="legal-link">Privacy Policy</Link></li>
               <li><Link to="/terms" className="legal-link">Terms &amp; Conditions</Link></li>
               <li><Link to="/disclaimer" className="legal-link">Disclaimer</Link></li>
               <li><Link to="/cookie-policy" className="legal-link">Cookie Policy</Link></li>

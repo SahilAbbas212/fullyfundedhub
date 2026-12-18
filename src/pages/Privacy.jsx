@@ -1,9 +1,9 @@
-﻿import LegalPage from '@/components/LegalPage';
+import LegalPage from '@/components/LegalPage';
 import { Link } from 'react-router-dom';
 export default function Privacy() {
   return (
     <LegalPage title="Privacy Policy" description="How FullyFundedHub collects, uses, and protects your data.">
-      <p className="text-muted-foreground">Last updated: July 2026</p>
+      <p className="text-muted-foreground">Policy revision · December 2026</p>
       <p>At FullyFundedHub, we take your privacy seriously. This policy explains what data we collect, why we collect it, and your rights regarding that data.</p>
       <h2>Data we collect</h2>
       <ul>
@@ -18,12 +18,16 @@ export default function Privacy() {
         <li>To respond to contact form inquiries and review submitted opportunities.</li>
         <li>To improve our listings and user experience.</li>
       </ul>
-      <h2>We do not sell or share your data</h2>
-      <p>We <strong>do not sell</strong> your personal data to anyone. We <strong>do not share</strong> your data with third parties for marketing or advertising purposes. Your information is used solely to operate FullyFundedHub and communicate with you about our services.</p>
+      <h2>How we share information</h2>
+      <p>We <strong>do not sell</strong> your personal data to anyone. Advertising is off at launch. Any future ad integration requires a separate disclosure and permission before sharing information. Your information is used solely to operate FullyFundedHub and communicate with you about our services.</p>
       <h2>Data retention</h2>
       <p>We retain your account data for as long as your account is active. Newsletter sign-ups and contact form submissions are retained until you request deletion.</p>
       <h2>Requesting data or account deletion</h2>
       <p>You have the right to request deletion of your account and all associated data at any time. To do so, simply <Link to="/contact" className="text-primary hover:underline">contact us</Link> from the email associated with your account and request deletion. We will process your request and remove your data within 30 days.</p>
+      <h2>Service providers and preferences</h2>
+      <p>Vercel hosts the site and Supabase provides account and database services. Infrastructure providers may process request metadata, including IP addresses, to deliver and protect the service. External provider links have their own privacy policies.</p>
+      <p>Planner choices and theme settings are stored on this device. Anyone sharing this browser may see local plans. Clear site storage to remove them. Clearing storage does not delete an account or cloud saves.</p>
+      <p>Optional page measurement is disabled by default. When enabled with permission, the site sends a page category without a user ID, URL, search terms, referrer or credentials. Infrastructure logs can still contain technical request data. <Link to="/advertising">Manage preferences</Link>.</p>
       <h2>Cookies</h2>
       <p>For information about how we use cookies, please see our <Link to="/cookie-policy" className="text-primary hover:underline">Cookie Policy</Link>.</p>
       <h2>Contact</h2>

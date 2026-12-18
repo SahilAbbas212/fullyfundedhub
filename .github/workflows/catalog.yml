@@ -35,3 +35,10 @@ jobs:
           docker cp tests queue-test:/tests
           docker exec queue-test psql -X -U postgres -d ffh_editorial_test -c 'create role anon; create role authenticated;'
           docker exec queue-test psql -X -U postgres -d ffh_editorial_test -f /tests/editorial-local.sql
+      - name: Validate static route output without production data
+        run: |
+          node scripts/build-pages.js
+          test -f dist/guides/computing/index.html
+          test -f dist/route-shell.html
+          test -f dist/404.html
+          test ! -f dist/ads.txt

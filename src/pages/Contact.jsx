@@ -1,4 +1,4 @@
-﻿import { useState, useId } from 'react';
+import { useState, useId } from 'react';
 import { supabase } from '@/api/supabaseClient';
 import SEO from '@/components/SEO';
 import { MessageSquare, Send, Lightbulb, CheckCircle2, Loader2 } from 'lucide-react';
@@ -48,19 +48,23 @@ export default function Contact() {
 function ContactForm() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [loading, setLoading] = useState(false);
+  const [failed,setFailed]=useState(false);
   const [sent, setSent] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    await supabase.from('contact_leads').insert(form);
-    setLoading(false);
+    setFailed(false);
+    try {
+      const {error}=await supabase.from('contact_leads').insert(form);
+      if(error)throw error;
+    }catch{setFailed(true);return}finally{setLoading(false)}
     setSent(true);
     setForm({ name: '', email: '', message: '' });
   };
 
   if (sent) {
-    return <SuccessMessage title="Message sent!" desc="We'll get back to you within 2-3 business days." onReset={() => setSent(false)} />;
+    return <SuccessMessage title="Message sent!" desc="Your message was received." onReset={() => setSent(false)} />;
   }
 
   return (
@@ -88,6 +92,8 @@ function ContactForm() {
           placeholder="How can we help?"
         />
       </Field>
+      {failed&&<p role="alert">We could not confirm your submission. Your entries are still here. Check your connection and try again.</p>}
+      <p className="text-xs text-muted-foreground">For corrections, include the listing URL and official notice. Never submit passwords, financial records or identity documents.</p>
       <SubmitButton loading={loading} label="Send message" />
     </form>
   );
@@ -101,13 +107,17 @@ function SubmitForm() {
     eligibility_criteria: '', description: '', submitter_name: '', submitter_email: '',
   });
   const [loading, setLoading] = useState(false);
+  const [failed,setFailed]=useState(false);
   const [sent, setSent] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    await supabase.from('submissions').insert(form);
-    setLoading(false);
+    setFailed(false);
+    try {
+      const {error}=await supabase.from('submissions').insert(form);
+      if(error)throw error;
+    }catch{setFailed(true);return}finally{setLoading(false)}
     setSent(true);
   };
 
@@ -187,6 +197,8 @@ function SubmitForm() {
         <FloatingInput label="Your email" type="email" required value={form.submitter_email} onChange={(e) => setForm({ ...form, submitter_email: e.target.value })} />
       </div>
 
+      {failed&&<p role="alert">We could not confirm your submission. Your entries are still here. Check your connection and try again.</p>}
+      <p className="text-xs text-muted-foreground">For corrections, include the listing URL and official notice. Never submit passwords, financial records or identity documents.</p>
       <SubmitButton loading={loading} label="Submit for review" />
     </form>
   );

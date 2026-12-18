@@ -1,4 +1,8 @@
-﻿import { useQuery } from '@tanstack/react-query';
+import tips from '@/content/reading.json';
+import remarkGfm from 'remark-gfm';
+import AdSlot from '@/components/AdSlot';
+import {guides,guidePath} from '@/content/guides';
+import { useQuery } from '@tanstack/react-query';
 import CatalogError from '@/components/CatalogError';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
@@ -47,7 +51,9 @@ export default function BlogPostDetail() {
     );
   }
 
-  const pageUrl = typeof window !== 'undefined' ? window.location.href : `https://fullyfundedhub.com/blog/${post.id}`;
+  const tip=tips[post.id];
+  const guide=guides.find(g=>g.slug===tip?.guide);
+  const pageUrl = `https://fullyfundedhub.com/blog/${post.id}`;
 
   const articleJsonLd = {
     '@type': 'Article',
@@ -112,11 +118,26 @@ export default function BlogPostDetail() {
 
         {post.excerpt && <p className="text-lg text-muted-foreground mt-6 leading-relaxed italic border-l-2 border-primary/30 pl-4">{post.excerpt}</p>}
 
-        <div className="prose prose-invert max-w-none mt-8 text-foreground/90 leading-relaxed [&>h2]:font-heading [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:mt-8 [&>h3]:font-heading [&>h3]:text-xl [&>h3]:font-bold [&>h3]:mt-6 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:space-y-2 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:space-y-2 [&>a]:text-primary [&>a]:hover:underline [&>blockquote]:border-l-2 [&>blockquote]:border-primary/40 [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:text-muted-foreground [&>p]:mt-4">
-          <ReactMarkdown>{post.content || ''}</ReactMarkdown>
+        {tip&&guide&&<aside className="rounded-2xl border bg-card p-5 sm:p-7 mt-8">
+          <span className="eyebrow">Put it into practice</span>
+          <h2 className="text-xl font-bold mt-2">{tip.heading}</h2>
+          <p className="mt-3 leading-relaxed">{tip.body}</p>
+          <Link to={guidePath(guide.slug)} className="text-primary underline inline-block mt-4">{guide.title} →</Link>
+        </aside>}
+        <div className="prose prose-invert [overflow-wrap:anywhere] max-w-none mt-8 text-foreground/90 leading-relaxed [&>h2]:font-heading [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:mt-8 [&>h3]:font-heading [&>h3]:text-xl [&>h3]:font-bold [&>h3]:mt-6 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:space-y-2 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:space-y-2 [&>a]:text-primary [&>a]:hover:underline [&>blockquote]:border-l-2 [&>blockquote]:border-primary/40 [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:text-muted-foreground [&>p]:mt-4">
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
+           h1:({children})=><h2>{children}</h2>,
+           table:({children})=><div role="region" aria-label="Article comparison" tabIndex={0} className="overflow-x-auto my-6 rounded-xl border"><table className="text-sm text-left w-full [&_td]:p-3 [&_th]:p-3 [&_th]:bg-muted [&_tr]:border-b">{children}</table></div>,
+           a:({href,children})=><a className="text-primary underline break-words" href={href}>{children}</a>
+         }}>{(post.content || '').replace(/^# [^\n]+\n/,'')}</ReactMarkdown>
         </div>
       </div>
 
+      <div className="max-w-3xl mx-auto px-5 pb-8">
+        {tip&&<Link className="block font-semibold text-primary mb-5" to={'/blog/'+tip.related}>Read next · {tip.label}</Link>}
+        <p className="text-muted-foreground text-sm">This article is guidance. Its publication date does not confirm current award terms. <Link className="underline" to="/editorial-policy">Review policy</Link> · <Link className="underline" to="/contact">Send a correction</Link></p>
+        <AdSlot/>
+      </div>
       {related.length > 0 && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-white/5">
           <h2 className="font-heading text-2xl font-bold mb-6">More in {post.category}</h2>

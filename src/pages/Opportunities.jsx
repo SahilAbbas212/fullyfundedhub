@@ -1,4 +1,4 @@
-﻿import { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import CatalogError from '@/components/CatalogError';
 import { inWindow, windows } from '@/lib/deadlines';
@@ -60,7 +60,7 @@ export default function Opportunities() {
 
       <div className="mb-8">
         <p className="eyebrow mb-3">Funding directory</p><h1 className="font-heading text-4xl font-bold">All Opportunities</h1>
-        <Link className="inline-block text-primary mt-3 underline underline-offset-4" to="/planner">Find matches and compare funding →</Link>
+        <Link className="inline-block text-primary mt-3 underline underline-offset-4" to="/planner">Find matches and compare funding →</Link> <Link className="inline-block mt-3 sm:ml-5 underline underline-offset-4" to="/guides">Explore scholarship guides</Link>
         <p className="text-muted-foreground mt-2">Check the provider’s requirements and closing time before applying.</p>
       </div>
 

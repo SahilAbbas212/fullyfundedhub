@@ -1,4 +1,4 @@
-﻿import { useEffect } from 'react';
+import { useEffect } from 'react';
 
 const SITE_NAME = 'FullyFundedHub';
 const DEFAULT_IMAGE = '/logo.jpg';
@@ -53,8 +53,8 @@ function setJsonLd(data) {
 export default function SEO({ title, description, image, noindex = false, type = 'website', jsonLd }) {
   useEffect(() => {
     const fullTitle = title || SITE_NAME;
-    const origin = window.location.origin;
-    const canonicalUrl = `${origin}${window.location.pathname}`;
+    const origin = 'https://fullyfundedhub.com';
+    const canonicalUrl = `${origin}${window.location.pathname.replace(/\/+$/, '') || '/'}`;
     const resolvedImage = image
       ? (image.startsWith('http') ? image : `${origin}${image}`)
       : `${origin}${DEFAULT_IMAGE}`;

@@ -1,0 +1,114 @@
+import { Link, useParams } from 'react-router-dom';
+import SEO from '@/components/SEO';
+import { guides, guidePath } from '@/content/guides';
+import PageNotFound from '@/lib/PageNotFound';
+
+export default function Guides() {
+  const { slug } = useParams();
+  const g = guides.find((x) => x.slug === slug);
+  if (slug && !g)
+    return (
+      <>
+        <SEO title="Guide unavailable" noindex />
+        <PageNotFound />
+      </>
+    );
+  const title = g?.title || 'Scholarship field guides';
+  const description =
+    g?.intro ||
+    'Choose a destination, check eligibility and compare the true cost of funding an international degree.';
+  const next = guides.find((x) => x.slug === g?.related);
+  const url = 'https://fullyfundedhub.com/guides';
+  const list = g
+    ? [
+        ['Home', 'https://fullyfundedhub.com/'],
+        ['Field guides', url],
+        [title, url + '/' + slug],
+      ]
+    : null;
+  return (
+    <div className="mx-auto max-w-5xl px-5 py-12 sm:py-20">
+      <SEO
+        title={title + ' — FullyFundedHub'}
+        description={description}
+        jsonLd={
+          list
+            ? {
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                itemListElement: list.map(([name, item], i) => ({
+                  '@type': 'ListItem',
+                  name,
+                  item,
+                  position: i + 1,
+                })),
+              }
+            : undefined
+        }
+      />
+      <div className="max-w-3xl">
+        <Link className="eyebrow" to="/guides">
+          {g ? '← Field guides' : 'Student resources'}
+        </Link>
+        <h1 className="font-heading text-4xl sm:text-5xl font-bold tracking-tight mt-5">
+          {title}
+        </h1>
+        <p className="text-muted-foreground text-lg mt-5 leading-relaxed">
+          {description}
+        </p>
+      </div>
+      {!g ? (
+        <div className="grid md:grid-cols-2 gap-4 mt-10">
+          {guides.map((x) => (
+            <Link
+              key={x.slug}
+              className="glass-card glass-card-hover p-6 rounded-2xl group"
+              to={guidePath(x.slug)}
+            >
+              <span className="eyebrow">{x.category}</span>
+              <h2 className="font-bold text-xl my-3 group-hover:text-primary">
+                {x.title} ↗
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {x.intro}
+              </p>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="max-w-3xl mt-9">
+          {g.steps.map(([heading, body], i) => (
+            <section className="flex gap-4 py-7 border-t" key={heading}>
+              <span className="text-primary font-semibold">0{i + 1}</span>
+              <div>
+                <h2 className="font-bold text-xl">{heading}</h2>
+                <p className="mt-3 leading-7">{body}</p>
+              </div>
+            </section>
+          ))}
+          <aside className="glass-card p-6 rounded-2xl">
+            <p className="eyebrow">Check the original notice</p>
+            <a
+              className="inline-block text-primary underline mt-3"
+              href={g.source}
+            >
+              {g.label} ↗
+            </a>
+            <p className="mt-2 text-sm text-muted-foreground">
+              This guide explains how to evaluate an offer. Confirm the current
+              intake, eligible citizenships and closing date with the provider.
+            </p>
+          </aside>
+          <nav className="flex flex-wrap gap-5 my-8 font-semibold text-primary">
+            <Link to={'/opportunities?' + g.filter}>Browse listings →</Link>
+            <Link to="/planner">Plan applications →</Link>
+            <Link to={guidePath(next.slug)}>{next.title} →</Link>
+          </nav>
+          <Link className="underline text-sm" to="/editorial-policy">
+            How sources and corrections are handled
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

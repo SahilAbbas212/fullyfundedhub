@@ -1,10 +1,10 @@
-﻿import LegalPage from '@/components/LegalPage';
+import LegalPage from '@/components/LegalPage';
 import { Link } from 'react-router-dom';
 
 export default function Terms() {
   return (
     <LegalPage title="Terms & Conditions" description="The terms governing your use of FullyFundedHub.">
-      <p className="text-muted-foreground">Last updated: July 2026</p>
+      <p className="text-muted-foreground">Policy revision · December 2026</p>
 
       <p>By accessing and using FullyFundedHub, you agree to the following terms and conditions.</p>
 
@@ -18,8 +18,10 @@ export default function Terms() {
       <p>We are <strong>not responsible</strong> for the outcomes of any application you submit through a link on our site. Decisions about admissions, funding, and selection are made solely by the organizations offering the opportunity. We make no guarantees regarding acceptance, funding amounts, or eligibility.</p>
 
       <h2>Accuracy of information</h2>
-      <p>While we manually verify every listing before publishing, opportunity details may change after publication. You must always confirm current details on the official source link provided before applying. See our <Link to="/disclaimer" className="text-primary hover:underline">Disclaimer</Link> for more information.</p>
+      <p>Opportunity details may change after publication. You must always confirm current details on the official source link provided before applying. See our <Link to="/disclaimer" className="text-primary hover:underline">Disclaimer</Link> for more information.</p>
 
+      <h2>Advertising and access</h2>
+      <p>Discovery, comparison and planning are free. A sponsored message cannot influence your eligibility or guarantee admission. Read the <Link to="/advertising">advertising policy</Link> before using external offers.</p>
       <h2>User accounts</h2>
       <p>You are responsible for maintaining the confidentiality of your account credentials. You agree not to use FullyFundedHub for any unlawful purpose or in a way that could harm the platform.</p>
 

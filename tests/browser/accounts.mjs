@@ -93,7 +93,7 @@ try {
   await button('Remove from saved').click();await visible('No saved opportunities yet');
   assert.equal(saved.length,0);
   console.log('PASS save denial, retry, dashboard persistence and removal');
-  role='admin';await p.goto(base+'/admin');await visible('Live Listings');
+  role='admin';await p.goto(base+'/admin');await visible('Live Listings');await visible('Locked until publisher approval and configuration.');
   await p.goto(base+'/admin/editorial');await p.locator('article').getByText('Expired').waitFor();
   for(const width of [390,768,1440]){
     await p.setViewportSize({width,height:900});

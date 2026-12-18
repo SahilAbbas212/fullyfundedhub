@@ -1,4 +1,5 @@
-﻿import { fundingLabel } from '@/lib/catalog';
+import { opportunitySummary } from '@/lib/description';
+import { fundingLabel } from '@/lib/catalog';
 import { useParams, Link } from 'react-router-dom';
 import DeadlineTools from '@/components/DeadlineTools';
 import { applicationLink } from '@/lib/deadlines';
@@ -47,27 +48,7 @@ export default function OpportunityDetail() {
   const official = applicationLink(opp.application_url);
   const pageUrl = `https://fullyfundedhub.com/opportunities/${opp.id}`;
 
-  // No official schema.org type exists for "scholarship." For internships, JobPosting is
-  // the correct, Google-supported type. For scholarships, we stick to BreadcrumbList only
-  // rather than force a mismatched type that could trigger structured-data errors.
-  const jobPostingJsonLd = opp.opportunity_type === 'Internship' && !(daysLeft < 0) ? {
-    '@type': 'JobPosting',
-    title: opp.title,
-    description: opp.description || `${opp.opportunity_type} at ${opp.organization || 'various organizations'} in ${opp.country || 'multiple countries'}. ${fundingLabel(opp)}.`,
-    datePosted: opp.created_at || undefined,
-    validThrough: opp.deadline ? opp.deadline.slice(0, 10) : undefined,
-    employmentType: 'INTERN',
-    hiringOrganization: {
-      '@type': 'Organization',
-      name: opp.organization || 'FullyFundedHub',
-    },
-    jobLocation: opp.country ? {
-      '@type': 'Place',
-      address: { '@type': 'PostalAddress', addressCountry: opp.country },
-    } : undefined,
-    directApply: false,
-  } : null;
-
+  // The directory cannot reliably establish all job posting requirements.
   const breadcrumbJsonLd = {
     '@type': 'BreadcrumbList',
     itemListElement: [
@@ -77,13 +58,11 @@ export default function OpportunityDetail() {
     ],
   };
 
-  const jsonLd = jobPostingJsonLd
-    ? { '@context': 'https://schema.org', '@graph': [jobPostingJsonLd, breadcrumbJsonLd] }
-    : { '@context': 'https://schema.org', ...breadcrumbJsonLd };
+  const jsonLd = { '@context': 'https://schema.org', ...breadcrumbJsonLd };
 
   return (
     <div>
-      <SEO title={`${opp.title} — FullyFundedHub`} description={opp.description?.trim().replace(/\s+/g, ' ').slice(0, 160) || `${opp.opportunity_type} at ${opp.organization || 'various organizations'} in ${opp.country || 'multiple countries'}. ${fundingLabel(opp)}.`} jsonLd={jsonLd} />
+      <SEO title={`${opp.title} — FullyFundedHub`} description={opportunitySummary(opp)} jsonLd={jsonLd} />
 
       <div className="detail-banner relative border-b border-white/5 overflow-hidden">
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -170,7 +149,8 @@ export default function OpportunityDetail() {
                   {reviewed
                     ? 'Last reviewed ' + reviewed
                     : 'Review date unavailable'}
-                  {official && <> · Check current terms at <a className="underline" href={official.href} target="_blank" rel="noopener noreferrer">{official.hostname}</a></>}
+                  <Link className="block underline" to="/editorial-policy">How we check sources</Link>
+                  {official && <> Check current terms at <a className="underline" href={official.href} target="_blank" rel="noopener noreferrer">{official.hostname}</a></>}
                 </div>
                 <div className="text-muted-foreground leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
                   {opp.description.split('\n').map((line, index) => {

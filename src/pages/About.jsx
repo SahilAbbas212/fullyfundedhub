@@ -1,4 +1,4 @@
-﻿import { ShieldCheck, Globe2, Heart, Eye, BadgeCheck, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Globe2, Heart, Eye, BadgeCheck, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '@/components/SEO';
 
@@ -14,22 +14,22 @@ function Reveal({ children, delay = 0, className = '' }) {
 
 export default function About() {
   const values = [
-    { icon: ShieldCheck, title: 'Verified Only', desc: 'Every listing is manually checked before it goes live — real deadlines, real funding, real eligibility.', accent: 'primary' },
+    { icon: ShieldCheck, title: 'Source review', desc: 'We check published terms and ask readers to confirm details before applying.', accent: 'primary' },
     { icon: Eye, title: 'No Noise', desc: 'We curate, not aggregate. You get a focused list of genuine opportunities, not hundreds of irrelevant posts.', accent: 'accent' },
     { icon: Heart, title: 'Student-First', desc: 'Built by a student who went through the grind. No paywalls, no premium tiers, no gatekeeping.', accent: 'primary' },
-    { icon: Globe2, title: 'Global Reach', desc: 'Opportunities from every continent — because talent has no borders.', accent: 'accent' },
+    { icon: Globe2, title: 'Global Reach', desc: 'International calls are grouped by country, degree and funding.', accent: 'accent' },
   ];
 
   const verificationSteps = [
     { step: 'Source', desc: 'We discover opportunities from official university, government, and organization websites.' },
     { step: 'Verify', desc: 'Each listing is checked for: active deadline, confirmed funding, legitimate organization, and correct eligibility.' },
     { step: 'Format', desc: 'We structure the details into clean, scannable eligibility criteria and funding summaries.' },
-    { step: 'Publish', desc: 'Only after verification does a listing appear on the platform with a green verified badge.' },
+    { step: 'Publish', desc: 'Editors approve changes separately. A page scan cannot publish a listing.' },
   ];
 
   return (
     <div>
-      <SEO title="About Us — Why We Manually Verify Every Listing" description="FullyFundedHub started as a personal spreadsheet after one too many dead links and expired deadlines. Here's how — and why — we verify every listing by hand." />
+      <SEO title="About FullyFundedHub — Our review process" description="FullyFundedHub started as a personal spreadsheet after one too many dead links and expired deadlines. See how editorial review works." />
 
       {/* Hero */}
       <section className="relative border-b border-white/5 bg-surface-1 overflow-hidden">
@@ -43,7 +43,7 @@ export default function About() {
               Built by a student,<br /><span className="gradient-text">for students.</span>
             </h1>
             <p className="text-lg text-muted-foreground mt-6 leading-relaxed max-w-2xl mx-auto">
-              FullyFundedHub started as a personal spreadsheet. After spending hundreds of hours hunting for fully funded scholarships and internships — only to find dead links, expired deadlines, and half-true funding claims — we decided to build the platform we wished existed.
+              FullyFundedHub started as a personal spreadsheet. After hunting for fully funded scholarships and internships — only to find dead links, expired deadlines, and half-true funding claims — we decided to build the platform we wished existed.
             </p>
           </div>
         </div>
@@ -66,13 +66,14 @@ export default function About() {
         </div>
       </section>
 
+      <p className="text-center"><Link to="/editorial-policy" className="text-primary underline">Editorial policy and corrections</Link></p>
       {/* Verification process */}
       <section className="bg-surface-1 border-y border-white/5">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
           <Reveal>
             <div className="text-center mb-14">
               <span className="text-xs font-semibold text-primary uppercase tracking-wider">Trust & Verification</span>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold mt-3">How we verify every listing</h2>
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold mt-3">How we review listings</h2>
               <p className="text-muted-foreground mt-3 max-w-xl mx-auto">No listing goes live without passing through this four-step process.</p>
             </div>
           </Reveal>
@@ -100,7 +101,7 @@ export default function About() {
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
         <Reveal>
           <h2 className="font-heading text-3xl sm:text-4xl font-bold">Ready to find your next opportunity?</h2>
-          <p className="text-muted-foreground mt-3">Browse our full list of verified, fully funded scholarships and internships.</p>
+          <p className="text-muted-foreground mt-3">Compare funding, eligibility and provider deadlines. </p>
           <Link to="/opportunities" className="mt-8 inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/25">
             Explore opportunities <ArrowRight className="w-4 h-4" />
           </Link>
