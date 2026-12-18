@@ -1,4 +1,4 @@
-﻿import { useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import CatalogError from '@/components/CatalogError';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
@@ -24,6 +24,7 @@ export default function Blog() {
       <div className="mb-10 pb-8 border-b border-white/5">
         <p className="eyebrow mb-3">Student journal</p><h1 className="font-heading text-4xl font-bold">Study Abroad Blog</h1>
         <p className="text-muted-foreground mt-2">SOP writing tips, visa guidance, application timelines, and study-abroad advice.</p>
+        <Link className="inline-block mt-3 text-primary underline" to="/guides">Explore funding and eligibility guides →</Link>
       </div>
       {isError ? <CatalogError label="articles" retry={refetch}/> : loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

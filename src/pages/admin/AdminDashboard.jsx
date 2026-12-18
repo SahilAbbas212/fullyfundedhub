@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+import AdControl from '@/components/AdControl';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { Briefcase, Inbox, Users, Heart, TrendingUp, Plus, ArrowRight } from 'lucide-react';
@@ -72,6 +73,7 @@ export default function AdminDashboard() {
         <p className="text-sm text-muted-foreground">Published listings, editorial queue and account totals.</p>
       </div>
 
+      <AdControl/>
       {loading ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => <div key={i} className="h-28 glass-card rounded-2xl animate-pulse" />)}

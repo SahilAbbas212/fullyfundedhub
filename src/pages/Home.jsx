@@ -225,7 +225,7 @@ export default function Home() {
               </div>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold">Get new opportunities in your inbox</h2>
               <p className="text-muted-foreground mt-3 max-w-md mx-auto">
-                Join thousands of students. We send curated, verified listings weekly — no spam, ever.
+                Get scholarship updates by email. Check each provider’s current terms before applying.
               </p>
               {newsletterSent ? (
                 <div

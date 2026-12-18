@@ -1,4 +1,4 @@
-﻿import { Suspense, lazy } from 'react';
+import { Suspense, lazy } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
@@ -27,6 +27,8 @@ const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
+const Guides = lazy(() => import('@/pages/Guides'));
+const PublishingPolicy = lazy(() => import('@/pages/PublishingPolicy'));
 const AdminLayout = lazy(() => import('@/pages/admin/AdminLayout'));
 const Editorial = lazy(() => import("@/pages/admin/Editorial"));
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
@@ -80,7 +82,10 @@ const AuthenticatedApp = () => {
           <Route path="/planner" element={<Planner />} />
           <Route path="/opportunities" element={<Opportunities />} />
           <Route path="/opportunities/:id" element={<OpportunityDetail />} />
-          <Route path="/blog" element={<Blog />} />
+          <Route path="/guides/:slug?" element={<Guides />} />
+          <Route path="/editorial-policy" element={<PublishingPolicy />} />
+          <Route path="/advertising" element={<PublishingPolicy />} />
+          <Route path="/blog"  element={<Blog />} />
           <Route path="/blog/:id" element={<BlogPostDetail />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />

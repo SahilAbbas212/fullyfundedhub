@@ -1,3 +1,4 @@
+import {pages} from './pages.js';
 const SITE_URL = 'https://fullyfundedhub.com';
 
 function xmlEscape(str) {
@@ -24,19 +25,7 @@ function urlEntry(loc, { priority, lastmod } = {}) {
 
 export function renderSitemap(opportunities, posts) {
   if (!opportunities.length) throw new Error('Empty catalog');
-  const staticUrls = [
-    { loc: `${SITE_URL}/`, priority: '1.0' },
-    { loc: `${SITE_URL}/opportunities`, priority: '0.9' },
-    { loc: `${SITE_URL}/blog`, priority: '0.8' },
-    { loc: `${SITE_URL}/about`, priority: '0.7' },
-    { loc: `${SITE_URL}/contact`, priority: '0.6' },
-    { loc: `${SITE_URL}/faq`, priority: '0.6' },
-    { loc: `${SITE_URL}/privacy`, priority: '0.3' },
-    { loc: `${SITE_URL}/terms`, priority: '0.3' },
-    { loc: `${SITE_URL}/disclaimer`, priority: '0.3' },
-    { loc: `${SITE_URL}/cookie-policy`, priority: '0.3' },
-  ];
-
+  const staticUrls = pages.map(([path]) => ({loc:SITE_URL+path}));
   const dynamicUrls = [
     ...(opportunities || []).map((o) => ({
       loc: `${SITE_URL}/opportunities/${o.id}`,

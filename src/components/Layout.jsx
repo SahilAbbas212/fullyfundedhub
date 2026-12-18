@@ -1,4 +1,5 @@
-import { Suspense } from 'react';
+import {pageGroup} from '@/lib/commerce';
+import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -6,6 +7,16 @@ import Footer from '@/components/Footer';
 
 export default function Layout() {
   const location = useLocation();
+  useEffect(()=>{
+    if(import.meta.env.VITE_MEASUREMENT_ENABLED!=='true'||navigator.doNotTrack==='1'||Reflect.get(navigator,'globalPrivacyControl'))return;
+    const group=pageGroup(location.pathname);
+    try{
+      if(group&&localStorage.getItem('ffh-count')==='yes'){
+        const timer=setTimeout(()=>fetch('/api/measure',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',body:group}).catch(()=>{}),800);
+        return ()=>clearTimeout(timer)
+      }
+    }catch{/* Optional measurement stays off */}
+  },[location.pathname]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
