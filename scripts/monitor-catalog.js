@@ -28,9 +28,14 @@ const [rows, posts, xml, robots, home] = await Promise.all([
 const scan = JSON.parse(
   readFileSync(process.argv[2] || 'sources.json', 'utf8'),
 );
-const result = report(
-  rows,
-  scan,
-  seoChecks(rows, posts, { xml, robots, home }),
-);
+const liveIssues = seoChecks(rows, posts, { xml, robots, home });
+let issues = liveIssues;
+if (process.argv.includes('--candidate')) {
+  if (process.env.GITHUB_REF === 'refs/heads/main')
+    throw new Error('Production monitoring requires the live sitemap');
+  const { candidateSitemap } = await import('./rehearse-sitemap.js');
+  issues = seoChecks(rows, posts, { xml: await candidateSitemap(), robots, home });
+  console.error('Live health findings before release:', liveIssues);
+}
+const result = report(rows, scan, issues);
 console.log(JSON.stringify(result));

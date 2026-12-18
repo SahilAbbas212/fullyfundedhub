@@ -26,7 +26,12 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: python3 -m pip install beautifulsoup4==4.14.3
       - run: python3 scripts/watch-sources.py > sources.json
-      - run: node scripts/monitor-catalog.js > catalog.json
+      - name: Monitor published catalog and live SEO
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/monitor-catalog.js > catalog.json
+      - name: Test candidate sitemap and report live differences
+        if: github.ref != 'refs/heads/main'
+        run: node scripts/monitor-catalog.js sources.json --candidate > catalog.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
