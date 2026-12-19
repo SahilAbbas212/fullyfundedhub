@@ -7,6 +7,7 @@ import { buildSeoReport } from '@/lib/seo/seo-audit';
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
   for (let offset = 0; offset <= 10000; offset += 200) {
+    // @ts-expect-error Supabase's generic table/column inference exceeds TS recursion limits here.
     const { data, error } = await supabase.from(table).select(fields)
       .eq(filterField, filterValue).range(offset, offset + 199);
     if (error || !Array.isArray(data)) throw new Error('Unable to load published content');
