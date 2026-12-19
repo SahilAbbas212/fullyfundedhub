@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { buildSeoReport } from '@/lib/seo/seo-audit';
+import { auditTechnical } from '@/lib/seo/technical-audit';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -25,11 +26,23 @@ async function loadSeoContent() {
   return { listings, posts };
 }
 
+async function loadTechnicalAudit() {
+  const paths = ['/', '/sitemap.xml', '/robots.txt'];
+  const responses = await Promise.all(paths.map(path => fetch(path, { cache: 'no-store' })));
+  const [home, map, robots] = await Promise.all(responses.map(r => r.text()));
+  const header = responses[0].headers.get('x-robots-tag');
+  const result = auditTechnical({ homepage: home, sitemap: map, robots, status: responses[0].status, headers: { 'x-robots-tag': header || '' } });
+  if (!responses[1].ok) result.findings.push({ code: 'sitemap_http', severity: 'high', message: 'Sitemap request failed', recommendation: 'Inspect the sitemap endpoint.', url: '/sitemap.xml', page: '/sitemap.xml', type: 'Technical' });
+  if (!responses[2].ok) result.findings.push({ code: 'robots_http', severity: 'medium', message: 'robots.txt request failed', recommendation: 'Inspect robots.txt hosting.', url: '/robots.txt', page: '/robots.txt', type: 'Technical' });
+  return result;
+}
+
 export default function SeoAgent() {
   const [severity, setSeverity] = useState('all');
   const [search, setSearch] = useState('');
   const [showAll, setShowAll] = useState(false);
   const query = useQuery({ queryKey: ['seo-agent', 'published-content'], queryFn: loadSeoContent, retry: false });
+  const technical = useQuery({ queryKey: ['seo-agent', 'technical'], queryFn: loadTechnicalAudit, retry: false });
   const report = useMemo(() => query.data ? buildSeoReport(query.data.listings, query.data.posts) : null, [query.data]);
   const findings = (report?.findings || []).filter((f) =>
     (severity === 'all' || f.severity === severity) &&
@@ -42,13 +55,28 @@ export default function SeoAgent() {
       <h1 className="text-3xl font-bold">SEO Agent</h1>
       <p className="text-sm text-muted-foreground">Read-only content audit of published scholarships and articles. Prioritized recommendations; no automatic publishing or destructive changes.</p>
       <div className="flex flex-wrap items-center gap-3">
-        <button className="rounded-xl bg-primary text-primary-foreground font-semibold px-4 py-2 text-sm" onClick={() => query.refetch()} disabled={query.isFetching}>
+        <button className="rounded-xl bg-primary text-primary-foreground font-semibold px-4 py-2 text-sm" onClick={() => { query.refetch(); technical.refetch(); }} disabled={query.isFetching || technical.isFetching}>
           {query.isFetching ? 'Scanning…' : 'Run content audit'}
         </button>
         <span className="text-xs text-muted-foreground">Live database content · no AI provider connected</span>
       </div>
       {query.isError && <p role="alert" className="glass-card rounded-xl p-4">Audit unavailable. Check content access and database schema. No changes were made.</p>}
       {query.isPending && <p role="status">Loading published pages…</p>}
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Technical SEO health</h2>
+        <p className="text-xs text-muted-foreground">Read-only checks of homepage HTML, sitemap.xml, robots.txt, indexing directives, canonical and structured-data presence. Browser-rendered metadata may differ from initial HTML.</p>
+        {technical.isPending && <p role="status">Checking technical SEO…</p>}
+        {technical.isError && <p role="alert">Technical audit unavailable. No changes were made.</p>}
+        {technical.data && <>
+          <p className="text-sm">{technical.data.urls} sitemap URLs · {technical.data.findings.length} technical findings</p>
+          {!technical.data.findings.length && <p className="text-sm text-muted-foreground">No issues detected by these basic checks. Full crawling and Search Console verification are still needed.</p>}
+          <div className="space-y-2">{technical.data.findings.map((f, i) => <div key={f.code + i} className="rounded-xl border p-3">
+            <p className="text-xs uppercase text-muted-foreground">{f.severity} · {f.code.replaceAll('_', ' ')}</p>
+            <p className="font-semibold text-sm">{f.message}</p>
+            <p className="text-sm text-muted-foreground">{f.recommendation}</p>
+          </div>)}</div>
+        </>}
+      </div>
       {report && <>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[['Pages scanned', report.pages], ['Issues found', report.issues], ['Affected pages', report.affected], ['Critical issues', report.findings.filter(f => f.severity === 'critical').length]].map(([name, value]) => (
