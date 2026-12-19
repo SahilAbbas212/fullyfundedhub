@@ -10,5 +10,5 @@ test('creates review-only proposals without applying changes', () => {
 test('escapes spreadsheet formula injection in CSV exports', () => {
  const csv = exportSeoFixProposalsCsv(buildSeoFixProposals([{code:'unknown',page:'=HYPERLINK(1)',message:'+danger',recommendation:'@unsafe'}]));
  assert.match(csv, /"'=HYPERLINK/);
- assert.match(csv, /"'+danger"/);
+ assert.ok(csv.includes(String.raw`"'+danger"`));
 });
