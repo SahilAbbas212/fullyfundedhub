@@ -5,6 +5,7 @@ import { supabase } from '@/api/supabaseClient';
 import { buildSeoReport } from '@/lib/seo/seo-audit';
 import { auditTechnical } from '@/lib/seo/technical-audit';
 import { crawlPublicPages } from '@/lib/seo/public-page-crawler';
+import { buildSeoFixProposals, exportSeoFixProposalsCsv } from '@/lib/seo/fix-proposals';
 import { auditInternalLinks } from '@/lib/seo/link-audit';
 import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-console';
 import { createSeoActionQueue, exportSeoReportCsv } from '@/lib/seo/action-queue';
@@ -145,6 +146,22 @@ export default function SeoAgent() {
   const links = useMemo(() => query.data ? auditInternalLinks(query.data.posts, query.data.listings) : null, [query.data]);
   const growth = useMemo(() => query.data ? buildGrowthRecommendations(query.data.listings, query.data.posts) : null, [query.data]);
   const queue = useMemo(() => createSeoActionQueue({ findings: [...(report?.findings || []), ...(growth?.findings || []), ...(crawlResult?.findings || []), ...vitals.findings] }, technical.data, links, searchReport), [report, growth, crawlResult, vitals, technical.data, links, searchReport]);
+  const fixProposals = useMemo(() => buildSeoFixProposals(queue.map(item => ({
+    code: item.code || item.id,
+    severity: item.severity,
+    page: item.page,
+    message: item.issue,
+    recommendation: item.recommendation,
+  }))), [queue]);
+  function downloadFixProposals() {
+    const blob = new Blob(['\\uFEFF' + exportSeoFixProposalsCsv(fixProposals)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'fullyfundedhub-seo-fix-proposals.csv';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
   const snapshot = useMemo(() => summarizeAudit({
     queue,
     pagesScanned: (query.data?.listings?.length || 0) + (query.data?.posts?.length || 0),
@@ -181,6 +198,21 @@ export default function SeoAgent() {
           {query.isFetching ? 'Scanning…' : 'Run content audit'}
         </button>
         <span className="text-xs text-muted-foreground">Live database content · no AI provider connected</span>
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">SEO Fix Assistant (review mode)</h2>
+        <p className="text-sm text-muted-foreground">Turns audit findings into proposed fixes. Nothing is applied automatically. Verify recommendations before making code or editorial changes.</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm">{fixProposals.length} proposed fixes</span>
+          <button type="button" disabled={!fixProposals.length} onClick={downloadFixProposals} className="rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40">Download fix plan CSV</button>
+        </div>
+        <div className="space-y-2">{fixProposals.slice(0, 10).map(item => <div key={item.id} className="rounded-xl border p-3 text-sm">
+          <p className="text-xs uppercase text-muted-foreground">{item.severity} · {item.mode} · approval required</p>
+          <p className="font-semibold break-all">{item.page}</p>
+          <p>{item.issue}</p>
+          <p className="text-muted-foreground">Proposed fix: {item.proposedFix}</p>
+        </div>)}</div>
+        {fixProposals.length > 10 && <p className="text-xs text-muted-foreground">Showing 10 proposals. Download the CSV for the complete review list.</p>}
       </div>
       <div className="glass-card rounded-2xl p-5 space-y-3">
         <h2 className="text-lg font-bold">Public-page technical crawler (beta)</h2>
