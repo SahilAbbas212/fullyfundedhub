@@ -24,8 +24,8 @@ export function formatSeoTriageMarkdown(triage) {
     lines.push('## ' + heading, '');
     const items = triage.items.filter(item => item.category === category);
     if (!items.length) lines.push('No findings in this category.', '');
-    else for (const item of items) lines.push('- **' + item.priority.toUpperCase() + '** ' + item.code + ' — ' + item.url + '\\n  - ' + item.action);
+    else for (const item of items) lines.push('- **' + item.priority.toUpperCase() + '** ' + item.code + ' — ' + item.url + '\n  - ' + item.action);
     lines.push('');
   }
-  return lines.join('\\n') + '\\n';
+  return lines.join('\n') + '\n';
 }
