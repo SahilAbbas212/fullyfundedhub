@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { buildSeoReport } from '@/lib/seo/seo-audit';
 import { auditTechnical } from '@/lib/seo/technical-audit';
+import { auditInternalLinks } from '@/lib/seo/link-audit';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -44,6 +45,7 @@ export default function SeoAgent() {
   const query = useQuery({ queryKey: ['seo-agent', 'published-content'], queryFn: loadSeoContent, retry: false });
   const technical = useQuery({ queryKey: ['seo-agent', 'technical'], queryFn: loadTechnicalAudit, retry: false });
   const report = useMemo(() => query.data ? buildSeoReport(query.data.listings, query.data.posts) : null, [query.data]);
+  const links = useMemo(() => query.data ? auditInternalLinks(query.data.posts, query.data.listings) : null, [query.data]);
   const findings = (report?.findings || []).filter((f) =>
     (severity === 'all' || f.severity === severity) &&
     (f.page + ' ' + f.message + ' ' + f.recommendation).toLowerCase().includes(search.toLowerCase())
@@ -77,6 +79,19 @@ export default function SeoAgent() {
           </div>)}</div>
         </>}
       </div>
+      {links && <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Internal linking intelligence</h2>
+        <p className="text-sm text-muted-foreground">{links.posts} articles reviewed · {links.linksChecked} unique internal article links · {links.findings.length} recommendations</p>
+        <p className="text-xs text-muted-foreground">Checks article links against published catalog IDs. Does not crawl every page or automatically add links.</p>
+        <div className="space-y-2">{links.findings.slice(0, 30).map((f, i) => <div key={f.url + f.code + i} className="rounded-xl border p-3">
+          <p className="text-xs uppercase text-muted-foreground">{f.severity} · {f.code.replaceAll('_', ' ')}</p>
+          <p className="font-semibold text-sm">{f.page}</p>
+          <p className="text-sm">{f.message}{f.target ? ': ' + f.target : ''}</p>
+          <p className="text-sm text-muted-foreground">{f.recommendation}</p>
+          <Link className="text-primary underline text-sm" to="/admin/blog">Review article</Link>
+        </div>)}</div>
+        {links.findings.length > 30 && <p className="text-xs text-muted-foreground">Showing first 30 recommendations. Refine the content before enabling bulk actions.</p>}
+      </div>}
       {report && <>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[['Pages scanned', report.pages], ['Issues found', report.issues], ['Affected pages', report.affected], ['Critical issues', report.findings.filter(f => f.severity === 'critical').length]].map(([name, value]) => (
