@@ -50,6 +50,24 @@ async function loadTechnicalAudit() {
 
 export default function SeoAgent() {
   const [severity, setSeverity] = useState('all');
+  const [weeklyQueue, setWeeklyQueue] = useState(null);
+  const [weeklyQueueError, setWeeklyQueueError] = useState('');
+  async function importWeeklyQueue(event) {
+    setWeeklyQueueError('');
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 2_000_000) throw new Error('Report exceeds 2 MB');
+      const parsed = JSON.parse(await file.text());
+      if (!Array.isArray(parsed.items) || !parsed.counts || parsed.items.length > 5000 ||
+        parsed.items.some(item => typeof item.url !== 'string' || typeof item.code !== 'string' ||
+          typeof item.action !== 'string' || !['needs_approval', 'owner_action', 'safe_auto_fix'].includes(item.category))) {
+        throw new Error('Invalid correction-queue.json report');
+      }
+      setWeeklyQueue(parsed);
+    } catch (error) { setWeeklyQueueError(error.message || 'Could not import report'); }
+    event.target.value = '';
+  }
   const [auditHistory, setAuditHistory] = useState(() => {
     try { return readAuditHistory(window.localStorage); } catch { return []; }
   });
@@ -218,6 +236,20 @@ export default function SeoAgent() {
           {query.isFetching ? 'Scanning…' : 'Run content audit'}
         </button>
         <span className="text-xs text-muted-foreground">Live database content · no AI provider connected</span>
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Weekly SEO correction report</h2>
+        <p className="text-sm text-muted-foreground">Upload correction-queue.json from the Saturday GitHub Actions artifact. Review-only: this does not apply changes or publish content.</p>
+        <label className="text-sm font-semibold">Import weekly report <input type="file" accept=".json,application/json" onChange={importWeeklyQueue} className="block mt-2 text-sm" /></label>
+        {weeklyQueueError && <p role="alert" className="text-sm text-destructive">{weeklyQueueError}</p>}
+        {weeklyQueue && <div className="space-y-2">
+          <p className="text-sm font-semibold">{weeklyQueue.items.length} findings · {weeklyQueue.items.filter(x => x.category === 'needs_approval').length} need approval · {weeklyQueue.items.filter(x => x.category === 'owner_action').length} need owner action</p>
+          {weeklyQueue.items.slice(0, 30).map((item, index) => <div key={index} className="rounded-xl border p-3 text-sm">
+            <p className="font-semibold">{item.priority} · {item.category} · {item.code}</p>
+            <p className="break-all">{item.url}</p><p className="text-muted-foreground">{item.action}</p>
+          </div>)}
+          {weeklyQueue.items.length > 30 && <p className="text-xs text-muted-foreground">Showing first 30 issues. See the original report for the full queue.</p>}
+        </div>}
       </div>
       <div className="glass-card rounded-2xl p-5 space-y-3">
         <h2 className="text-lg font-bold">SEO Fix Assistant (review mode)</h2>
