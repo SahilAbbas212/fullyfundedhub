@@ -1,5 +1,6 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { buildSeoTriage, formatSeoTriageMarkdown } from './seo-fix-triage.mjs';
+import { proposeSeoFixes } from './seo-safe-fix-proposals.mjs';
 
 const ORIGIN = 'https://fullyfundedhub.com';
 const LIMIT = 120;
@@ -36,5 +37,6 @@ await writeFile('seo-reports/summary.md', summary + '\n');
 const triage = buildSeoTriage(results);
 await writeFile('seo-reports/correction-queue.json', JSON.stringify(triage, null, 2) + '\n');
 await writeFile('seo-reports/correction-queue.md', formatSeoTriageMarkdown(triage));
+await writeFile('seo-reports/fix-proposals.json', JSON.stringify(proposeSeoFixes(results), null, 2) + '\n');
 console.log(summary);
 if (results.some(r => r.status === null || (r.status >= 500))) process.exitCode = 1;
