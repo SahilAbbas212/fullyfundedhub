@@ -9,7 +9,8 @@ export function extractInternalLinks(markdown = '') {
     ...[...source.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(m => m[1]),
   ];
   for (const raw of candidates) {
-    if (/^(?:#|mailto:|tel:|javascript:)/i.test(raw)) continue;
+    if (/^(?:#|mailto:|tel:|javascript:|data:|\/\/)/i.test(raw)) continue;
+    if (!raw.startsWith('/') && !/^https?:\/\//i.test(raw)) continue;
     try {
       const parsed = new URL(raw, ROOT);
       if (parsed.origin !== ROOT) continue;
