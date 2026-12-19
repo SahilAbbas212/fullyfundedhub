@@ -9,6 +9,7 @@ import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-co
 import { createSeoActionQueue, exportSeoReportCsv } from '@/lib/seo/action-queue';
 import { buildGrowthRecommendations } from '@/lib/seo/growth-audit';
 import { assessWebVitals } from '@/lib/seo/web-vitals-audit';
+import { compareSearchPeriods } from '@/lib/seo/search-trends';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -48,6 +49,23 @@ export default function SeoAgent() {
   const [showAll, setShowAll] = useState(false);
   const [searchReport, setSearchReport] = useState(null);
   const [searchError, setSearchError] = useState('');
+  const [previousSearch, setPreviousSearch] = useState(null);
+  const [currentSearch, setCurrentSearch] = useState(null);
+  const [trendError, setTrendError] = useState('');
+  const trends = useMemo(() => previousSearch && currentSearch ? compareSearchPeriods(previousSearch, currentSearch) : null, [previousSearch, currentSearch]);
+  async function importPeriod(event, period) {
+    setTrendError('');
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5_000_000) { setTrendError('CSV exceeds 5 MB'); return; }
+    try {
+      const parsed = parseSearchConsoleCsv(await file.text());
+      const other = period === 'previous' ? currentSearch : previousSearch;
+      if (other && other.type !== parsed.type) throw new Error('Both exports must be Queries or both Pages');
+      if (period === 'previous') setPreviousSearch(parsed); else setCurrentSearch(parsed);
+    } catch (error) { setTrendError(error.message || 'Could not read CSV'); }
+    event.target.value = '';
+  }
   const [vitalsInput, setVitalsInput] = useState({ lcp: '', inp: '', cls: '' });
   const vitals = useMemo(() => assessWebVitals(vitalsInput), [vitalsInput]);
   async function importSearchConsole(event) {
@@ -155,6 +173,24 @@ export default function SeoAgent() {
           <div className="space-y-2">{searchReport.opportunities.map((item, i) => <div key={item.name + i} className="rounded-xl border p-3">
             <p className="font-semibold text-sm break-all">{item.name}</p>
             <p className="text-xs text-muted-foreground">{item.impressions} impressions · {item.clicks} clicks · position {item.position} · CTR {item.ctr.toFixed(2)}%</p>
+            <p className="text-sm">{item.recommendation}</p>
+          </div>)}</div>
+        </>}
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Google Search Console traffic trends</h2>
+        <p className="text-sm text-muted-foreground">Export the same report type (Queries or Pages) for two equal-length, consecutive periods with identical Search Console filters. Upload both CSVs to compare actual visibility and clicks. Files remain in your browser session.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="text-sm space-y-2"><span>Previous period CSV {previousSearch ? '✓' : ''}</span><input type="file" accept=".csv,text/csv" aria-label="Previous Search Console period CSV" onChange={e => importPeriod(e, 'previous')} className="block max-w-full text-sm" /></label>
+          <label className="text-sm space-y-2"><span>Current period CSV {currentSearch ? '✓' : ''}</span><input type="file" accept=".csv,text/csv" aria-label="Current Search Console period CSV" onChange={e => importPeriod(e, 'current')} className="block max-w-full text-sm" /></label>
+        </div>
+        {trendError && <p role="alert">{trendError}</p>}
+        {trends && <>
+          <p className="font-semibold text-sm">Clicks: {trends.previous.clicks} → {trends.current.clicks} ({trends.deltaClicks >= 0 ? '+' : ''}{trends.deltaClicks}) · Impressions: {trends.previous.impressions} → {trends.current.impressions} ({trends.deltaImpressions >= 0 ? '+' : ''}{trends.deltaImpressions})</p>
+          <p className="text-xs text-muted-foreground">Changes are descriptive, not proof of SEO causation. CSV row limits, anonymized queries, filters and date selection can affect totals.</p>
+          <div className="space-y-2">{trends.changes.slice(0, 20).map(item => <div key={item.name} className="rounded-xl border p-3">
+            <p className="font-semibold text-sm break-words">{item.name}</p>
+            <p className="text-xs text-muted-foreground">{item.category} · clicks {item.deltaClicks >= 0 ? '+' : ''}{item.deltaClicks} · impressions {item.deltaImpressions >= 0 ? '+' : ''}{item.deltaImpressions}</p>
             <p className="text-sm">{item.recommendation}</p>
           </div>)}</div>
         </>}
