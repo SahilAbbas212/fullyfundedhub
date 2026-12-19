@@ -1,6 +1,13 @@
 const clean = (value) => String(value ?? '').trim();
 const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(clean(value).slice(0, 10));
 const issue = (code, severity, message, recommendation) => ({ code, severity, message, recommendation });
+// Rolling status must be explicit, not inferred from a missing date alone.
+const rollingDeadline = (row) => {
+  const description = clean(row.description);
+  const officialLink = clean(row.application_url);
+  return !clean(row.deadline) && /^https:\/\/[^\s]+$/i.test(officialLink)
+    && /\b(?:no fixed deadline|rolling applications?|applications? (?:are )?accepted (?:year[ -]?round|throughout the year|on a rolling basis)|apply (?:year[ -]?round|anytime))\b/i.test(description);
+};
 
 export function auditListing(row, today = new Date().toISOString().slice(0, 10)) {
   const findings = [];
@@ -12,7 +19,7 @@ export function auditListing(row, today = new Date().toISOString().slice(0, 10))
   else if (title.length < 25) findings.push(issue('short_title', 'medium', 'Scholarship title is short', 'Use a descriptive, accurate title without keyword stuffing.'));
   if (!organization) findings.push(issue('missing_provider', 'high', 'Missing provider', 'Identify the university or funding organization.'));
   if (!description) findings.push(issue('missing_overview', 'high', 'Listing overview is missing', 'Add a factual, original overview; do not invent scholarship details.'));
-  if (!validDate(deadline)) findings.push(issue('unknown_deadline', 'high', 'Deadline is not verified', 'Confirm the deadline from the official source.'));
+  if (!validDate(deadline) && !rollingDeadline(row)) findings.push(issue('unknown_deadline', 'high', 'Deadline is not verified', 'Confirm the deadline from the official source.'));
   else if (deadline < today) findings.push(issue('expired_deadline', 'high', 'Published opportunity is expired', 'Review status and update or archive after verification.'));
   if (!/^https:\/\/[^\s]+$/i.test(clean(row.application_url))) findings.push(issue('missing_official_link', 'high', 'Missing HTTPS application URL', 'Verify and add the official application link.'));
   if (!clean(row.country)) findings.push(issue('missing_country', 'medium', 'Missing country', 'Specify the host country.'));
