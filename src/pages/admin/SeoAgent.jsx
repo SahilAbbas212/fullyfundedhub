@@ -57,7 +57,8 @@ export default function SeoAgent() {
     event.target.value = '';
   }
   const query = useQuery({ queryKey: ['seo-agent', 'published-content'], queryFn: loadSeoContent, retry: false });
-  const technical = useQuery({ queryKey: ['seo-agent', 'technical'], queryFn: loadTechnicalAudit, retry: false });
+  const isProductionHost = typeof window !== 'undefined' && window.location.hostname === 'fullyfundedhub.com';
+  const technical = useQuery({ queryKey: ['seo-agent', 'technical'], queryFn: loadTechnicalAudit, enabled: isProductionHost, retry: false });
   const report = useMemo(() => query.data ? buildSeoReport(query.data.listings, query.data.posts) : null, [query.data]);
   const links = useMemo(() => query.data ? auditInternalLinks(query.data.posts, query.data.listings) : null, [query.data]);
   const queue = useMemo(() => createSeoActionQueue(report, technical.data, links, searchReport), [report, technical.data, links, searchReport]);
@@ -81,7 +82,7 @@ export default function SeoAgent() {
       <h1 className="text-3xl font-bold">SEO Agent</h1>
       <p className="text-sm text-muted-foreground">Read-only content audit of published scholarships and articles. Prioritized recommendations; no automatic publishing or destructive changes.</p>
       <div className="flex flex-wrap items-center gap-3">
-        <button className="rounded-xl bg-primary text-primary-foreground font-semibold px-4 py-2 text-sm" onClick={() => { query.refetch(); technical.refetch(); }} disabled={query.isFetching || technical.isFetching}>
+        <button className="rounded-xl bg-primary text-primary-foreground font-semibold px-4 py-2 text-sm" onClick={() => { query.refetch(); if (isProductionHost) technical.refetch(); }} disabled={query.isFetching || technical.isFetching}>
           {query.isFetching ? 'Scanning…' : 'Run content audit'}
         </button>
         <span className="text-xs text-muted-foreground">Live database content · no AI provider connected</span>
@@ -106,8 +107,9 @@ export default function SeoAgent() {
       {query.isPending && <p role="status">Loading published pages…</p>}
       <div className="glass-card rounded-2xl p-5 space-y-3">
         <h2 className="text-lg font-bold">Technical SEO health</h2>
+        {!isProductionHost && <p role="status" className="text-sm text-muted-foreground">Technical indexing checks are paused on preview or custom domains because deployment-level noindex rules can produce false alarms. Run this audit on fullyfundedhub.com after release.</p>}
         <p className="text-xs text-muted-foreground">Read-only checks of homepage HTML, sitemap.xml, robots.txt, indexing directives, canonical and structured-data presence. Browser-rendered metadata may differ from initial HTML.</p>
-        {technical.isPending && <p role="status">Checking technical SEO…</p>}
+        {isProductionHost && technical.isPending && <p role="status">Checking technical SEO…</p>}
         {technical.isError && <p role="alert">Technical audit unavailable. No changes were made.</p>}
         {technical.data && <>
           <p className="text-sm">{technical.data.urls} sitemap URLs · {technical.data.findings.length} technical findings</p>
