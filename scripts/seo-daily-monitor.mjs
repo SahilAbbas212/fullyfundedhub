@@ -1,6 +1,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { buildSeoTriage, formatSeoTriageMarkdown } from './seo-fix-triage.mjs';
 import { proposeSeoFixes } from './seo-safe-fix-proposals.mjs';
+import { readSeoHead } from './seo-head-parser.mjs';
 
 const ORIGIN = 'https://fullyfundedhub.com';
 const LIMIT = 120;
@@ -18,13 +19,12 @@ for (const url of urls) {
   try {
     const response = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT_MS) });
     const html = (await response.text()).slice(0, 250000);
-    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || '';
-    const canonical = html.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)/i)?.[1] || '';
-    const robots = html.match(/<meta\b[^>]*name=["']robots["'][^>]*content=["']([^"']+)/i)?.[1] || '';
+    const { title, canonical, canonicalCount, robots } = readSeoHead(html);
     const findings = [];
     if (!response.ok) findings.push('http_' + response.status);
     if (!title) findings.push('missing_title');
     if (!canonical) findings.push('missing_canonical');
+    if (canonicalCount > 1) findings.push('duplicate_canonical');
     if (/noindex/i.test(robots)) findings.push('noindex');
     results.push({ url, status: response.status, title, canonical, findings });
   } catch (error) { results.push({ url, status: null, findings: ['fetch_failed'], error: String(error.message).slice(0, 160) }); }
