@@ -10,6 +10,7 @@ export function readSeoHead(html) {
   const links = [...head.matchAll(/<link\b[^>]*>/gi)].map(m => attributes(m[0]));
   const canonicalTags = links.filter(x => (x.rel || '').toLowerCase().split(/\s+/).includes('canonical'));
   const metas = [...head.matchAll(/<meta\b[^>]*>/gi)].map(m => attributes(m[0]));
+  const description = metas.find(x => (x.name || '').toLowerCase() === 'description')?.content?.trim() || '';
   const robots = metas.filter(x => (x.name || '').toLowerCase() === 'robots').map(x => x.content || '').join(',');
-  return { title, canonical: canonicalTags[0]?.href || '', canonicalCount: canonicalTags.length, robots };
+  return { title, canonical: canonicalTags[0]?.href || '', canonicalCount: canonicalTags.length, robots, description };
 }
