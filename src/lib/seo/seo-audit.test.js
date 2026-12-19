@@ -11,6 +11,7 @@ const listing = {
 
 test('documented rolling internship is not incorrectly flagged as unknown', () => {
   assert.equal(auditListing(listing).findings.some(f => f.code === 'unknown_deadline'), false);
+  assert.equal(auditListing(listing).findings.some(f => f.code === 'expired_deadline'), false);
 });
 test('missing deadline without explicit rolling statement remains flagged', () => {
   const row = { ...listing, description: 'Internship opportunities.' };
