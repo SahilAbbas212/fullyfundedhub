@@ -1,0 +1,203 @@
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { supabase } from '@/api/supabaseClient';
+import { buildSeoReport } from '@/lib/seo/seo-audit';
+import { auditTechnical } from '@/lib/seo/technical-audit';
+import { auditInternalLinks } from '@/lib/seo/link-audit';
+import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-console';
+import { createSeoActionQueue, exportSeoReportCsv } from '@/lib/seo/action-queue';
+import { buildGrowthRecommendations } from '@/lib/seo/growth-audit';
+import { assessWebVitals } from '@/lib/seo/web-vitals-audit';
+
+async function loadPublished(table, fields, filterField, filterValue) {
+  const rows = [];
+  for (let offset = 0; offset <= 10000; offset += 200) {
+    // @ts-expect-error Supabase's generic table/column inference exceeds TS recursion limits here.
+    const { data, error } = await supabase.from(table).select(fields)
+      .eq(filterField, filterValue).range(offset, offset + 199);
+    if (error || !Array.isArray(data)) throw new Error('Unable to load published content');
+    rows.push(...data);
+    if (data.length < 200) return rows;
+  }
+  throw new Error('SEO audit page limit exceeded');
+}
+
+async function loadSeoContent() {
+  const [listings, posts] = await Promise.all([
+    loadPublished('opportunities', 'id,title,organization,description,deadline,application_url,country,degree_level', 'status', 'published'),
+    loadPublished('blog_posts', 'id,title,content,excerpt', 'published', true),
+  ]);
+  return { listings, posts };
+}
+
+async function loadTechnicalAudit() {
+  const paths = ['/', '/sitemap.xml', '/robots.txt'];
+  const responses = await Promise.all(paths.map(path => fetch(path, { cache: 'no-store' })));
+  const [home, map, robots] = await Promise.all(responses.map(r => r.text()));
+  const header = responses[0].headers.get('x-robots-tag');
+  const result = auditTechnical({ homepage: home, sitemap: map, robots, status: responses[0].status, headers: { 'x-robots-tag': header || '' } });
+  if (!responses[1].ok) result.findings.push({ code: 'sitemap_http', severity: 'high', message: 'Sitemap request failed', recommendation: 'Inspect the sitemap endpoint.', url: '/sitemap.xml', page: '/sitemap.xml', type: 'Technical' });
+  if (!responses[2].ok) result.findings.push({ code: 'robots_http', severity: 'medium', message: 'robots.txt request failed', recommendation: 'Inspect robots.txt hosting.', url: '/robots.txt', page: '/robots.txt', type: 'Technical' });
+  return result;
+}
+
+export default function SeoAgent() {
+  const [severity, setSeverity] = useState('all');
+  const [search, setSearch] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  const [searchReport, setSearchReport] = useState(null);
+  const [searchError, setSearchError] = useState('');
+  const [vitalsInput, setVitalsInput] = useState({ lcp: '', inp: '', cls: '' });
+  const vitals = useMemo(() => assessWebVitals(vitalsInput), [vitalsInput]);
+  async function importSearchConsole(event) {
+    setSearchError('');
+    setSearchReport(null);
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5_000_000) { setSearchError('File exceeds 5 MB'); return; }
+    try { setSearchReport(analyzeSearchConsole(parseSearchConsoleCsv(await file.text()))); }
+    catch (error) { setSearchError(error.message || 'Unable to read CSV'); }
+    event.target.value = '';
+  }
+  const query = useQuery({ queryKey: ['seo-agent', 'published-content'], queryFn: loadSeoContent, retry: false });
+  const isProductionHost = typeof window !== 'undefined' && window.location.hostname === 'fullyfundedhub.com';
+  const technical = useQuery({ queryKey: ['seo-agent', 'technical'], queryFn: loadTechnicalAudit, enabled: isProductionHost, retry: false });
+  const report = useMemo(() => query.data ? buildSeoReport(query.data.listings, query.data.posts) : null, [query.data]);
+  const links = useMemo(() => query.data ? auditInternalLinks(query.data.posts, query.data.listings) : null, [query.data]);
+  const growth = useMemo(() => query.data ? buildGrowthRecommendations(query.data.listings, query.data.posts) : null, [query.data]);
+  const queue = useMemo(() => createSeoActionQueue({ findings: [...(report?.findings || []), ...(growth?.findings || []), ...vitals.findings] }, technical.data, links, searchReport), [report, growth, vitals, technical.data, links, searchReport]);
+  function downloadReport() {
+    const blob = new Blob(['\uFEFF' + exportSeoReportCsv(queue)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'fullyfundedhub-seo-audit.csv';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+  const findings = (report?.findings || []).filter((f) =>
+    (severity === 'all' || f.severity === severity) &&
+    (f.page + ' ' + f.message + ' ' + f.recommendation).toLowerCase().includes(search.toLowerCase())
+  );
+  const shown = showAll ? findings : findings.slice(0, 30);
+  return (
+    <section className="space-y-5 min-w-0">
+      <p className="eyebrow">SEO operations</p>
+      <h1 className="text-3xl font-bold">SEO Agent</h1>
+      <p className="text-sm text-muted-foreground">Read-only content audit of published scholarships and articles. Prioritized recommendations; no automatic publishing or destructive changes.</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="rounded-xl bg-primary text-primary-foreground font-semibold px-4 py-2 text-sm" onClick={() => { query.refetch(); if (isProductionHost) technical.refetch(); }} disabled={query.isFetching || technical.isFetching}>
+          {query.isFetching ? 'Scanning…' : 'Run content audit'}
+        </button>
+        <span className="text-xs text-muted-foreground">Live database content · no AI provider connected</span>
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <div className="flex flex-wrap justify-between gap-3 items-center">
+          <div>
+            <h2 className="text-lg font-bold">Prioritized SEO action queue</h2>
+            <p className="text-sm text-muted-foreground">{queue.length} review items across available audits. No automatic changes or publishing.</p>
+          </div>
+          <button type="button" disabled={!queue.length} onClick={downloadReport} className="rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40">Download CSV report</button>
+        </div>
+        <div className="space-y-2">{queue.slice(0, 20).map(item => <div key={item.id} className="rounded-xl border p-3">
+          <p className="text-xs uppercase text-muted-foreground">{item.severity} · {item.category}</p>
+          <p className="font-semibold text-sm break-words">{item.page}</p>
+          <p className="text-sm">{item.issue}</p>
+          <p className="text-sm text-muted-foreground">{item.recommendation}</p>
+        </div>)}</div>
+        {queue.length > 20 && <p className="text-xs text-muted-foreground">Showing the 20 highest-priority items. Download the full report for all findings.</p>}
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Mobile Core Web Vitals review</h2>
+        <p className="text-sm text-muted-foreground">Enter measured 75th-percentile field values from <a className="underline" href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Ffullyfundedhub.com%2F" target="_blank" rel="noopener noreferrer">PageSpeed Insights</a>. This tool does not invent performance scores or call paid APIs.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">{[
+          ['lcp', 'LCP (milliseconds)'], ['inp', 'INP (milliseconds)'], ['cls', 'CLS (unitless)']
+        ].map(([key, label]) => <label key={key} className="text-sm space-y-1"><span>{label}</span><input type="number" min="0" step={key === 'cls' ? '0.01' : '1'} value={vitalsInput[key]} onChange={e => setVitalsInput(previous => ({ ...previous, [key]: e.target.value }))} className="w-full rounded-xl border bg-background px-3 py-2" placeholder="Not measured" /></label>)}</div>
+        <p className="text-xs text-muted-foreground">Only enter real field metrics, not Lighthouse lab values. Results are local to this session; performance recommendations appear in the action queue.</p>
+        {vitals.metrics.map(metric => <p key={metric.key} className="text-sm">{metric.label}: <strong>{metric.value}</strong> — {metric.status}</p>)}
+      </div>
+      {growth && <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Organic traffic growth opportunities</h2>
+        <p className="text-sm text-muted-foreground">{growth.reviewed} articles assessed · {growth.findings.length} content suggestions · {growth.duplicateTitleGroups} repeated-title groups across articles and listings.</p>
+        <p className="text-xs text-muted-foreground">These are editorial prompts, not Google ranking guarantees. Verify sources and search intent before changing published content. Suggestions are included in the action queue and CSV export.</p>
+      </div>}
+      {query.isError && <p role="alert" className="glass-card rounded-xl p-4">Audit unavailable. Check content access and database schema. No changes were made.</p>}
+      {query.isPending && <p role="status">Loading published pages…</p>}
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Technical SEO health</h2>
+        {!isProductionHost && <p role="status" className="text-sm text-muted-foreground">Technical indexing checks are paused on preview or custom domains because deployment-level noindex rules can produce false alarms. Run this audit on fullyfundedhub.com after release.</p>}
+        <p className="text-xs text-muted-foreground">Read-only checks of homepage HTML, sitemap.xml, robots.txt, indexing directives, canonical and structured-data presence. Browser-rendered metadata may differ from initial HTML.</p>
+        {isProductionHost && technical.isPending && <p role="status">Checking technical SEO…</p>}
+        {technical.isError && <p role="alert">Technical audit unavailable. No changes were made.</p>}
+        {technical.data && <>
+          <p className="text-sm">{technical.data.urls} sitemap URLs · {technical.data.findings.length} technical findings</p>
+          {!technical.data.findings.length && <p className="text-sm text-muted-foreground">No issues detected by these basic checks. Full crawling and Search Console verification are still needed.</p>}
+          <div className="space-y-2">{technical.data.findings.map((f, i) => <div key={f.code + i} className="rounded-xl border p-3">
+            <p className="text-xs uppercase text-muted-foreground">{f.severity} · {f.code.replaceAll('_', ' ')}</p>
+            <p className="font-semibold text-sm">{f.message}</p>
+            <p className="text-sm text-muted-foreground">{f.recommendation}</p>
+          </div>)}</div>
+        </>}
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Google Search Console insights</h2>
+        <p className="text-sm text-muted-foreground">Import a CSV exported from Search Console → Performance → Search results → Queries or Pages. Analysis stays in this browser session and is not uploaded or saved.</p>
+        <input type="file" accept=".csv,text/csv" aria-label="Import Search Console CSV" onChange={importSearchConsole} className="block text-sm max-w-full" />
+        {searchError && <p role="alert" className="text-sm">{searchError}</p>}
+        {searchReport && <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {[['Rows', searchReport.rows], ['Clicks', searchReport.clicks], ['Impressions', searchReport.impressions], ['CTR', searchReport.ctr.toFixed(2) + '%']].map(([label, value]) => <div key={label} className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="font-semibold text-xl">{value}</p></div>)}
+          </div>
+          <h3 className="font-semibold">Search improvement candidates</h3>
+          <p className="text-xs text-muted-foreground">Candidates are heuristics, not ranking guarantees. Export totals can differ from Search Console charts due to filters, privacy and row limits.</p>
+          {searchReport.opportunities.length === 0 && <p className="text-sm">No candidates matched the current minimum impressions and position filters.</p>}
+          <div className="space-y-2">{searchReport.opportunities.map((item, i) => <div key={item.name + i} className="rounded-xl border p-3">
+            <p className="font-semibold text-sm break-all">{item.name}</p>
+            <p className="text-xs text-muted-foreground">{item.impressions} impressions · {item.clicks} clicks · position {item.position} · CTR {item.ctr.toFixed(2)}%</p>
+            <p className="text-sm">{item.recommendation}</p>
+          </div>)}</div>
+        </>}
+      </div>
+      {links && <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Internal linking intelligence</h2>
+        <p className="text-sm text-muted-foreground">{links.posts} articles reviewed · {links.linksChecked} unique internal article links · {links.findings.length} recommendations</p>
+        <p className="text-xs text-muted-foreground">Checks article links against published catalog IDs. Does not crawl every page or automatically add links.</p>
+        <div className="space-y-2">{links.findings.slice(0, 30).map((f, i) => <div key={f.url + f.code + i} className="rounded-xl border p-3">
+          <p className="text-xs uppercase text-muted-foreground">{f.severity} · {f.code.replaceAll('_', ' ')}</p>
+          <p className="font-semibold text-sm">{f.page}</p>
+          <p className="text-sm">{f.message}{f.target ? ': ' + f.target : ''}</p>
+          <p className="text-sm text-muted-foreground">{f.recommendation}</p>
+          <Link className="text-primary underline text-sm" to="/admin/blog">Review article</Link>
+        </div>)}</div>
+        {links.findings.length > 30 && <p className="text-xs text-muted-foreground">Showing first 30 recommendations. Refine the content before enabling bulk actions.</p>}
+      </div>}
+      {report && <>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[['Pages scanned', report.pages], ['Issues found', report.issues], ['Affected pages', report.affected], ['Critical issues', report.findings.filter(f => f.severity === 'critical').length]].map(([name, value]) => (
+            <div key={name} className="glass-card rounded-2xl p-4"><p className="text-xs text-muted-foreground">{name}</p><p className="font-heading text-3xl font-bold mt-2">{value}</p></div>
+          ))}
+        </div>
+        <div className="glass-card rounded-2xl p-5 space-y-3">
+          <h2 className="text-lg font-bold">Priority fixes</h2>
+          <div className="flex flex-wrap gap-2">
+            <input aria-label="Search SEO findings" className="rounded-xl border bg-background px-3 py-2 text-sm flex-1 min-w-40" placeholder="Search pages and issues" value={search} onChange={e => setSearch(e.target.value)} />
+            <select aria-label="Issue severity" className="rounded-xl border bg-background px-3 py-2 text-sm" value={severity} onChange={e => setSeverity(e.target.value)}>
+              <option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+            </select>
+          </div>
+          {!findings.length && <p className="text-sm text-muted-foreground">No matching findings. This does not guarantee search ranking or indexing.</p>}
+          <div className="space-y-3">{shown.map((f, i) => <article key={f.url + f.code + i} className="rounded-xl border p-4 space-y-1">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{f.severity} · {f.type} · {f.code.replaceAll('_', ' ')}</p>
+            <h3 className="font-semibold">{f.page}</h3>
+            <p className="text-sm">{f.message}</p>
+            <p className="text-sm text-muted-foreground">{f.recommendation}</p>
+            <Link className="text-sm text-primary underline" to={f.type === 'Scholarship' ? '/admin/opportunities' : '/admin/blog'}>Open content manager</Link>
+          </article>)}</div>
+          {findings.length > 30 && <button className="text-primary underline text-sm" onClick={() => setShowAll(!showAll)}>{showAll ? 'Show fewer' : `Show all ${findings.length} findings`}</button>}
+        </div>
+      </>}
+      <p className="text-xs text-muted-foreground">Scope: content completeness and deadlines. Technical crawling, Search Console, Core Web Vitals, keyword research and AI-generated edits require separate integrations.</p>
+    </section>
+  );
+}
