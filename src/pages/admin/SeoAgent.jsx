@@ -8,6 +8,7 @@ import { auditInternalLinks } from '@/lib/seo/link-audit';
 import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-console';
 import { createSeoActionQueue, exportSeoReportCsv } from '@/lib/seo/action-queue';
 import { buildGrowthRecommendations } from '@/lib/seo/growth-audit';
+import { assessWebVitals } from '@/lib/seo/web-vitals-audit';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -47,6 +48,8 @@ export default function SeoAgent() {
   const [showAll, setShowAll] = useState(false);
   const [searchReport, setSearchReport] = useState(null);
   const [searchError, setSearchError] = useState('');
+  const [vitalsInput, setVitalsInput] = useState({ lcp: '', inp: '', cls: '' });
+  const vitals = useMemo(() => assessWebVitals(vitalsInput), [vitalsInput]);
   async function importSearchConsole(event) {
     setSearchError('');
     setSearchReport(null);
@@ -63,7 +66,7 @@ export default function SeoAgent() {
   const report = useMemo(() => query.data ? buildSeoReport(query.data.listings, query.data.posts) : null, [query.data]);
   const links = useMemo(() => query.data ? auditInternalLinks(query.data.posts, query.data.listings) : null, [query.data]);
   const growth = useMemo(() => query.data ? buildGrowthRecommendations(query.data.listings, query.data.posts) : null, [query.data]);
-  const queue = useMemo(() => createSeoActionQueue({ findings: [...(report?.findings || []), ...(growth?.findings || [])] }, technical.data, links, searchReport), [report, growth, technical.data, links, searchReport]);
+  const queue = useMemo(() => createSeoActionQueue({ findings: [...(report?.findings || []), ...(growth?.findings || []), ...vitals.findings] }, technical.data, links, searchReport), [report, growth, vitals, technical.data, links, searchReport]);
   function downloadReport() {
     const blob = new Blob(['\uFEFF' + exportSeoReportCsv(queue)], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -104,6 +107,15 @@ export default function SeoAgent() {
           <p className="text-sm text-muted-foreground">{item.recommendation}</p>
         </div>)}</div>
         {queue.length > 20 && <p className="text-xs text-muted-foreground">Showing the 20 highest-priority items. Download the full report for all findings.</p>}
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Mobile Core Web Vitals review</h2>
+        <p className="text-sm text-muted-foreground">Enter measured 75th-percentile field values from <a className="underline" href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Ffullyfundedhub.com%2F" target="_blank" rel="noopener noreferrer">PageSpeed Insights</a>. This tool does not invent performance scores or call paid APIs.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">{[
+          ['lcp', 'LCP (milliseconds)'], ['inp', 'INP (milliseconds)'], ['cls', 'CLS (unitless)']
+        ].map(([key, label]) => <label key={key} className="text-sm space-y-1"><span>{label}</span><input type="number" min="0" step={key === 'cls' ? '0.01' : '1'} value={vitalsInput[key]} onChange={e => setVitalsInput(previous => ({ ...previous, [key]: e.target.value }))} className="w-full rounded-xl border bg-background px-3 py-2" placeholder="Not measured" /></label>)}</div>
+        <p className="text-xs text-muted-foreground">Only enter real field metrics, not Lighthouse lab values. Results are local to this session; performance recommendations appear in the action queue.</p>
+        {vitals.metrics.map(metric => <p key={metric.key} className="text-sm">{metric.label}: <strong>{metric.value}</strong> — {metric.status}</p>)}
       </div>
       {growth && <div className="glass-card rounded-2xl p-5 space-y-3">
         <h2 className="text-lg font-bold">Organic traffic growth opportunities</h2>
