@@ -6,6 +6,7 @@ import { buildSeoReport } from '@/lib/seo/seo-audit';
 import { auditTechnical } from '@/lib/seo/technical-audit';
 import { auditInternalLinks } from '@/lib/seo/link-audit';
 import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-console';
+import { createSeoActionQueue, exportSeoReportCsv } from '@/lib/seo/action-queue';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -59,6 +60,16 @@ export default function SeoAgent() {
   const technical = useQuery({ queryKey: ['seo-agent', 'technical'], queryFn: loadTechnicalAudit, retry: false });
   const report = useMemo(() => query.data ? buildSeoReport(query.data.listings, query.data.posts) : null, [query.data]);
   const links = useMemo(() => query.data ? auditInternalLinks(query.data.posts, query.data.listings) : null, [query.data]);
+  const queue = useMemo(() => createSeoActionQueue(report, technical.data, links, searchReport), [report, technical.data, links, searchReport]);
+  function downloadReport() {
+    const blob = new Blob(['\uFEFF' + exportSeoReportCsv(queue)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'fullyfundedhub-seo-audit.csv';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
   const findings = (report?.findings || []).filter((f) =>
     (severity === 'all' || f.severity === severity) &&
     (f.page + ' ' + f.message + ' ' + f.recommendation).toLowerCase().includes(search.toLowerCase())
@@ -74,6 +85,22 @@ export default function SeoAgent() {
           {query.isFetching ? 'Scanning…' : 'Run content audit'}
         </button>
         <span className="text-xs text-muted-foreground">Live database content · no AI provider connected</span>
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <div className="flex flex-wrap justify-between gap-3 items-center">
+          <div>
+            <h2 className="text-lg font-bold">Prioritized SEO action queue</h2>
+            <p className="text-sm text-muted-foreground">{queue.length} review items across available audits. No automatic changes or publishing.</p>
+          </div>
+          <button type="button" disabled={!queue.length} onClick={downloadReport} className="rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40">Download CSV report</button>
+        </div>
+        <div className="space-y-2">{queue.slice(0, 20).map(item => <div key={item.id} className="rounded-xl border p-3">
+          <p className="text-xs uppercase text-muted-foreground">{item.severity} · {item.category}</p>
+          <p className="font-semibold text-sm break-words">{item.page}</p>
+          <p className="text-sm">{item.issue}</p>
+          <p className="text-sm text-muted-foreground">{item.recommendation}</p>
+        </div>)}</div>
+        {queue.length > 20 && <p className="text-xs text-muted-foreground">Showing the 20 highest-priority items. Download the full report for all findings.</p>}
       </div>
       {query.isError && <p role="alert" className="glass-card rounded-xl p-4">Audit unavailable. Check content access and database schema. No changes were made.</p>}
       {query.isPending && <p role="status">Loading published pages…</p>}
