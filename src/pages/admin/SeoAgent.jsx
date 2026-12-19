@@ -6,6 +6,7 @@ import { buildSeoReport } from '@/lib/seo/seo-audit';
 import { auditTechnical } from '@/lib/seo/technical-audit';
 import { crawlPublicPages } from '@/lib/seo/public-page-crawler';
 import { buildSeoFixProposals, exportSeoFixProposalsCsv } from '@/lib/seo/fix-proposals';
+import { readFixReviews, updateFixReview, approvedFixes } from '@/lib/seo/fix-reviews';
 import { auditInternalLinks } from '@/lib/seo/link-audit';
 import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-console';
 import { createSeoActionQueue, exportSeoReportCsv } from '@/lib/seo/action-queue';
@@ -53,6 +54,15 @@ export default function SeoAgent() {
     try { return readAuditHistory(window.localStorage); } catch { return []; }
   });
   const [historyError, setHistoryError] = useState('');
+  const [fixReviews, setFixReviews] = useState(() => {
+    try { return readFixReviews(window.localStorage); } catch { return {}; }
+  });
+  const [fixReviewError, setFixReviewError] = useState('');
+  function setFixReview(id, status) {
+    setFixReviewError('');
+    try { setFixReviews(current => updateFixReview(window.localStorage, current, id, status)); }
+    catch { setFixReviewError('Could not save review in this browser.'); }
+  }
   const [crawlResult, setCrawlResult] = useState(null);
   const [crawlLoading, setCrawlLoading] = useState(false);
   const [crawlError, setCrawlError] = useState('');
@@ -153,6 +163,16 @@ export default function SeoAgent() {
     message: item.issue,
     recommendation: item.recommendation,
   }))), [queue]);
+  const approved = useMemo(() => approvedFixes(fixProposals, fixReviews), [fixProposals, fixReviews]);
+  function downloadApprovedFixes() {
+    const blob = new Blob([exportSeoFixProposalsCsv(approved)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'fullyfundedhub-approved-seo-fixes-for-implementation.csv';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
   function downloadFixProposals() {
     const blob = new Blob(['\\uFEFF' + exportSeoFixProposalsCsv(fixProposals)], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -201,16 +221,19 @@ export default function SeoAgent() {
       </div>
       <div className="glass-card rounded-2xl p-5 space-y-3">
         <h2 className="text-lg font-bold">SEO Fix Assistant (review mode)</h2>
-        <p className="text-sm text-muted-foreground">Turns audit findings into proposed fixes. Nothing is applied automatically. Verify recommendations before making code or editorial changes.</p>
+        <p className="text-sm text-muted-foreground">Turns audit findings into proposed fixes. Mark reviewed proposals as approved or rejected, then export approved items for implementation. Approval does not edit the website, create a PR, or publish content. Review decisions are stored in this browser only.</p>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm">{fixProposals.length} proposed fixes</span>
+          <span className="text-sm">{fixProposals.length} proposed fixes · {approved.length} approved for implementation</span>
           <button type="button" disabled={!fixProposals.length} onClick={downloadFixProposals} className="rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40">Download fix plan CSV</button>
+          <button type="button" disabled={!approved.length} onClick={downloadApprovedFixes} className="rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40">Export approved fixes</button>
         </div>
+        {fixReviewError && <p role="alert" className="text-sm">{fixReviewError}</p>}
         <div className="space-y-2">{fixProposals.slice(0, 10).map(item => <div key={item.id} className="rounded-xl border p-3 text-sm">
           <p className="text-xs uppercase text-muted-foreground">{item.severity} · {item.mode} · approval required</p>
           <p className="font-semibold break-all">{item.page}</p>
           <p>{item.issue}</p>
           <p className="text-muted-foreground">Proposed fix: {item.proposedFix}</p>
+          <label className="mt-2 flex flex-wrap items-center gap-2 text-xs">Review decision <select aria-label={`Review decision for ${item.issue}`} value={fixReviews[item.id] || 'pending'} onChange={event => setFixReview(item.id, event.target.value)} className="rounded-lg border bg-background p-2"><option value="pending">Pending</option><option value="approved">Approve for implementation</option><option value="rejected">Reject</option></select></label>
         </div>)}</div>
         {fixProposals.length > 10 && <p className="text-xs text-muted-foreground">Showing 10 proposals. Download the CSV for the complete review list.</p>}
       </div>
