@@ -9,7 +9,7 @@ import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-co
 import { createSeoActionQueue, exportSeoReportCsv } from '@/lib/seo/action-queue';
 import { buildGrowthRecommendations } from '@/lib/seo/growth-audit';
 import { assessWebVitals } from '@/lib/seo/web-vitals-audit';
-import { compareSearchPeriods } from '@/lib/seo/search-trends';
+import { compareSearchPeriods, exportSearchTrendsCsv } from '@/lib/seo/search-trends';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -53,6 +53,18 @@ export default function SeoAgent() {
   const [currentSearch, setCurrentSearch] = useState(null);
   const [trendError, setTrendError] = useState('');
   const trends = useMemo(() => previousSearch && currentSearch ? compareSearchPeriods(previousSearch, currentSearch) : null, [previousSearch, currentSearch]);
+  function downloadTrends() {
+    if (!trends) return;
+    const blob = new Blob(['\\uFEFF'.replace('\\uFEFF', '\uFEFF') + exportSearchTrendsCsv(trends)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'fullyfundedhub-search-trends.csv';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
   async function importPeriod(event, period) {
     setTrendError('');
     const file = event.target.files?.[0];
@@ -186,6 +198,7 @@ export default function SeoAgent() {
         </div>
         {trendError && <p role="alert">{trendError}</p>}
         {trends && <>
+          <button type="button" onClick={downloadTrends} className="rounded-xl border px-4 py-2 text-sm font-semibold">Download trends CSV</button>
           <p className="font-semibold text-sm">Clicks: {trends.previous.clicks} → {trends.current.clicks} ({trends.deltaClicks >= 0 ? '+' : ''}{trends.deltaClicks}) · Impressions: {trends.previous.impressions} → {trends.current.impressions} ({trends.deltaImpressions >= 0 ? '+' : ''}{trends.deltaImpressions})</p>
           <p className="text-xs text-muted-foreground">Changes are descriptive, not proof of SEO causation. CSV row limits, anonymized queries, filters and date selection can affect totals.</p>
           <div className="space-y-2">{trends.changes.slice(0, 20).map(item => <div key={item.name} className="rounded-xl border p-3">
