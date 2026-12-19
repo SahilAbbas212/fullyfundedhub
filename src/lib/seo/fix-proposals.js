@@ -33,6 +33,6 @@ export function buildSeoFixProposals(findings = []) {
   });
 }
 export function exportSeoFixProposalsCsv(proposals) {
-  const escape = value => '"' + String(value ?? '').replaceAll('"', '""').replaceAll(/^[=+@-]/, "'$&") + '"';
+  const escape = value => '"' + String(value ?? '').replaceAll('"', '""').replace(/^[=+@-]/, "'$&") + '"';
   return ['Severity,Page,Issue,Proposed fix,Category,Status', ...proposals.map(p => [p.severity,p.page,p.issue,p.proposedFix,p.mode,p.status].map(escape).join(','))].join('\n');
 }
