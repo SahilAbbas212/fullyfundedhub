@@ -31,6 +31,7 @@ const Guides = lazy(() => import('@/pages/Guides'));
 const PublishingPolicy = lazy(() => import('@/pages/PublishingPolicy'));
 const AdminLayout = lazy(() => import('@/pages/admin/AdminLayout'));
 const Editorial = lazy(() => import("@/pages/admin/Editorial"));
+const SeoAgent = lazy(() => import('@/pages/admin/SeoAgent'));
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'));
 const AdminOpportunities = lazy(() => import('@/pages/admin/AdminOpportunities'));
 const AdminOpportunityForm = lazy(() => import('@/pages/admin/AdminOpportunityForm'));
@@ -66,6 +67,7 @@ const AuthenticatedApp = () => {
         {/* Admin panel â€” admin-only, own layout */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="editorial" element={<Editorial />} />
+          <Route path="seo" element={<SeoAgent />} />
           <Route index element={<AdminDashboard />} />
           <Route path="opportunities" element={<AdminOpportunities />} />
           <Route path="opportunities/new" element={<AdminOpportunityForm />} />
