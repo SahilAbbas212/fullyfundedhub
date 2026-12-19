@@ -9,6 +9,8 @@ import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-co
 import { createSeoActionQueue, exportSeoReportCsv } from '@/lib/seo/action-queue';
 import { buildGrowthRecommendations } from '@/lib/seo/growth-audit';
 import { assessWebVitals } from '@/lib/seo/web-vitals-audit';
+import { compareSearchPeriods, exportSearchTrendsCsv } from '@/lib/seo/search-trends';
+import { buildSeoImprovementPlan, exportSeoPlanCsv } from '@/lib/seo/improvement-plan';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -48,6 +50,62 @@ export default function SeoAgent() {
   const [showAll, setShowAll] = useState(false);
   const [searchReport, setSearchReport] = useState(null);
   const [searchError, setSearchError] = useState('');
+  const [previousSearch, setPreviousSearch] = useState(null);
+  const [currentSearch, setCurrentSearch] = useState(null);
+  const [trendError, setTrendError] = useState('');
+  const [pagesCsv, setPagesCsv] = useState(null);
+  const [planError, setPlanError] = useState('');
+  const improvementPlan = useMemo(() => pagesCsv ? buildSeoImprovementPlan(pagesCsv) : null, [pagesCsv]);
+  async function importPlanPages(event) {
+    setPlanError('');
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5_000_000) { setPlanError('CSV exceeds 5 MB'); return; }
+    try {
+      const parsed = parseSearchConsoleCsv(await file.text());
+      if (parsed.type !== 'Pages') throw new Error('Please upload Pages.csv, not Queries.csv');
+      setPagesCsv(parsed);
+    } catch (error) { setPlanError(error.message || 'Could not read Pages CSV'); }
+    event.target.value = '';
+  }
+  function downloadPlan() {
+    if (!improvementPlan) return;
+    const blob = new Blob(['\uFEFF' + exportSeoPlanCsv(improvementPlan)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'fullyfundedhub-seo-improvement-plan.csv';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+  const trends = useMemo(() => previousSearch && currentSearch ? compareSearchPeriods(previousSearch, currentSearch) : null, [previousSearch, currentSearch]);
+  function downloadTrends() {
+    if (!trends) return;
+    const blob = new Blob(['\uFEFF' + exportSearchTrendsCsv(trends)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'fullyfundedhub-search-trends.csv';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+  async function importPeriod(event, period) {
+    setTrendError('');
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5_000_000) { setTrendError('CSV exceeds 5 MB'); return; }
+    try {
+      const parsed = parseSearchConsoleCsv(await file.text());
+      const other = period === 'previous' ? currentSearch : previousSearch;
+      if (other && other.type !== parsed.type) throw new Error('Both exports must be Queries or both Pages');
+      if (period === 'previous') setPreviousSearch(parsed); else setCurrentSearch(parsed);
+    } catch (error) { setTrendError(error.message || 'Could not read CSV'); }
+    event.target.value = '';
+  }
   const [vitalsInput, setVitalsInput] = useState({ lcp: '', inp: '', cls: '' });
   const vitals = useMemo(() => assessWebVitals(vitalsInput), [vitalsInput]);
   async function importSearchConsole(event) {
@@ -157,6 +215,43 @@ export default function SeoAgent() {
             <p className="text-xs text-muted-foreground">{item.impressions} impressions · {item.clicks} clicks · position {item.position} · CTR {item.ctr.toFixed(2)}%</p>
             <p className="text-sm">{item.recommendation}</p>
           </div>)}</div>
+        </>}
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Google Search Console traffic trends</h2>
+        <p className="text-sm text-muted-foreground">Export the same report type (Queries or Pages) for two equal-length, consecutive periods with identical Search Console filters. Upload both CSVs to compare actual visibility and clicks. Files remain in your browser session.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="text-sm space-y-2"><span>Previous period CSV {previousSearch ? '✓' : ''}</span><input type="file" accept=".csv,text/csv" aria-label="Previous Search Console period CSV" onChange={e => importPeriod(e, 'previous')} className="block max-w-full text-sm" /></label>
+          <label className="text-sm space-y-2"><span>Current period CSV {currentSearch ? '✓' : ''}</span><input type="file" accept=".csv,text/csv" aria-label="Current Search Console period CSV" onChange={e => importPeriod(e, 'current')} className="block max-w-full text-sm" /></label>
+        </div>
+        {trendError && <p role="alert">{trendError}</p>}
+        {trends && <>
+          <button type="button" onClick={downloadTrends} className="rounded-xl border px-4 py-2 text-sm font-semibold">Download trends CSV</button>
+          <p className="font-semibold text-sm">Clicks: {trends.previous.clicks} → {trends.current.clicks} ({trends.deltaClicks >= 0 ? '+' : ''}{trends.deltaClicks}) · Impressions: {trends.previous.impressions} → {trends.current.impressions} ({trends.deltaImpressions >= 0 ? '+' : ''}{trends.deltaImpressions})</p>
+          <p className="text-xs text-muted-foreground">Changes are descriptive, not proof of SEO causation. CSV row limits, anonymized queries, filters and date selection can affect totals.</p>
+          <div className="space-y-2">{trends.changes.slice(0, 20).map(item => <div key={item.name} className="rounded-xl border p-3">
+            <p className="font-semibold text-sm break-words">{item.name}</p>
+            <p className="text-xs text-muted-foreground">{item.category} · clicks {item.deltaClicks >= 0 ? '+' : ''}{item.deltaClicks} · impressions {item.deltaImpressions >= 0 ? '+' : ''}{item.deltaImpressions}</p>
+            <p className="text-sm">{item.recommendation}</p>
+          </div>)}</div>
+        </>}
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Search-driven SEO improvement plan</h2>
+        <p className="text-sm text-muted-foreground">Upload the Pages.csv file from your Search Console export. This creates an evidence-based editorial review queue for existing FullyFundedHub pages. No content is changed or published.</p>
+        <input type="file" accept=".csv,text/csv" aria-label="Import Search Console Pages CSV for SEO plan" onChange={importPlanPages} className="block max-w-full text-sm" />
+        {planError && <p role="alert">{planError}</p>}
+        {improvementPlan && <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm">{improvementPlan.reviewed} site pages assessed · {improvementPlan.actions.length} review actions</p>
+            <button type="button" onClick={downloadPlan} className="rounded-xl border px-4 py-2 text-sm font-semibold">Download improvement plan CSV</button>
+          </div>
+          {improvementPlan.actions.slice(0, 15).map(item => <div key={item.url} className="rounded-xl border p-3 space-y-1">
+            <p className="text-sm font-semibold break-all">{item.url}</p>
+            <p className="text-xs text-muted-foreground">{item.kind} · {item.impressions} impressions · {item.clicks} clicks · position {item.position}</p>
+            <p className="text-sm">{item.recommendation}</p>
+            <p className="text-xs text-muted-foreground">Needs editorial approval · No automatic edits</p>
+          </div>)}
         </>}
       </div>
       {links && <div className="glass-card rounded-2xl p-5 space-y-3">
