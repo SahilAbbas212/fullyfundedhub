@@ -7,6 +7,7 @@ import { auditTechnical } from '@/lib/seo/technical-audit';
 import { auditInternalLinks } from '@/lib/seo/link-audit';
 import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-console';
 import { createSeoActionQueue, exportSeoReportCsv } from '@/lib/seo/action-queue';
+import { buildGrowthRecommendations } from '@/lib/seo/growth-audit';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -61,7 +62,8 @@ export default function SeoAgent() {
   const technical = useQuery({ queryKey: ['seo-agent', 'technical'], queryFn: loadTechnicalAudit, enabled: isProductionHost, retry: false });
   const report = useMemo(() => query.data ? buildSeoReport(query.data.listings, query.data.posts) : null, [query.data]);
   const links = useMemo(() => query.data ? auditInternalLinks(query.data.posts, query.data.listings) : null, [query.data]);
-  const queue = useMemo(() => createSeoActionQueue(report, technical.data, links, searchReport), [report, technical.data, links, searchReport]);
+  const growth = useMemo(() => query.data ? buildGrowthRecommendations(query.data.listings, query.data.posts) : null, [query.data]);
+  const queue = useMemo(() => createSeoActionQueue({ findings: [...(report?.findings || []), ...(growth?.findings || [])] }, technical.data, links, searchReport), [report, growth, technical.data, links, searchReport]);
   function downloadReport() {
     const blob = new Blob(['\uFEFF' + exportSeoReportCsv(queue)], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -103,6 +105,11 @@ export default function SeoAgent() {
         </div>)}</div>
         {queue.length > 20 && <p className="text-xs text-muted-foreground">Showing the 20 highest-priority items. Download the full report for all findings.</p>}
       </div>
+      {growth && <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Organic traffic growth opportunities</h2>
+        <p className="text-sm text-muted-foreground">{growth.reviewed} articles assessed · {growth.findings.length} content suggestions · {growth.duplicateTitleGroups} repeated-title groups across articles and listings.</p>
+        <p className="text-xs text-muted-foreground">These are editorial prompts, not Google ranking guarantees. Verify sources and search intent before changing published content. Suggestions are included in the action queue and CSV export.</p>
+      </div>}
       {query.isError && <p role="alert" className="glass-card rounded-xl p-4">Audit unavailable. Check content access and database schema. No changes were made.</p>}
       {query.isPending && <p role="status">Loading published pages…</p>}
       <div className="glass-card rounded-2xl p-5 space-y-3">
