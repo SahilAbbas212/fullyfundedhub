@@ -20,7 +20,7 @@ export function auditListing(row, today = new Date().toISOString().slice(0, 10))
   if (!organization) findings.push(issue('missing_provider', 'high', 'Missing provider', 'Identify the university or funding organization.'));
   if (!description) findings.push(issue('missing_overview', 'high', 'Listing overview is missing', 'Add a factual, original overview; do not invent scholarship details.'));
   if (!validDate(deadline) && !rollingDeadline(row)) findings.push(issue('unknown_deadline', 'high', 'Deadline is not verified', 'Confirm the deadline from the official source.'));
-  else if (deadline < today) findings.push(issue('expired_deadline', 'high', 'Published opportunity is expired', 'Review status and update or archive after verification.'));
+  else if (validDate(deadline) && deadline < today) findings.push(issue('expired_deadline', 'high', 'Published opportunity is expired', 'Review status and update or archive after verification.'));
   if (!/^https:\/\/[^\s]+$/i.test(clean(row.application_url))) findings.push(issue('missing_official_link', 'high', 'Missing HTTPS application URL', 'Verify and add the official application link.'));
   if (!clean(row.country)) findings.push(issue('missing_country', 'medium', 'Missing country', 'Specify the host country.'));
   if (!clean(row.degree_level)) findings.push(issue('missing_degree', 'medium', 'Missing degree level', 'Specify eligible degree levels.'));
