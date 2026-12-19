@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const ORIGIN = 'https://fullyfundedhub.com';
 export function indexedUrls(csv) {
-  const lines = csv.replace(/^\\uFEFF/, '').split(/\\r?\\n/).filter(Boolean);
+  const lines = csv.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
   if (!/^URL(?:,|$)/i.test(lines[0] || '')) throw new Error('Expected Search Console Table.csv with URL header');
   const urls = new Set();
   for (const line of lines.slice(1)) {
@@ -16,7 +16,7 @@ export function indexedUrls(csv) {
 }
 export function sitemapUrls(xml) {
   const urls = new Set();
-  for (const match of xml.matchAll(/<loc>\\s*([^<]+)\\s*<\\/loc>/g)) {
+  for (const match of xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)) {
     const url = new URL(match[1].trim().replace(/&amp;/g, '&'));
     if (url.origin !== ORIGIN) throw new Error('Foreign origin in sitemap');
     urls.add(url.href);
@@ -40,7 +40,7 @@ if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).
     process.exitCode = 2;
   } else {
     const report = compareCoverage(indexedUrls(readFileSync(csvPath, 'utf8')), sitemapUrls(readFileSync(xmlPath, 'utf8')));
-    const json = JSON.stringify(report, null, 2) + '\\n';
+    const json = JSON.stringify(report, null, 2) + '\n';
     if (outputPath) writeFileSync(outputPath, json);
     else process.stdout.write(json);
   }
