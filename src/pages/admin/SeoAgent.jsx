@@ -11,6 +11,7 @@ import { buildGrowthRecommendations } from '@/lib/seo/growth-audit';
 import { assessWebVitals } from '@/lib/seo/web-vitals-audit';
 import { compareSearchPeriods, exportSearchTrendsCsv } from '@/lib/seo/search-trends';
 import { buildSeoImprovementPlan, exportSeoPlanCsv } from '@/lib/seo/improvement-plan';
+import { summarizeAudit, readAuditHistory, saveAuditSnapshot, compareAuditSnapshots } from '@/lib/seo/audit-history';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -46,6 +47,10 @@ async function loadTechnicalAudit() {
 
 export default function SeoAgent() {
   const [severity, setSeverity] = useState('all');
+  const [auditHistory, setAuditHistory] = useState(() => {
+    try { return readAuditHistory(window.localStorage); } catch { return []; }
+  });
+  const [historyError, setHistoryError] = useState('');
   const [search, setSearch] = useState('');
   const [showAll, setShowAll] = useState(false);
   const [searchReport, setSearchReport] = useState(null);
@@ -125,6 +130,18 @@ export default function SeoAgent() {
   const links = useMemo(() => query.data ? auditInternalLinks(query.data.posts, query.data.listings) : null, [query.data]);
   const growth = useMemo(() => query.data ? buildGrowthRecommendations(query.data.listings, query.data.posts) : null, [query.data]);
   const queue = useMemo(() => createSeoActionQueue({ findings: [...(report?.findings || []), ...(growth?.findings || []), ...vitals.findings] }, technical.data, links, searchReport), [report, growth, vitals, technical.data, links, searchReport]);
+  const snapshot = useMemo(() => summarizeAudit({
+    queue,
+    pagesScanned: (query.data?.listings?.length || 0) + (query.data?.posts?.length || 0),
+    articles: query.data?.posts?.length || 0,
+    technicalChecked: !!technical.data && isProductionHost,
+  }), [queue, query.data, technical.data, isProductionHost]);
+  const auditDelta = compareAuditSnapshots(snapshot, auditHistory[0]);
+  function saveSnapshot() {
+    setHistoryError('');
+    try { setAuditHistory(saveAuditSnapshot(window.localStorage, snapshot)); }
+    catch { setHistoryError('Unable to save audit history in this browser. Check browser storage settings.'); }
+  }
   function downloadReport() {
     const blob = new Blob(['\uFEFF' + exportSeoReportCsv(queue)], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -149,6 +166,20 @@ export default function SeoAgent() {
           {query.isFetching ? 'Scanning…' : 'Run content audit'}
         </button>
         <span className="text-xs text-muted-foreground">Live database content · no AI provider connected</span>
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">SEO audit history</h2>
+        <p className="text-sm text-muted-foreground">Save a snapshot after each audit to compare progress. Up to 20 snapshots are kept in this browser only, not in the database or shared across devices. Search Console CSVs are not stored.</p>
+        <div className="flex flex-wrap gap-3 items-center">
+          <button type="button" disabled={!query.data || query.isFetching || (isProductionHost && technical.isFetching)} onClick={saveSnapshot} className="rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40">Save audit snapshot</button>
+          <span className="text-xs text-muted-foreground">{auditHistory.length} saved snapshots</span>
+        </div>
+        {historyError && <p role="alert" className="text-sm">{historyError}</p>}
+        {auditHistory.length > 0 && <>
+          <p className="text-sm">Current findings: {snapshot.total} · Last saved: {auditHistory[0].total} · Change: {auditDelta.total > 0 ? '+' : ''}{auditDelta.total}</p>
+          <p className="text-xs text-muted-foreground">Changes in issue counts do not necessarily mean rankings improved. CSV imports and manually entered vitals affect the current findings.</p>
+          <div className="space-y-1">{auditHistory.slice(0, 5).map((entry, index) => <p key={entry.date + index} className="text-xs text-muted-foreground">{new Date(entry.date).toLocaleString()} · {entry.total} findings · {entry.high} high · {entry.critical} critical · {entry.pagesScanned} pages</p>)}</div>
+        </>}
       </div>
       <div className="glass-card rounded-2xl p-5 space-y-3">
         <div className="flex flex-wrap justify-between gap-3 items-center">
