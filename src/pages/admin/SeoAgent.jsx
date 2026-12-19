@@ -55,7 +55,7 @@ export default function SeoAgent() {
   const trends = useMemo(() => previousSearch && currentSearch ? compareSearchPeriods(previousSearch, currentSearch) : null, [previousSearch, currentSearch]);
   function downloadTrends() {
     if (!trends) return;
-    const blob = new Blob(['\\uFEFF'.replace('\\uFEFF', '\uFEFF') + exportSearchTrendsCsv(trends)], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['\uFEFF' + exportSearchTrendsCsv(trends)], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
