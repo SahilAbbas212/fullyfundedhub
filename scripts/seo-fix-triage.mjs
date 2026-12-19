@@ -1,6 +1,10 @@
 // Read-only triage: never modify published content or claim an issue was fixed.
 export function classifySeoFinding(code, url) {
   const rules = {
+    missing_description: ['needs_approval', 'Review and add an accurate page-specific meta description.', 'medium'],
+    duplicate_title_review: ['needs_approval', 'Check whether titles describe distinct pages; revise only if needed.', 'medium'],
+    canonical_mismatch_review: ['needs_approval', 'Check whether cross-page canonical is intentional before changing.', 'high'],
+    invalid_canonical: ['needs_approval', 'Verify canonical target and correct invalid URL after review.', 'high'],
     missing_title: ['needs_approval', 'Review page-specific title and template; add an accurate, unique HTML title.', 'medium'],
     missing_canonical: ['needs_approval', 'Confirm preferred indexable URL and redirects, then add a canonical tag via reviewed code change.', 'high'],
     noindex: ['needs_approval', 'Check whether noindex is intentional before changing robots directives.', 'high'],
