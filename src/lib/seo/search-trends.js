@@ -28,3 +28,11 @@ export function compareSearchPeriods(previous, current) {
     changes: changes.sort((a,b) => (a.deltaClicks - b.deltaClicks) || (b.impressions - a.impressions)).slice(0,50),
   };
 }
+
+export function exportSearchTrendsCsv(report) {
+  if (!report || !Array.isArray(report.changes)) throw new Error('A comparison report is required');
+  const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+  const headers = ['Name', 'Category', 'Current Clicks', 'Click Change', 'Current Impressions', 'Impression Change', 'Current Position', 'Recommendation'];
+  const lines = report.changes.map(item => [item.name, item.category, item.clicks, item.deltaClicks, item.impressions, item.deltaImpressions, item.position, item.recommendation].map(quote).join(','));
+  return [headers.map(quote).join(','), ...lines].join('\r\n');
+}
