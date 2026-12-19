@@ -1,11 +1,12 @@
 import ThemeToggle from '@/components/ThemeToggle';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import AdminRoute from '@/components/AdminRoute';
-import { LayoutDashboard, Briefcase, Inbox, FileText, Mail, Plus, ArrowLeft, Shield } from 'lucide-react';
+import { LayoutDashboard, Briefcase, Inbox, FileText, Mail, Plus, ArrowLeft, Shield, SearchCheck } from 'lucide-react';
 
 const navItems = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/editorial', label: 'Editorial', icon: Shield },
+  { to: '/admin/seo', label: 'SEO Agent', icon: SearchCheck },
   { to: '/admin/opportunities', label: 'Listings', icon: Briefcase },
   { to: '/admin/opportunities/new', label: 'Add Opportunity', icon: Plus },
   { to: '/admin/submissions', label: 'Submissions', icon: Inbox },
