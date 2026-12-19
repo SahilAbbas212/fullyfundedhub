@@ -1,7 +1,7 @@
-name: Daily SEO monitor (read-only)
+name: Weekly SEO monitor (read-only)
 on:
   schedule:
-    - cron: '15 3 * * *' # 08:15 Pakistan Standard Time
+    - cron: '15 3 * * 1' # Mondays 08:15 Pakistan Standard Time
   workflow_dispatch:
 permissions:
   contents: read
