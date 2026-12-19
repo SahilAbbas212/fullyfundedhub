@@ -20,7 +20,7 @@ async function loadPublished(table, fields, filterField, filterValue) {
 async function loadSeoContent() {
   const [listings, posts] = await Promise.all([
     loadPublished('opportunities', 'id,title,organization,description,deadline,application_url,country,degree_level', 'status', 'published'),
-    loadPublished('blog_posts', 'id,title,content', 'published', true),
+    loadPublished('blog_posts', 'id,title,content,excerpt', 'published', true),
   ]);
   return { listings, posts };
 }
