@@ -5,6 +5,7 @@ import { supabase } from '@/api/supabaseClient';
 import { buildSeoReport } from '@/lib/seo/seo-audit';
 import { auditTechnical } from '@/lib/seo/technical-audit';
 import { auditInternalLinks } from '@/lib/seo/link-audit';
+import { parseSearchConsoleCsv, analyzeSearchConsole } from '@/lib/seo/search-console';
 
 async function loadPublished(table, fields, filterField, filterValue) {
   const rows = [];
@@ -42,6 +43,18 @@ export default function SeoAgent() {
   const [severity, setSeverity] = useState('all');
   const [search, setSearch] = useState('');
   const [showAll, setShowAll] = useState(false);
+  const [searchReport, setSearchReport] = useState(null);
+  const [searchError, setSearchError] = useState('');
+  async function importSearchConsole(event) {
+    setSearchError('');
+    setSearchReport(null);
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5_000_000) { setSearchError('File exceeds 5 MB'); return; }
+    try { setSearchReport(analyzeSearchConsole(parseSearchConsoleCsv(await file.text()))); }
+    catch (error) { setSearchError(error.message || 'Unable to read CSV'); }
+    event.target.value = '';
+  }
   const query = useQuery({ queryKey: ['seo-agent', 'published-content'], queryFn: loadSeoContent, retry: false });
   const technical = useQuery({ queryKey: ['seo-agent', 'technical'], queryFn: loadTechnicalAudit, retry: false });
   const report = useMemo(() => query.data ? buildSeoReport(query.data.listings, query.data.posts) : null, [query.data]);
@@ -76,6 +89,25 @@ export default function SeoAgent() {
             <p className="text-xs uppercase text-muted-foreground">{f.severity} · {f.code.replaceAll('_', ' ')}</p>
             <p className="font-semibold text-sm">{f.message}</p>
             <p className="text-sm text-muted-foreground">{f.recommendation}</p>
+          </div>)}</div>
+        </>}
+      </div>
+      <div className="glass-card rounded-2xl p-5 space-y-3">
+        <h2 className="text-lg font-bold">Google Search Console insights</h2>
+        <p className="text-sm text-muted-foreground">Import a CSV exported from Search Console → Performance → Search results → Queries or Pages. Analysis stays in this browser session and is not uploaded or saved.</p>
+        <input type="file" accept=".csv,text/csv" aria-label="Import Search Console CSV" onChange={importSearchConsole} className="block text-sm max-w-full" />
+        {searchError && <p role="alert" className="text-sm">{searchError}</p>}
+        {searchReport && <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {[['Rows', searchReport.rows], ['Clicks', searchReport.clicks], ['Impressions', searchReport.impressions], ['CTR', searchReport.ctr.toFixed(2) + '%']].map(([label, value]) => <div key={label} className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="font-semibold text-xl">{value}</p></div>)}
+          </div>
+          <h3 className="font-semibold">Search improvement candidates</h3>
+          <p className="text-xs text-muted-foreground">Candidates are heuristics, not ranking guarantees. Export totals can differ from Search Console charts due to filters, privacy and row limits.</p>
+          {searchReport.opportunities.length === 0 && <p className="text-sm">No candidates matched the current minimum impressions and position filters.</p>}
+          <div className="space-y-2">{searchReport.opportunities.map((item, i) => <div key={item.name + i} className="rounded-xl border p-3">
+            <p className="font-semibold text-sm break-all">{item.name}</p>
+            <p className="text-xs text-muted-foreground">{item.impressions} impressions · {item.clicks} clicks · position {item.position} · CTR {item.ctr.toFixed(2)}%</p>
+            <p className="text-sm">{item.recommendation}</p>
           </div>)}</div>
         </>}
       </div>
