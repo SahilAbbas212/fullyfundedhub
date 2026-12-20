@@ -1,0 +1,38 @@
+name: Scholarship verification
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Editorial watch"]
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: scholarship-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: >-
+      github.ref == 'refs/heads/main' && vars.VERIFICATION_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event == 'schedule'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - run: python3 -B verification/worker.py
+        env:
+          AGENT_TOKEN: ${{ secrets.VERIFICATION_TOKEN }}
+          PUBLIC_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          EXPECTED_SCAN: ${{ github.event.workflow_run.run_number }}
+          RELEASE: ${{ github.event_name == 'workflow_run' && vars.VERIFICATION_PUBLISH == 'true' }}
+      - name: Report failed verification
+        if: failure()
+        run: |
+          echo "::error::Inspect the verification batch and sitemap before any retry."
+          echo "Verification failed. Check the audit log for prior inserts before retrying." >> "$GITHUB_STEP_SUMMARY"
