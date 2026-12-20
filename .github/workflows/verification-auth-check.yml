@@ -1,0 +1,34 @@
+name: Verification authentication check
+on:
+  push:
+    branches: [review/verification-auth-check]
+    paths: [.github/workflows/verification-auth-check.yml]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify both switches and read-only snapshot
+        env:
+          ENABLED: ${{ vars.VERIFICATION_ENABLED }}
+          RELEASE: ${{ vars.VERIFICATION_PUBLISH }}
+          PUBLIC_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          AGENT_TOKEN: ${{ secrets.VERIFICATION_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, http.client, json
+          e=os.environ
+          if e['ENABLED']!='true' or e['RELEASE']!='true':
+              raise SystemExit('Check verification switches')
+          print('Both verification switches enabled')
+          try:
+              c=http.client.HTTPSConnection('vovaqebiivlbovohtaim.supabase.co',timeout=30)
+              c.request('POST','/rest/v1/rpc/verification_snapshot',b'{}',{'Content-Type':'application/json','apikey':e['PUBLIC_KEY'],'x-verification-token':e['AGENT_TOKEN']})
+              r=c.getresponse()
+              if r.status!=200: raise SystemExit(f'Snapshot HTTP {r.status}')
+              data=json.load(r)
+              print('Authenticated snapshot',len(data['catalog']),'records',len(data['leads']),'leads')
+          except Exception:
+              raise SystemExit('Snapshot authentication check failed') from None
+          PY
