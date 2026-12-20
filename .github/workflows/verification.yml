@@ -1,23 +1,18 @@
 name: Scholarship verification
 on:
-  workflow_dispatch:
-  workflow_run:
-    workflows: ["Editorial watch"]
-    branches: [main]
-    types: [completed]
+  schedule:
+    # 04:00 UTC = Saturday 09:00 Asia/Karachi. GitHub may start late.
+    - cron: '0 4 * * 6'
 permissions:
   contents: read
 concurrency:
-  group: scholarship-verification
+  group: editorial-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   verify:
     if: >-
       github.ref == 'refs/heads/main' && vars.VERIFICATION_ENABLED == 'true' &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.event == 'schedule'))
+      github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -29,8 +24,7 @@ jobs:
         env:
           AGENT_TOKEN: ${{ secrets.VERIFICATION_TOKEN }}
           PUBLIC_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          EXPECTED_SCAN: ${{ github.event.workflow_run.run_number }}
-          RELEASE: ${{ github.event_name == 'workflow_run' && vars.VERIFICATION_PUBLISH == 'true' }}
+          RELEASE: ${{ vars.VERIFICATION_PUBLISH == 'true' }}
       - name: Report failed verification
         if: failure()
         run: |

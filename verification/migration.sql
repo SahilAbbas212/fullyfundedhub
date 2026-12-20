@@ -16,6 +16,14 @@ create table ffh_verify.events(
  outcome text not null, evidence jsonb not null, opportunity uuid unique,
  unique(batch,finding));
 create unique index ffh_one_publication on ffh_verify.events(finding) where opportunity is not null;
+-- Serialize the live slot independently of GitHub delivery or reruns.
+create table ffh_verify.weekly_release(slot date primary key, batch bigint unique not null);
+create function ffh_verify.slot_at(instant timestamptz) returns date
+language sql stable set search_path='' as $$
+ select case when extract(isodow from local_time)=6 and local_time::time>=time '09:00'
+ then local_time::date end from (select instant at time zone 'Asia/Karachi' as local_time) t
+$$;
+revoke all on function ffh_verify.slot_at(timestamptz) from public,anon,authenticated,service_role;
 revoke all on all tables in schema ffh_verify from public,anon,authenticated;
 create function ffh_verify.guard() returns void language plpgsql set search_path='' as $$
 declare token text:=current_setting('request.headers',true)::jsonb->>'x-verification-token';
@@ -27,7 +35,8 @@ begin
  perform ffh_verify.guard();
  return jsonb_build_object('run',(select max(run_id) from public.editorial_runs),
  'leads',coalesce((select jsonb_agg(jsonb_build_object('finding',q.finding,'url',q.evidence->>'url',
- 'latest',q.latest,'decision',d.decision) order by q.finding)
+ 'latest',q.latest,'decision',d.decision,
+ 'published',exists(select from ffh_verify.events e where e.finding=q.finding and e.opportunity is not null)) order by q.finding)
  from public.editorial_queue q left join public.editorial_decisions d using(finding)
  where q.evidence->>'kind'='Discovery'),'[]'),
  'catalog',coalesce((select jsonb_agg(jsonb_build_object('title',title,'organization',organization,
@@ -60,6 +69,7 @@ begin
  if exists(select from ffh_verify.events where batch=batch_id) then return array(select opportunity from ffh_verify.events where batch=batch_id and opportunity is not null);end if;
  select * into strict c from ffh_verify.controls order by sequence desc limit 1;
  if c.enabled and release then
+ insert into ffh_verify.weekly_release(slot,batch) values(ffh_verify.slot_at(clock_timestamp()),batch_id);
  lock table public.opportunities in share row exclusive mode;
  lock table public.editorial_decisions in share mode;
  end if;

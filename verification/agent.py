@@ -91,8 +91,8 @@ def evaluate(snapshot,pages,rules,now):
                  digest=page.get('sha256'),heading=page.get('title',''))
         rows.append(row)
         row["excerpts"]=extracts(page.get("text",""))
-        if lead['decision'] or lead['latest']!=snapshot['run']:
-            row.update(state='rejected' if lead['decision']=='dismissed' else 'preserved',reason='Existing decision or historical finding')
+        if lead['decision'] or lead.get('published'):
+            row.update(state='rejected' if lead['decision']=='dismissed' else 'preserved',reason='Existing decision or prior publication')
             continue
         if page.get('error') or not page.get('sha256'):
             row['reason']=page.get('error','Not fetched')
@@ -103,6 +103,8 @@ def evaluate(snapshot,pages,rules,now):
                 row.update(state='verified',reason='All checks passed',facts=facts,evidence=rules[u],**metadata(facts))
             except (KeyError,TypeError,ValueError):
                 row['reason']='Evidence, classification or window failed'
+        if lead['latest']!=snapshot['run'] and row['state']=='verified':
+            row.update(state='pending',reason='Absent from latest watch. Confirm continued availability.')
         candidates[row['finding']]=row
     # Decisions stay immutable but their source still participates in duplicate holds.
     peers=[dict(x,title=x.get('title',x['heading']),application_url=x.get('application_url',x['url'])) for x in rows]
@@ -126,7 +128,7 @@ def evaluate(snapshot,pages,rules,now):
 
 def run(snapshot):
     rules=json.loads((ROOT/'policies.json').read_text())
-    urls={l['url'] for l in snapshot['leads'] if l['latest']==snapshot['run']}
+    urls={l['url'] for l in snapshot['leads'] if not l['decision'] and not l.get('published')}
     pages=collect(urls | {p for u in urls if u in rules for p in rules[u]['pins']})
     if urls and not any('sha256' in p for p in pages.values()):
         raise RuntimeError('All sources unavailable')

@@ -81,6 +81,51 @@ class Checks(unittest.TestCase):
         self.s['leads'].append(dict(finding=2,url=self.app,latest=2,decision=None))
         self.assertEqual(self.check(),'pending')
 
+    def test_weekly_only(self):
+        schedules=ROOT.parent/'.github/workflows'
+        weekly=(schedules/'verification.yml').read_text()
+        daily=(schedules/'editorial.yml').read_text()
+        self.assertEqual(re.findall(r"cron: '([^']+)'",weekly),['0 4 * * 6'])
+        self.assertNotIn('workflow_run:',weekly)
+        self.assertNotIn('workflow_dispatch:',weekly)
+        self.assertIn("cron: '25 5 * * *'",daily)
+        for workflow in [daily,weekly]:
+            self.assertIn('group: editorial-${{ github.ref }}',workflow)
+            self.assertIn('cancel-in-progress: false',workflow)
+
+    def test_recheck_older_without_publishing(self):
+        self.s['leads'][0]['latest']=1
+        with patch('agent.collect',return_value=self.p) as collect_pages:
+            run(self.s)
+            collect_pages.assert_called_once_with({self.u})
+        self.assertEqual(self.check(),'pending')
+
+    def test_skip_completed(self):
+        self.s['leads'][0]['published']=True
+        with patch('agent.collect',return_value={}) as collect_pages:
+            self.assertEqual(run(self.s)[0]['state'],'preserved')
+            collect_pages.assert_called_once_with(set())
+
+    def test_schedule_guard(self):
+        env=dict(GITHUB_REF='refs/heads/main',GITHUB_REPOSITORY='SahilAbbas212/fullyfundedhub',
+                 GITHUB_EVENT_NAME='workflow_dispatch')
+        with patch.dict('os.environ',env),patch('worker.rpc') as rpc:
+            with self.assertRaises(SystemExit):
+                main()
+            rpc.assert_not_called()
+
+    def test_sitemap_after_insert(self):
+        from io import BytesIO
+        env=dict(GITHUB_REF='refs/heads/main',GITHUB_REPOSITORY='SahilAbbas212/fullyfundedhub',
+                 GITHUB_EVENT_NAME='schedule',GITHUB_RUN_ID='123',RELEASE='true')
+        xml=b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://fullyfundedhub.com/opportunities/test-id</loc></url></urlset>'
+        with patch.dict('os.environ',env),patch('worker.datetime') as clock,patch('worker.run',return_value=[{'state':'verified','evidence':{'a':1}}]),patch('worker.rpc',side_effect=[self.s,['test-id']]) as rpc,patch('worker.urllib.request.urlopen',side_effect=[BytesIO(b'<urlset/>'),BytesIO(xml)]) as get,patch('worker.time.sleep') as sleep:
+            clock.now.return_value=datetime(2026,12,26,9)
+            main()
+            self.assertTrue(rpc.call_args.kwargs['release'])
+            self.assertEqual(get.call_count,2)
+            sleep.assert_called_once_with(60)
+
     def test_branch(self):
         with patch.dict('os.environ',{'GITHUB_REF':'refs/heads/review'}):
             with self.assertRaises(SystemExit):

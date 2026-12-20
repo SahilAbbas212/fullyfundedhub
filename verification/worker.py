@@ -1,5 +1,7 @@
 """GitHub main only. Credentials are confined to the fixed RPC origin."""
 import json, os, urllib.request, time, sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from collections import Counter
 from agent import run
 from source import Stop
@@ -23,9 +25,14 @@ def rpc(method, **params):
 def main():
     if os.environ.get('GITHUB_REF')!='refs/heads/main' or os.environ.get('GITHUB_REPOSITORY','').lower()!='sahilabbas212/fullyfundedhub':
         sys.exit('Wrong repository or branch')
+    if os.environ.get('GITHUB_EVENT_NAME')!='schedule':
+        sys.exit('Only the Saturday schedule may run the worker')
+    now=datetime.now(ZoneInfo('Asia/Karachi'))
+    if now.weekday()!=5 or now.hour<9:
+        sys.exit('Outside Saturday execution window')
     snapshot=rpc('snapshot')
-    if os.environ.get('EXPECTED_SCAN') and str(snapshot['run'])!=os.environ['EXPECTED_SCAN']:
-        sys.exit('Requested editorial scan is stale or missing')
+    if not snapshot.get('run'):
+        sys.exit('Missing editorial scan')
     started=time.monotonic()
     rows=run(snapshot)
     print('Preflight',dict(Counter(r['state'] for r in rows)))

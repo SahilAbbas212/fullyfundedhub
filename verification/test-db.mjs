@@ -90,7 +90,22 @@ await exec(
   "reset role;set test.admin='yes';set role authenticated;select verification_control(true,1)",
 );
 await assert.rejects(exec('select verification_control(true,11)'));
-await exec('reset role;set role anon');
+// Test actual PKT boundary before substituting a Saturday clock in this disposable DB.
+await exec('reset role');
+for (const [instant, valid] of [
+  ['2026-12-26 03:59Z', false],
+  ['2026-12-26 04:00Z', true],
+  ['2026-12-26 18:59Z', true],
+  ['2026-12-26 19:00Z', false],
+]) {
+  assert.equal(
+    (await read(`select ffh_verify.slot_at('${instant}') is not null ok`)).ok,
+    valid,
+  );
+}
+await exec(
+  `create or replace function ffh_verify.slot_at(instant timestamptz) returns date language sql as $$select date '2026-12-26'$$;set role anon`,
+);
 assert.deepEqual(await record(3, first, rows, false), []);
 await assert.rejects(record(4, first, [rows[0], rows[0]]));
 assert.deepEqual(await snap(), first);
@@ -98,7 +113,13 @@ const ids = await record(5, first);
 assert.equal(ids.length, 1);
 assert.deepEqual(await record(5, first), ids);
 await assert.rejects(record(6, first));
-assert.deepEqual(await record(7, await snap()), []);
+await assert.rejects(record(7, await snap()), /weekly_release/);
+await assert.rejects(record(8, first, rows, false), /Stale/);
+assert.equal((await snap()).leads[0].published, true);
+await exec(
+  `reset role;create or replace function ffh_verify.slot_at(instant timestamptz) returns date language sql as $$select date '2027-01-02'$$;set role anon`,
+);
+assert.deepEqual(await record(9, await snap()), []);
 await exec('reset role;select verification_control(false,1)');
 assert.equal(
   (await read("select count(*) n from opportunities where status='published'"))
