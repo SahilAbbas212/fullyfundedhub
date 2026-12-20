@@ -88,13 +88,19 @@ begin
     or exists(select from jsonb_each_text(f) v where nullif(trim(v.value),'') is null)
     or (r->'evidence'->'pins'->>(r->>'url')=r->>'digest') is not true
     or (r->'evidence'->'pins' ? (f->>'application')) is not true
+    or (r->'evidence' ? 'hold')
+    or (r->'evidence' ? 'facts' and ((r->'evidence'->'facts') is distinct from f
+        or (r->'evidence'->>'source') is distinct from (r->>'url')
+        or (r->'evidence'->>'summary') is distinct from (r->>'description')))
     or q.latest<>(snapshot->>'run')::bigint or exists(select from public.editorial_decisions where finding=q.finding)
     or exists(select from ffh_verify.events where finding=q.finding and opportunity is not null)
     or not exists(select from ffh_verify.allowed a where a.url=r->>'url' and a.payload=expected_payload and a.expires>now())
     or (f->>'status'='Applications open' and (f->>'opens')::timestamptz<=now() and (f->>'closes')::timestamptz>now()+interval '24 hours'
        and f->>'application' like 'https://%') is not true
     or exists(select from public.opportunities o where lower(trim(o.title))=lower(trim(r->>'title'))
-      or rtrim(o.application_url,'/')=rtrim(f->>'application','/'))
+      or (rtrim(o.application_url,'/')=rtrim(f->>'application','/') and
+          (o.title=(r->'evidence'->>'shared_with') and o.organization=(f->>'provider')
+           and o.application_url=(f->>'application') and o.title<>(r->>'title')) is not true))
     then status_text:='pending'; r:=r||'{"reason":"Owner policy, freshness, decision or duplicate hold"}'::jsonb;
    elsif c.enabled and release and used<c.cap then
     insert into public.opportunities(title,organization,country,degree_level,field_of_study,opportunity_type,
@@ -102,10 +108,10 @@ begin
     values(r->>'title',f->>'provider',f->>'country',f->>'degree',f->>'programs','Scholarship',
     case when f->>'funding'='Fully funded' then 'Full' else 'Partial' end,f->>'funding',
     array[f->>'eligibility',f->>'nationalities',f->>'pakistan',f->>'english'],f->>'application',
-    ((f->>'closes')::timestamptz at time zone 'UTC')::date,f->>'closes',
+    (f->>'closes')::date,case when length(f->>'closes')=10 then 'Admissions deadline. Cutoff hour not specified.' else f->>'closes' end,
     concat_ws(E'\n',r->>'description','Tuition — '||(f->>'tuition'),'Housing — '||(f->>'housing'),
     'Stipend — '||(f->>'stipend'),'Exclusions — '||(f->>'exclusions'),'Application fee — '||(f->>'fees'),
-    'Source — '||(r->>'url'),'Verified '||(now() at time zone 'UTC')::date::text),'published',false)
+    'Source — '||coalesce(r->'evidence'->>'official',r->>'url'),'Verified '||(now() at time zone 'UTC')::date::text),'published',false)
     returning id into new_id;
     ids:=array_append(ids,new_id);used:=used+1;status_text:='published';
    end if;

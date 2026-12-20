@@ -38,7 +38,7 @@ def main():
     print('Preflight',dict(Counter(r['state'] for r in rows)))
     if time.monotonic()-started>600:
         sys.exit('Stale verification')
-    if os.environ.get('RELEASE')=='true' and not any(r.get('evidence') for r in rows):
+    if os.environ.get('RELEASE')=='true' and not any(r.get('state')=='verified' for r in rows):
         print('::warning::No eligible provider evidence. Publishing remains blocked.')
     ids=rpc('record',batch_id=int(os.environ['GITHUB_RUN_ID']),snapshot=snapshot,results=rows,
             release=os.environ.get('RELEASE')=='true')

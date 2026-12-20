@@ -1,3 +1,5 @@
+See [the newer provider rehearsal](PROVIDER-REVIEW.md) for the current result.
+
 # Verification rehearsal · December 20, 2026
 
 **NO-GO for automatic publication.** All results are from the read-only snapshot of Editorial watch run 7 and local replays. No web or database deployment.

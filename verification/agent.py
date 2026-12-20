@@ -3,7 +3,7 @@ import json, re, unicodedata
 from datetime import datetime, timezone, timedelta
 from collections import Counter
 from functools import lru_cache
-from hints import extracts
+from notices import fingerprint, inspect_notice, notice_rules, shared_form, evidence_packet
 from source import ROOT, host, collect
 
 FIELDS = set('award provider country degree programs funding tuition housing stipend exclusions eligibility nationalities pakistan fees english opens closes status application'.split())
@@ -37,6 +37,11 @@ def compare(title,provider,app,other):
     p,q=terms(provider),terms(other.get('organization'))
     if a and p and identity(title)==identity(other.get('title')) and identity(provider)==identity(other.get('organization')):
         return 'duplicate'
+    # Common abbreviations in admissions catalogs and different intake labels.
+    hk=terms('Hong Kong University of Science and Technology')
+    if p==hk and (q==hk or 'hkust' in q or 'hkust' in b):
+        if ('olympiad' in a and 'olympiad' in b) or {'other','qualifications'}<=a&b:
+            return 'Similar award'
     if app and key(app)==key(other.get('application_url')):
         return 'Shared portal'
     if min(len(a),len(b))>=2 and (overlap(a,b)>=.72 or
@@ -84,25 +89,49 @@ def evaluate(snapshot,pages,rules,now):
     leads=snapshot['leads']
     rows=[]
     candidates={}
+    notices=notice_rules()
+    active={l['url'] for l in leads if not l['decision'] and not l.get('published')}
     for lead in leads:
         u=lead['url']
         page=pages.get(u,{})
         row=dict(finding=lead['finding'],url=u,state='pending',reason='Provider evidence requires review',
                  digest=page.get('sha256'),heading=page.get('title',''))
         rows.append(row)
-        row["excerpts"]=extracts(page.get("text",""))
+        row.update(evidence_packet(u,page))
         if lead['decision'] or lead.get('published'):
             row.update(state='rejected' if lead['decision']=='dismissed' else 'preserved',reason='Existing decision or prior publication')
             continue
         if page.get('error') or not page.get('sha256'):
             row['reason']=page.get('error','Not fetched')
             continue
-        if u in rules:
+        if u in notices:
+            rule=notices[u]
+            try:
+                hold=inspect_notice(rule,pages,now)
+                facts=rule['facts']
+                row.update(evidence=rule,digest=fingerprint(page),raw_digest=page['sha256'])
+                if hold:
+                    row.update(reason=hold,notice_checked=True)
+                elif set(facts)==FIELDS and all(isinstance(v,str) and v.strip() for v in facts.values()):
+                    row.update(state='verified',reason='Provider evidence matched',facts=facts,**metadata(facts))
+                    row['description']=rule['summary']
+                else:
+                    raise ValueError('Incomplete provider mapping')
+            except (ValueError,KeyError):
+                row['reason']='Refresh provider evidence before publication'
+        elif u in rules:
             try:
                 facts=verify(u,rules[u],pages,now)
                 row.update(state='verified',reason='All checks passed',facts=facts,evidence=rules[u],**metadata(facts))
             except (KeyError,TypeError,ValueError):
                 row['reason']='Evidence, classification or window failed'
+        for target,notice in notices.items():
+            if (u in notice.get('aliases',[]) and target in active and pages.get(target,{}).get('text')
+                    and fingerprint(pages[target])==notice['pins'].get(target)
+                    and notice['official'] in page.get('links',[])):
+                row.update(state='duplicate',reason='Alternate language of the same award',conflict=target)
+        if row['state']=='duplicate':
+            continue
         if lead['latest']!=snapshot['run'] and row['state']=='verified':
             row.update(state='pending',reason='Absent from latest watch. Confirm continued availability.')
         candidates[row['finding']]=row
@@ -118,6 +147,11 @@ def evaluate(snapshot,pages,rules,now):
                 continue
             reason=compare(r.get('title',r['heading']),r.get('organization'),r.get('application_url',r['url']),
                            other)
+            if reason=='Shared portal' and shared_form(r,other):
+                continue
+            if reason and r.get('notice_checked') and reason!='duplicate':
+                r['conflict']=other.get('finding') or other.get('title')
+                continue
             if reason:
                 r.update(state='duplicate' if reason=='duplicate' else 'pending',reason=reason,
                          conflict=other.get('finding') or other.get('title'))
@@ -129,7 +163,9 @@ def evaluate(snapshot,pages,rules,now):
 def run(snapshot):
     rules=json.loads((ROOT/'policies.json').read_text())
     urls={l['url'] for l in snapshot['leads'] if not l['decision'] and not l.get('published')}
-    pages=collect(urls | {p for u in urls if u in rules for p in rules[u]['pins']})
+    notices=notice_rules()
+    sources={p for u in urls if u in notices for p in notices[u]['pins']}
+    pages=collect(urls | sources | {p for u in urls if u in rules for p in rules[u]['pins']})
     if urls and not any('sha256' in p for p in pages.values()):
         raise RuntimeError('All sources unavailable')
     return evaluate(snapshot,pages,rules,datetime.now(timezone.utc))

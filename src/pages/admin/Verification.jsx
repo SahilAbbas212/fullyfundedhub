@@ -148,7 +148,16 @@ export default function Verification() {
             <p className="break-all">{e.url}</p>
             {e.conflict && <p>Check against {e.conflict}</p>}
             <pre className="whitespace-pre-wrap break-all text-xs">
-              {JSON.stringify(e.evidence || e.excerpts, null, 2)}
+              {JSON.stringify(
+                e.evidence || {
+                  excerpts: e.excerpts,
+                  structured: e.structured,
+                  missing: e.missing_signals,
+                  related: e.related_sources,
+                },
+                null,
+                2,
+              )}
             </pre>
           </details>
         ))}
