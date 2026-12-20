@@ -22,6 +22,11 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: Exercise verifier and disposable database
+        run: |
+          python3 -B -m unittest discover -s verification
+          npm ci --prefix verification --ignore-scripts --no-audit --no-fund
+          node verification/test-db.mjs
       - name: Check bundling without connecting to a database
         run: npm exec -- vite build
       - name: Exercise editorial permissions in ephemeral PostgreSQL
