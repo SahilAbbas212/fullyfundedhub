@@ -176,7 +176,7 @@ export default function Editorial() {
     <section className="space-y-5 min-w-0">
       <p className="eyebrow">Editorial desk</p>
       <h1 className="text-3xl font-bold">Scholarship reviews</h1>
-      {import.meta.env.VITE_VERIFICATION_PANEL === 'true' && <Verification />}
+      <Verification />
       <p className="text-muted-foreground text-sm">
         Verify eligibility, funding and dates on official pages. Approval only
         records a decision. Edit, archive or publish separately in Listings.

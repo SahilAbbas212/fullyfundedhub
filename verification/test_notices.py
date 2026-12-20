@@ -69,5 +69,22 @@ class NoticeTests(unittest.TestCase):
             self.assertIsNone(host(u+'&redirect=x'))
 
 
+
+
+class QualificationTests(unittest.TestCase):
+    def test_unlisted_qualification_and_drift(self):
+        from family import template, derive, PREFIX, SUFFIX, INDEX, ORIGINAL
+        base=copy.deepcopy(template(notice_rules()))
+        url=PREFIX+'academic-certificate'+SUFFIX
+        original=base['quotes'][ORIGINAL][0]+' top students with other qualifications based on academic merit'
+        base['pins'][ORIGINAL]=fingerprint(dict(text=original))
+        new=original.replace('Other Qualifications','Academic Certificate').replace('other qualifications','academic certificate')
+        pages={INDEX:dict(links=[url]),url:dict(text=new)}
+        self.assertIn('Academic Certificate',derive(url,pages,base)['facts']['award'])
+        self.assertIsNone(derive(url,{url:pages[url]},base))
+        pages[url]['text']+=' New conditions'
+        self.assertIsNone(derive(url,pages,base))
+
+
 if __name__=='__main__':
     unittest.main()

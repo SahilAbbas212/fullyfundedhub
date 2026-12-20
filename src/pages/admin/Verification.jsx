@@ -71,7 +71,7 @@ export default function Verification() {
       <h2 className="font-bold text-lg">Scholarship verification</h2>
       <p>
         Publication switch <strong>{controls.enabled ? 'On' : 'Off'}</strong> ·{' '}
-        {controls.cap} per rolling 24 hours. Scheduled publishing also requires
+        {controls.cap} per Saturday (also capped over 24 hours). Scheduled publishing also requires
         the GitHub release setting and a reviewed source policy.
       </p>
       <form
@@ -98,7 +98,7 @@ export default function Verification() {
             type="number"
             required
             min="1"
-            max="10"
+            max="2"
             defaultValue={controls.cap}
           />
         </label>

@@ -4,6 +4,7 @@ from datetime import datetime, timezone, timedelta
 from collections import Counter
 from functools import lru_cache
 from notices import fingerprint, inspect_notice, notice_rules, shared_form, evidence_packet
+from family import candidate, derive, template, INDEX
 from source import ROOT, host, collect
 
 FIELDS = set('award provider country degree programs funding tuition housing stipend exclusions eligibility nationalities pakistan fees english opens closes status application'.split())
@@ -91,6 +92,12 @@ def evaluate(snapshot,pages,rules,now):
     candidates={}
     notices=notice_rules()
     active={l['url'] for l in leads if not l['decision'] and not l.get('published')}
+    base=template(notices)
+    for url in active:
+        if candidate(url) and url not in notices:
+            derived=derive(url,pages,base)
+            if derived:
+                notices[url]=derived
     for lead in leads:
         u=lead['url']
         page=pages.get(u,{})
@@ -147,6 +154,11 @@ def evaluate(snapshot,pages,rules,now):
                 continue
             reason=compare(r.get('title',r['heading']),r.get('organization'),r.get('application_url',r['url']),
                            other)
+            if (reason=='Shared portal' and r.get('evidence',{}).get('family')=='hkust-qualification'
+                    and other.get('organization')==r.get('organization')
+                    and other.get('title')!=r['title'] and r['application_url']==other.get('application_url')
+                    and other.get('title') in {metadata(v['facts'])['title'] for v in notices.values() if not v.get('hold')}):
+                continue
             if reason=='Shared portal' and shared_form(r,other):
                 continue
             if reason and r.get('notice_checked') and reason!='duplicate':
@@ -165,6 +177,9 @@ def run(snapshot):
     urls={l['url'] for l in snapshot['leads'] if not l['decision'] and not l.get('published')}
     notices=notice_rules()
     sources={p for u in urls if u in notices for p in notices[u]['pins']}
+    if any(candidate(u) for u in urls) and template(notices):
+        sources.update(template(notices)['pins'])
+        sources.add(INDEX)
     pages=collect(urls | sources | {p for u in urls if u in rules for p in rules[u]['pins']})
     if urls and not any('sha256' in p for p in pages.values()):
         raise RuntimeError('All sources unavailable')

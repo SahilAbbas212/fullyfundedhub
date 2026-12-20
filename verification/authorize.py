@@ -18,7 +18,7 @@ def statements():
         literal=json.dumps(body,ensure_ascii=False,sort_keys=True).replace("'","''")
         source=url.replace("'","''")
         yield ("INSERT INTO ffh_verify.allowed(url,payload,expires) VALUES "
-               f"('{source}','{literal}'::jsonb,least(now()+interval '14 days',"
+               f"('{source}','{literal}'::jsonb,("
                f"('{facts['closes']}'::date::timestamp at time zone 'Asia/Hong_Kong'))) ON CONFLICT (url) DO NOTHING;")
     yield 'COMMIT;'
 

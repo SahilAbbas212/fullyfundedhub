@@ -89,7 +89,7 @@ assert.deepEqual(await record(2, first), []);
 await exec(
   "reset role;set test.admin='yes';set role authenticated;select verification_control(true,1)",
 );
-await assert.rejects(exec('select verification_control(true,11)'));
+await assert.rejects(exec('select verification_control(true,3)'));
 // Test actual PKT boundary before substituting a Saturday clock in this disposable DB.
 await exec('reset role');
 for (const [instant, valid] of [

@@ -8,7 +8,7 @@ create table ffh_verify.keys(digest bytea primary key check(octet_length(digest)
 create table ffh_verify.allowed(url text primary key, payload jsonb not null, expires timestamptz not null);
 create table ffh_verify.controls(
  sequence bigint generated always as identity primary key,actor uuid,enabled boolean not null,
- cap int not null check(cap between 1 and 10), changed timestamptz default now());
+ cap int not null check(cap between 1 and 2), changed timestamptz default now());
 insert into ffh_verify.controls(enabled,cap) values(false,1);
 create table ffh_verify.events(
  seq bigint generated always as identity primary key,checked timestamptz default now(),
@@ -56,6 +56,34 @@ begin
  'items',coalesce((select jsonb_agg(to_jsonb(t) order by seq desc) from (
  select distinct on(finding) * from ffh_verify.events order by finding,(opportunity is not null) desc,seq desc)t),'[]'));
 end$$;
+-- Only this provider, route, intake, qualification template and funding package.
+-- A runner cannot alter amounts, deadlines, portal, provider or admission criteria.
+create function ffh_verify.supported(u text, body jsonb)
+returns boolean language plpgsql stable set search_path='' as $$
+declare
+ e jsonb:=body->'evidence'; f jsonb:=body->'facts'; base jsonb;
+ q text:=e->>'qualification'; award text; qualification_url text;
+begin
+ if exists(select from ffh_verify.allowed a where a.url=u and a.payload=body and a.expires>now()) then return true; end if;
+ if e->>'family' is distinct from 'hkust-qualification' or q is null
+    or q !~ '^[a-z]{2,20}( [a-z]{2,20}){0,4}$'
+    or string_to_array(q,' ') && array['other','local','mainland','gaokao','hkdse','test','expired','only','closed'] then return false;end if;
+ qualification_url:='https://join.hkust.edu.hk/university-admissions-scholarship-for-'||replace(q,' ','-')||'-holders';
+ if u is distinct from qualification_url then return false; end if;
+ select payload into base from ffh_verify.allowed where url='https://join.hkust.edu.hk/zh-hant/university-admissions-scholarship-for-other-qualifications-holders' and expires>now();
+ if base is null then return false;end if;
+ award:='Admissions Scholarship for '||initcap(q)||' Holders 2027/28';
+ return coalesce(
+ (e->>'template_hash')=(base->'evidence'->'pins'->>(base->'evidence'->>'official'))
+ and e->>'official'=u and e->>'source'=u
+ and e->>'shared_with'=base->'evidence'->>'shared_with'
+ and (e->'pins'->>u) ~ '^[a-f0-9]{64}$'
+ and ((e->'pins')-u)=((base->'evidence'->'pins')-(base->'evidence'->>'source')-(base->'evidence'->>'official'))
+ and f=(base->'facts')||jsonb_build_object('award',award,'eligibility',replace(base->'facts'->>'eligibility','other qualifications',q))
+ and body->>'title'=(f->>'provider')||' — '||award
+ and body->>'description'=base->>'description',false);
+end$$;
+revoke all on function ffh_verify.supported(text,jsonb) from public,anon,authenticated,service_role;
 create function public.verification_record(batch_id bigint,snapshot jsonb,results jsonb,release boolean)
 returns uuid[] language plpgsql security definer set search_path='' set lock_timeout='3s' as $$
 declare c ffh_verify.controls; r jsonb; f jsonb; q public.editorial_queue; status_text text;
@@ -94,13 +122,17 @@ begin
         or (r->'evidence'->>'summary') is distinct from (r->>'description')))
     or q.latest<>(snapshot->>'run')::bigint or exists(select from public.editorial_decisions where finding=q.finding)
     or exists(select from ffh_verify.events where finding=q.finding and opportunity is not null)
-    or not exists(select from ffh_verify.allowed a where a.url=r->>'url' and a.payload=expected_payload and a.expires>now())
+    or ffh_verify.supported(r->>'url',expected_payload) is not true
     or (f->>'status'='Applications open' and (f->>'opens')::timestamptz<=now() and (f->>'closes')::timestamptz>now()+interval '24 hours'
        and f->>'application' like 'https://%') is not true
     or exists(select from public.opportunities o where lower(trim(o.title))=lower(trim(r->>'title'))
       or (rtrim(o.application_url,'/')=rtrim(f->>'application','/') and
           (o.title=(r->'evidence'->>'shared_with') and o.organization=(f->>'provider')
-           and o.application_url=(f->>'application') and o.title<>(r->>'title')) is not true))
+           and o.application_url=(f->>'application') and o.title<>(r->>'title')) is not true
+          and not (coalesce(r->'evidence'->>'family','')='hkust-qualification' and exists(
+            select from ffh_verify.events ev where ev.opportunity=o.id and ev.outcome='published'
+            and ev.evidence->>'title'=o.title and o.organization=f->>'provider'
+            and ev.evidence->'facts'->>'application'=o.application_url and o.title<>r->>'title'))))
     then status_text:='pending'; r:=r||'{"reason":"Owner policy, freshness, decision or duplicate hold"}'::jsonb;
    elsif c.enabled and release and used<c.cap then
     insert into public.opportunities(title,organization,country,degree_level,field_of_study,opportunity_type,
