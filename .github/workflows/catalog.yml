@@ -48,3 +48,15 @@ jobs:
           test -f dist/404.html
           test ! -f dist/ads.txt
           node tests/verify-static-routes.mjs
+      - name: Verify guide navigation in an isolated browser
+        run: |
+          VITE_SUPABASE_URL=https://example.invalid VITE_SUPABASE_PUBLISHABLE_KEY=fixture npm exec -- vite build
+          node scripts/build-pages.js
+          npm exec -- vite preview --host 127.0.0.1 --port 4182 --strictPort > /tmp/ffh-preview.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4182/ > /dev/null; then break; fi
+            sleep 1
+          done
+          CHROMIUM_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          export CHROMIUM_PATH
+          node tests/browser/guide-navigation.mjs
