@@ -104,6 +104,11 @@ export default function Home() {
               </Link>
             ))}
           </div>
+          <a href="https://whatsapp.com/channel/0029Vb8RJU01yT28RJJ6vF0L"
+            target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 mt-5 text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary/80">
+            Join our WhatsApp channel <ArrowRight size={16} aria-hidden="true" />
+          </a>
         </div>
         <div className="atlas-art">
           <picture>
