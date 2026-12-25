@@ -9,6 +9,13 @@ globalThis.fetch = async (input) => {
   const url = new URL(typeof input === 'string' ? input : input.url);
   seen.push(url);
   assert.equal(url.hostname, 'example.invalid');
+  if (reply === 'opportunity') return new Response(JSON.stringify({
+    title: 'Fixture scholarship', country: 'Example', organization: 'Example university',
+    deadline: '2027-08-15', funding_type: 'Full', funding_amount: 'Full tuition — fees only',
+    description: 'Published opportunity overview.', eligibility_criteria: ['Eligible applicants'],
+    benefits: ['Tuition covered'], application_steps: ['Apply online'],
+    application_url: 'https://example.edu/apply',
+  }), {status: 200, headers: {'content-type': 'application/json'}});
   if (reply === 'failure') return new Response('server error', {status: 500});
   if (reply === 'missing') return new Response('null', {status: 200, headers: {'content-type': 'application/json'}});
   return new Response(JSON.stringify({
@@ -37,6 +44,17 @@ assert.match(res.body, /Check the official notice/);
 assert.doesNotMatch(res.body, /<script>alert\(1\)<\/script>/);
 assert.equal(seen[0].searchParams.get('published'), 'eq.true');
 assert.equal(seen[0].searchParams.get('id'), 'eq.' + request.query.id);
+
+reply = 'opportunity';
+const opportunityRequest = {method: 'GET', query: {...request.query, section: 'opportunities'}};
+res = response();
+await handler(opportunityRequest, res);
+assert.equal(res.code, 200);
+assert.match(res.body, /Published opportunity overview/);
+assert.match(res.body, /Eligible applicants/);
+assert.match(res.body, /href="https:\/\/example.edu\/apply"/);
+assert.equal(seen[1].searchParams.get('status'), 'eq.published');
+assert.doesNotMatch(seen[1].searchParams.get('select'), /raw_notes/);
 
 reply = 'missing';
 res = response();
