@@ -241,6 +241,8 @@ export default function Home() {
                   <div className="flex gap-3">
                     <input
                       type="email"
+                      aria-label="Email address for scholarship updates"
+                      autoComplete="email"
                       required
                       value={newsletterEmail}
                       onChange={(e) => setNewsletterEmail(e.target.value)}
