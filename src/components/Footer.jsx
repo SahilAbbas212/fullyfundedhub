@@ -103,7 +103,7 @@ export default function Footer() {
 
             <form onSubmit={handleSubscribe} className="max-w-sm">
               <label htmlFor="footer-newsletter" className="text-xs font-semibold text-foreground/80 mb-2 block">
-                Get new opportunities in your inbox
+                Sign up for email updates
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
@@ -125,10 +125,11 @@ export default function Footer() {
                   {subscribed ? <Check className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                 </button>
               </div>
+              <p className="text-xs text-muted-foreground mt-2">Email schedule not yet confirmed. By subscribing, you agree to receive scholarship updates. <Link className="underline" to="/privacy">Privacy policy</Link> · <Link className="underline" to="/contact">Request removal</Link></p>
               <div className="min-h-5 mt-1.5" role="status">
                 {error && <p className="text-xs text-destructive">{error}</p>}
                 {subscribed && !error && (
-                  <p className="text-xs text-primary">You're subscribed — welcome aboard.</p>
+                  <p className="text-xs text-primary">Your email has been added to the list.</p>
                 )}
               </div>
             </form>

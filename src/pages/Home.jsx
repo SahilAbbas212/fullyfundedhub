@@ -42,7 +42,7 @@ export default function Home() {
     try {
       const { error } = await supabase
         .from('newsletter_signups')
-        .insert({ email: newsletterEmail });
+        .insert({ email: newsletterEmail.trim() });
       if (error) throw error;
       setNewsletterSent(true);
       setNewsletterEmail('');
@@ -230,13 +230,13 @@ export default function Home() {
               </div>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold">Get new opportunities in your inbox</h2>
               <p className="text-muted-foreground mt-3 max-w-md mx-auto">
-                Get scholarship updates by email. Check each provider’s current terms before applying.
+                Sign up for scholarship email updates. The delivery schedule is not confirmed yet.
               </p>
               {newsletterSent ? (
                 <div
                   className="mt-8 max-w-md mx-auto p-4 rounded-xl bg-accent/15 text-emerald-400 text-sm font-medium"
                 >
-                  ✓ You're subscribed! Watch your inbox for the next batch.
+                  ✓ Your email has been added to the list. The delivery schedule is not confirmed yet.
                 </div>
               ) : (
                 <form onSubmit={handleNewsletter} className="mt-8 max-w-md mx-auto">
@@ -258,6 +258,7 @@ export default function Home() {
                       {newsletterLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> Subscribing…</> : 'Subscribe'}
                     </button>
                   </div>
+                  <p className="mt-3 text-xs text-muted-foreground">By subscribing, you agree to receive scholarship updates. <Link className="underline" to="/privacy">Privacy policy</Link> · <Link className="underline" to="/contact">Request removal</Link></p>
                 </form>
               )}
             </div>

@@ -11,7 +11,10 @@ try {
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin === base) return route.continue();
-      if (url.hostname === 'example.invalid') return route.fulfill({status: 200, json: [], headers: {'access-control-allow-origin': '*'}});
+      if (url.hostname === 'example.invalid') {
+        if (route.request().method() === 'OPTIONS') return route.fulfill({status: 204, headers: {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': '*'}});
+        return route.fulfill({status: 200, json: [], headers: {'access-control-allow-origin': '*'}});
+      }
       return route.abort();
     });
     await page.goto(base + '/', {waitUntil: 'domcontentloaded'});
@@ -20,7 +23,14 @@ try {
     await channel.waitFor({state: 'visible'});
     assert.equal(await channel.getAttribute('href'), 'https://whatsapp.com/channel/0029Vb8RJU01yT28RJJ6vF0L');
     assert.match(await channel.getAttribute('rel'), /noopener/);
-    await page.getByRole('textbox', {name: 'Email address for scholarship updates'}).waitFor({state: 'attached'});
+    const email = page.getByRole('textbox', {name: 'Email address for scholarship updates'});
+    await email.waitFor({state: 'attached'});
+    const form = page.locator('form').filter({has: email});
+    assert.equal(await form.getByRole('link', {name: 'Privacy policy'}).getAttribute('href'), '/privacy');
+    assert.equal(await form.getByRole('link', {name: 'Request removal'}).getAttribute('href'), '/contact');
+    await email.fill('student@example.invalid');
+    await form.getByRole('button', {name: 'Subscribe', exact: true}).click();
+    await page.getByText('Your email has been added to the list. The delivery schedule is not confirmed yet.', {exact: false}).waitFor();
     if (width < 1280) await page.getByRole('button', {name: 'Open menu'}).click();
     await page.getByRole('navigation', {name: 'Main'}).getByRole('link', {name: 'Guides', exact: true}).click();
     await page.waitForURL(base + '/guides');

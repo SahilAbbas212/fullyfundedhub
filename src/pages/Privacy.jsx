@@ -14,7 +14,7 @@ export default function Privacy() {
       <h2>How we use your data</h2>
       <ul>
         <li>To create and manage your account.</li>
-        <li>To send newsletter emails you've opted into (you can unsubscribe at any time).</li>
+        <li>To send newsletter emails you've opted into. You can request removal at any time through our contact form.</li>
         <li>To respond to contact form inquiries and review submitted opportunities.</li>
         <li>To improve our listings and user experience.</li>
       </ul>
