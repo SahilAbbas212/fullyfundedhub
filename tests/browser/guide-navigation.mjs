@@ -16,6 +16,10 @@ try {
     });
     await page.goto(base + '/', {waitUntil: 'domcontentloaded'});
     await page.getByRole('heading', {name: /Find funding/i}).waitFor();
+    const channel = page.getByRole('link', {name: 'Join our WhatsApp channel'});
+    await channel.waitFor({state: 'visible'});
+    assert.equal(await channel.getAttribute('href'), 'https://whatsapp.com/channel/0029Vb8RJU01yT28RJJ6vF0L');
+    assert.match(await channel.getAttribute('rel'), /noopener/);
     await page.getByRole('textbox', {name: 'Email address for scholarship updates'}).waitFor({state: 'attached'});
     if (width < 1280) await page.getByRole('button', {name: 'Open menu'}).click();
     await page.getByRole('navigation', {name: 'Main'}).getByRole('link', {name: 'Guides', exact: true}).click();
