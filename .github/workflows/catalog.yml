@@ -48,6 +48,7 @@ jobs:
           test -f dist/404.html
           test ! -f dist/ads.txt
           node tests/verify-static-routes.mjs
+          node tests/verify-document-handler.mjs
       - name: Verify guide navigation in an isolated browser
         run: |
           VITE_SUPABASE_URL=https://example.invalid VITE_SUPABASE_PUBLISHABLE_KEY=fixture npm exec -- vite build
