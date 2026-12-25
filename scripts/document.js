@@ -62,12 +62,12 @@ export function documentHtml(
     .replace(
       '<div id="root"></div>',
       () =>
-        '<div id="root"></div><noscript><main><h1>' +
+        '<div id="root"><main><h1>' +
         safeTitle +
         '</h1><p>' +
         escapeHtml(description) +
         '</p>' +
         body +
-        '<p><a href="/">Home</a> · <a href="/opportunities">Opportunities</a> · <a href="/guides">Guides</a> · <a href="/blog">Articles</a></p></main></noscript>',
+        '<p><a href="/">Home</a> · <a href="/opportunities">Opportunities</a> · <a href="/guides">Guides</a> · <a href="/blog">Articles</a></p></main></div>',
     );
 }
