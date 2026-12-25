@@ -25,6 +25,7 @@ export default function Navbar() {
   const navLinks = [
     { label: 'Opportunities', to: '/opportunities' },
     { label: 'Planner', to: '/planner' },
+    { label: 'Guides', to: '/guides' },
     { label: 'Blog', to: '/blog' },
     { label: 'About', to: '/about' },
     { label: 'Contact', to: '/contact' },
@@ -153,10 +154,10 @@ export default function Navbar() {
                   const active = isActive(link.to);
                   return (
                     <div
-                      key={link.to} aria-current={isActive(link.to) ? 'page' : undefined}
+                      key={link.to}
                     >
                       <Link
-                        to={link.to} onPointerEnter={() => warmRoute(link.to)} onFocus={() => warmRoute(link.to)}
+                        to={link.to} aria-current={active ? 'page' : undefined} onPointerEnter={() => warmRoute(link.to)} onFocus={() => warmRoute(link.to)}
                         onClick={() => setMobileOpen(false)}
                         className={`block px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
                           active
