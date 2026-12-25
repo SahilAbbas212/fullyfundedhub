@@ -1,4 +1,5 @@
 import { opportunitySummary } from '../src/lib/description.js';
+import { renderArticle } from '../scripts/render-article.js';
 import { readFile } from 'node:fs/promises';
 import { reader } from '../scripts/reader.js';
 import { documentHtml, escapeHtml } from '../scripts/document.js';
@@ -28,7 +29,7 @@ export default async function handler(req, res) {
         .from(article ? 'blog_posts' : 'opportunities')
         .select(
           article
-            ? 'title,excerpt,cover_image_url,created_at,updated_at'
+            ? 'title,excerpt,content,cover_image_url,created_at,updated_at'
             : 'title,country',
         )
         .eq('id', id)
@@ -82,10 +83,11 @@ export default async function handler(req, res) {
         image: data.cover_image_url,
         article,
         graph,
-        body:
-          '<p>Enable JavaScript to read the full ' +
-          escapeHtml(article ? 'article' : 'listing') +
-          '.</p>',
+        body: article && data.content
+          ? renderArticle(data.content)
+          : '<p>Enable JavaScript to read the full ' +
+            escapeHtml(article ? 'article' : 'listing') +
+            '.</p>',
       }),
     );
   } catch {
