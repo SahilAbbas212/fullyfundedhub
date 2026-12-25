@@ -50,6 +50,8 @@ for (const [path, title, description] of pages) {
               '</a></p>',
           )
           .join('')
+      : path === '/' ? '<h2>Find opportunities</h2><p>Compare scholarships and internships worldwide. See what is covered and keep deadlines in one place.</p><h2>How it works</h2><p>Discover opportunities, confirm eligibility and closing dates with the official provider, and plan your applications.</p>'
+      : path === '/opportunities' ? '<h2>Explore the funding directory</h2><p>Search scholarships and internships by country, degree level and field of study. Compare tuition and living support, and check each provider’s requirements and closing time before applying.</p><p><a href="/guides">Explore scholarship guides</a> for help comparing funding and eligibility.</p>'
       : '';
   emit(path === '/' ? 'index.html' : path.slice(1) + '/index.html', {
     path,
