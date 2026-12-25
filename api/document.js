@@ -1,8 +1,9 @@
 import { opportunitySummary } from '../src/lib/description.js';
 import { renderArticle } from '../scripts/render-article.js';
+import { renderOpportunity } from '../scripts/render-opportunity.js';
 import { readFile } from 'node:fs/promises';
 import { reader } from '../scripts/reader.js';
-import { documentHtml, escapeHtml } from '../scripts/document.js';
+import { documentHtml } from '../scripts/document.js';
 
 export default async function handler(req, res) {
   if (!['GET', 'HEAD'].includes(req.method)) return res.status(405).end();
@@ -30,7 +31,7 @@ export default async function handler(req, res) {
         .select(
           article
             ? 'title,excerpt,content,cover_image_url,created_at,updated_at'
-            : 'title,country',
+            : 'title,country,organization,degree_level,field_of_study,funding_type,funding_amount,deadline,deadline_note,description,benefits,eligibility_criteria,application_steps,application_url',
         )
         .eq('id', id)
         .eq(article ? 'published' : 'status', article ? true : 'published')
@@ -83,11 +84,9 @@ export default async function handler(req, res) {
         image: data.cover_image_url,
         article,
         graph,
-        body: article && data.content
-          ? renderArticle(data.content)
-          : '<p>Enable JavaScript to read the full ' +
-            escapeHtml(article ? 'article' : 'listing') +
-            '.</p>',
+        body: article
+          ? data.content ? renderArticle(data.content) : '<p>Article content is unavailable.</p>'
+          : renderOpportunity(data),
       }),
     );
   } catch {
