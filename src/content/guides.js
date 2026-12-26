@@ -3,9 +3,9 @@ export const guides = [
   {
     slug: 'pakistan',
     category: 'Country · Pakistan',
-    title: 'Applying from Pakistan',
+    title: 'International scholarships for Pakistani students',
     intro:
-      'Check citizenship, qualifications and nomination routes before paying for translations or tests.',
+      'Check Pakistani citizenship eligibility, HSSC qualifications, application fees and nomination routes before paying for translations or tests.',
     steps: [
       [
         'Start with the route',
@@ -14,6 +14,10 @@ export const guides = [
       [
         'Match the certificate',
         'Write the exact qualification on your transcript, such as HSSC or A Levels. Check subject prerequisites and the final result deadline. Ask whether a predicted result is acceptable. Do not convert marks to a GPA unless the provider supplies a conversion.',
+      ],
+      [
+        'Build a no-fee shortlist',
+        'Record application, language-test, translation and document-delivery charges separately. A free scholarship application does not always mean admission is free. Check waiver eligibility with the institution before paying, and keep a backup list of affordable options.',
       ],
       [
         'Ask a precise question',
@@ -42,6 +46,10 @@ export const guides = [
         'Ask when accommodation opens and when any allowance arrives. Add visa and residence paperwork, insurance, transport, deposits and meals to a separate arrival budget in rupiah. A monthly stipend paid in arrears cannot cover a deposit due today.',
       ],
       [
+        'Compare teaching-language evidence',
+        'Use the degree curriculum and admission notice, not just the English-language application portal, to confirm the language of instruction. Ask which language is used in lectures, examinations and compulsory placements, and whether language training changes the funding period.',
+      ],
+      [
         'Compare annual obligations',
         'Look for minimum grades, required activities, compulsory residence and the number of semesters funded. Ask what happens to tuition if your course takes an extra semester.',
       ],
@@ -65,6 +73,10 @@ export const guides = [
       [
         'Read the selection stages',
         'Distinguish registration, document screening, interview, selection and acceptance dates. Convert any stated Indonesian time zone to your local time. Save the dated notice and your registration receipt.',
+      ],
+      [
+        'Keep distinct awards separate',
+        'Use one row per award and intake with its funding terms, eligibility and official notice. If you qualify for more than one scheme, ask whether parallel consideration is permitted, and keep separate confirmation records when required.',
       ],
       [
         'Get a written cost breakdown',
@@ -93,6 +105,10 @@ export const guides = [
         'Illustrative example in one currency. Rent of 450 plus food of 180 and transport of 70 costs 700 per month. An allowance of 600 leaves a gap of 100. For ten months that is 1,000 before flights, visa costs or deposits. Count subsidised meals only once.',
       ],
       [
+        'Make a funding checklist',
+        'For each offer, record tuition, housing, meals, health insurance, travel, visa fees and personal expenses. Mark each item as guaranteed, conditional, excluded or unknown. Do not add overlapping allowances twice; use the official award letter to resolve missing amounts.',
+      ],
+      [
         'Check timing and renewal',
         'Separate guaranteed payments from competitive supplements. Confirm summer coverage, grade requirements and the first payment date. Keep an arrival budget even when the annual calculation balances.',
       ],
@@ -105,9 +121,9 @@ export const guides = [
   {
     slug: 'undergraduate',
     category: 'Degree · Bachelor’s',
-    title: 'International undergraduate scholarships',
+    title: 'International undergraduate scholarships: 2027 application guide',
     intro:
-      'Build a first-year application plan around school results, financial aid forms and independent deadlines.',
+      'Compare fully funded, full-tuition and need-based undergraduate scholarships for international students. Build your 2027 application plan around eligibility, costs and deadlines.',
     steps: [
       [
         'Confirm first-year status',
@@ -116,6 +132,10 @@ export const guides = [
       [
         'Work backwards from the earliest date',
         'List admission, funding, school report and test deadlines separately. Ask teachers for recommendations before school holidays. Submit financial forms through the designated secure portal, never through a public contact form.',
+      ],
+      [
+        'Compare application timelines',
+        'Create one row per award: program, nationality eligibility, school qualifications, admission deadline, financial-aid deadline, application fee and funding coverage. Separate full tuition from comprehensive support and mark any missing fact as unknown. Start with awards whose deadlines and eligibility you can confirm.',
       ],
       [
         'Check the second year too',
@@ -143,6 +163,10 @@ export const guides = [
         'For an image classifier, state where the data came from, separate training and evaluation data, and compare with a simple baseline. Explain one error and how you checked it. Add setup steps so an admissions reader can reproduce the result.',
       ],
       [
+        'Connect projects to eligibility',
+        'Group opportunities by required degree and subject, then compare the official course list. A project portfolio can support your motivation but does not replace academic or language requirements. Document the problem, your own contribution, results and limitations.',
+      ],
+      [
         'Verify specialist awards',
         'For Olympiad awards, check which competitions, medals and years count. Participation is different from a medal. For cybersecurity projects use a controlled lab and remove credentials, personal data and private logs from public repositories.',
       ],
@@ -155,3 +179,24 @@ export const guides = [
   },
 ];
 export const guidePath = (slug) => '/guides/' + slug;
+
+// Shared metadata and links keep the initial HTML and hydrated UI consistent.
+export const homeSearchMetadata = {
+  title: 'Fully Funded Scholarships & Internships | FullyFundedHub',
+  description: 'Find international scholarships and internships, compare full funding, tuition waivers and living support, and plan your application deadlines.',
+};
+
+export const featuredGuides = guides.filter(g =>
+  ['undergraduate', 'full-funding', 'pakistan'].includes(g.slug)
+);
+
+/** @param {{country?: string, degree_level?: string, field_of_study?: string, organization?: string}} row */
+export function guidesForOpportunity(row) {
+  const matches = [];
+  if (/nusa putra/i.test(row.organization || '')) matches.push('nusa-putra');
+  if (/^indonesia$/i.test(row.country || '')) matches.push('indonesia');
+  if (/undergraduate|bachelor/i.test(row.degree_level || '')) matches.push('undergraduate');
+  if (/computer|computing|artificial intelligence|\bAI\b|engineering|cybersecurity|information technology|robotics|STEM/i.test(row.field_of_study || '')) matches.push('computing');
+  matches.push('full-funding');
+  return matches.slice(0, 3).flatMap(slug => guides.filter(g => g.slug === slug));
+}

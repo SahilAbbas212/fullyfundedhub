@@ -2,6 +2,31 @@ import { Link, useParams } from 'react-router-dom';
 import SEO from '@/components/SEO';
 import { guides, guidePath } from '@/content/guides';
 import PageNotFound from '@/lib/PageNotFound';
+import { useCatalog } from '@/hooks/useCatalog';
+import { byDeadline, daysUntil, matches } from '@/lib/catalog';
+
+/** @param {{guide: (typeof guides)[number]}} props */
+function GuideListings({ guide }) {
+  const { data = [] } = useCatalog(true);
+  const params = new URLSearchParams(guide.filter);
+  const filters = Object.fromEntries(params);
+  const results = data.filter(row => !(daysUntil(row.deadline) < 0) &&
+    matches(row, filters, params.get('q') || '')).sort(byDeadline).slice(0, 4);
+  if (!results.length) return null;
+  return (
+    <section className="glass-card rounded-2xl p-6 mt-8">
+      <h2 className="font-heading text-xl font-bold mb-3">Related opportunities to check</h2>
+      <ul className="space-y-3">
+        {results.map(row => (
+          <li key={row.id}>
+            <Link className="text-primary underline underline-offset-4" to={'/opportunities/' + row.id}>{row.title}</Link>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm text-muted-foreground mt-3">Confirm the current deadline and requirements on the official provider page.</p>
+    </section>
+  );
+}
 
 export default function Guides() {
   const { slug } = useParams();
@@ -99,6 +124,7 @@ export default function Guides() {
               intake, eligible citizenships and closing date with the provider.
             </p>
           </aside>
+          <GuideListings guide={g} />
           <nav className="flex flex-wrap gap-5 my-8 font-semibold text-primary">
             <Link to={'/opportunities?' + g.filter}>Browse listings →</Link>
             <Link to="/planner">Plan applications →</Link>

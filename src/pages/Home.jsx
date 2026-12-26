@@ -4,6 +4,7 @@ import { supabase } from '@/api/supabaseClient';
 
 import OpportunityCard from '@/components/OpportunityCard';
 import SEO from '@/components/SEO';
+import { featuredGuides, guidePath, homeSearchMetadata } from '@/content/guides';
 import { Search, ArrowRight, Globe2, Mail, Compass, FileCheck, Send, Loader2 } from 'lucide-react';
 
 import CatalogError from '@/components/CatalogError';
@@ -66,14 +67,14 @@ export default function Home() {
 
   return (
     <div className="overflow-hidden">
-      <SEO title="FullyFundedHub — Scholarships & Internships Worldwide" description="Explore international scholarships and internships, compare tuition and living support, and plan your applications by deadline." />
+      <SEO {...homeSearchMetadata} />
 
       <section className="atlas-hero">
         <div className="atlas-grid">
         <div className="relative z-10 min-w-0">
           <p className="eyebrow flex items-center gap-2"><Globe2 size={17}/> Global scholarship directory</p>
-          <h1>Find funding.<br/><em>Go further.</em></h1>
-          <p className="text-lg leading-relaxed max-w-lg">Compare scholarships and internships worldwide. See what’s covered and keep every deadline in one place.</p>
+          <h1>Find scholarships.<br/><em>Go further.</em></h1>
+          <p className="text-lg leading-relaxed max-w-lg">Find fully funded and partial scholarships, tuition waivers and internships worldwide. Compare coverage and keep every deadline in one place.</p>
           <form onSubmit={handleSearch} className="mt-7 max-w-xl" style={{ animationDelay: '0.2s' }}>
             <div className="relative glass-card rounded-2xl p-2 flex items-center gap-2 shadow-2xl shadow-black/40">
               <Search className="w-5 h-5 text-muted-foreground ml-3 flex-shrink-0" />
@@ -162,6 +163,19 @@ export default function Home() {
             View all <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-5">Scholarship application guides</h2>
+        <div className="grid sm:grid-cols-3 gap-4">
+          {featuredGuides.map(guide => (
+            <Link key={guide.slug} to={guidePath(guide.slug)} className="glass-card glass-card-hover rounded-2xl p-5">
+              <h3 className="font-semibold">{guide.title}</h3>
+              <p className="text-sm text-muted-foreground mt-2">{guide.intro}</p>
+            </Link>
+          ))}
+        </div>
+        <Link className="inline-flex text-primary font-medium mt-5" to="/guides">Explore all scholarship guides →</Link>
       </section>
 
       {/* How it works */}

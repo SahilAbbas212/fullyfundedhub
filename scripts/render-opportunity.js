@@ -1,6 +1,7 @@
 import { escapeHtml as esc } from './document.js';
 import { applicationLink } from '../src/lib/deadlines.js';
 import { fundingLabel } from '../src/lib/catalog.js';
+import { guidesForOpportunity, guidePath } from '../src/content/guides.js';
 
 const value = item => typeof item === 'string' ? item.trim() : '';
 const paragraph = (heading, text) => {
@@ -30,8 +31,9 @@ export function renderOpportunity(row) {
   const official = applicationLink(row.application_url);
   const link = official ? '<p><a href="' + esc(official.href) +
     '" rel="noopener noreferrer">View official provider page</a></p>' : '';
+  const reading = '<section><h2>Guides for this application</h2><ul>' + guidesForOpportunity(row).map(g => '<li><a href="' + guidePath(g.slug) + '">' + esc(g.title) + '</a></li>').join('') + '</ul></section>';
   return facts + paragraph('Overview', row.description) +
     paragraph('Funding details', row.funding_amount) + list('Benefits', row.benefits) +
     list('Eligibility criteria', row.eligibility_criteria) +
-    list('How to apply', row.application_steps) + link;
+    list('How to apply', row.application_steps) + link + reading;
 }

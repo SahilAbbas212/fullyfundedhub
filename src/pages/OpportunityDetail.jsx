@@ -9,6 +9,7 @@ import CountdownBadge, { getDaysUntil, getDeadlineStatus } from '@/components/Co
 import SaveButton from '@/components/SaveButton';
 import OpportunityCard from '@/components/OpportunityCard';
 import SEO from '@/components/SEO';
+import { guidesForOpportunity, guidePath } from '@/content/guides';
 import { Building2, MapPin, GraduationCap, Wallet, ExternalLink, CheckCircle2, ArrowLeft, Calendar, Gift, ListChecks } from 'lucide-react';
 
 export default function OpportunityDetail() {
@@ -286,6 +287,15 @@ export default function OpportunityDetail() {
             </div>
           </div>
         </div>
+
+        <section className="mt-10 glass-card rounded-2xl p-5">
+          <h2 className="font-heading text-xl font-bold mb-3">Guides for this application</h2>
+          <ul className="space-y-2">
+            {guidesForOpportunity(opp).map(guide => (
+              <li key={guide.slug}><Link className="text-primary underline underline-offset-4" to={guidePath(guide.slug)}>{guide.title}</Link></li>
+            ))}
+          </ul>
+        </section>
 
         {relatedQuery.isError && <CatalogError retry={relatedQuery.refetch} label="related opportunities" />}
         {related.length > 0 && (

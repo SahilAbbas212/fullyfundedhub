@@ -1,9 +1,9 @@
-import { guides, guidePath } from '../src/content/guides.js';
+import { guides, guidePath, homeSearchMetadata } from '../src/content/guides.js';
 export const pages = [
   [
     '/',
-    'FullyFundedHub — Scholarships & Internships Worldwide',
-    'Explore international scholarships and internships, compare tuition and living support, and plan your applications by deadline.',
+    homeSearchMetadata.title,
+    homeSearchMetadata.description,
   ],
   [
     '/opportunities',
