@@ -66,14 +66,14 @@ export default function Home() {
 
   return (
     <div className="overflow-hidden">
-      <SEO title="FullyFundedHub — Scholarships & Internships Worldwide" description="Explore international scholarships and internships, compare tuition and living support, and plan your applications by deadline." />
+      <SEO title="Fully Funded Scholarships & Study Abroad | FullyFundedHub" description="Find fully funded and partial scholarships, compare tuition and living costs, check official eligibility and deadlines, and plan your study abroad applications." />
 
       <section className="atlas-hero">
         <div className="atlas-grid">
         <div className="relative z-10 min-w-0">
           <p className="eyebrow flex items-center gap-2"><Globe2 size={17}/> Global scholarship directory</p>
           <h1>Find funding.<br/><em>Go further.</em></h1>
-          <p className="text-lg leading-relaxed max-w-lg">Compare scholarships and internships worldwide. See what’s covered and keep every deadline in one place.</p>
+          <p className="text-lg leading-relaxed max-w-lg">Explore fully funded and partial scholarships and internships worldwide. Compare what’s covered and keep every deadline in one place.</p>
           <form onSubmit={handleSearch} className="mt-7 max-w-xl" style={{ animationDelay: '0.2s' }}>
             <div className="relative glass-card rounded-2xl p-2 flex items-center gap-2 shadow-2xl shadow-black/40">
               <Search className="w-5 h-5 text-muted-foreground ml-3 flex-shrink-0" />
@@ -218,6 +218,17 @@ export default function Home() {
             </div>
           </div>
         </Reveal>
+      </section>
+
+      {/* Practical guides */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" aria-labelledby="funding-guides">
+        <h2 id="funding-guides" className="font-heading text-3xl font-bold">Plan your study abroad funding</h2>
+        <p className="text-muted-foreground mt-3 max-w-2xl">A full tuition award may still leave housing, travel and visa costs. Use these guides to check requirements and compare the real cost before applying.</p>
+        <div className="grid sm:grid-cols-3 gap-4 mt-6">
+          <Link className="glass-card rounded-2xl p-5 font-semibold text-primary hover:underline" to="/guides/full-funding">Understand full scholarship coverage <ArrowRight className="inline w-4 h-4" aria-hidden="true" /></Link>
+          <Link className="glass-card rounded-2xl p-5 font-semibold text-primary hover:underline" to="/guides/pakistan">Applying from Pakistan <ArrowRight className="inline w-4 h-4" aria-hidden="true" /></Link>
+          <Link className="glass-card rounded-2xl p-5 font-semibold text-primary hover:underline" to="/guides">Explore all scholarship guides <ArrowRight className="inline w-4 h-4" aria-hidden="true" /></Link>
+        </div>
       </section>
 
       {/* Newsletter CTA */}
