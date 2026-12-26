@@ -6,6 +6,7 @@ const bounds = {
 
 /** @param {Record<string, string | number>} input */
 export function estimateStudyCost(input) {
+  /** @type {Record<string, number>} */
   const v = {};
   for (const [key, max] of Object.entries(bounds)) {
     const raw = input[key];
