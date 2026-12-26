@@ -1,9 +1,8 @@
-import tips from './reading.json' with { type: 'json' };
 import { guides, guidePath } from './guides.js';
 
 /** @typedef {{guide: string, heading: string, body: string, related: string, label: string, checked?: string, sources?: {label: string, url: string}[]}} ReadingNote */
-/** @param {string} id */
-export function articleReading(id) {
+/** @param {string} id @param {Record<string, ReadingNote>} tips */
+export function articleReading(id, tips) {
   if (!Object.hasOwn(tips, id)) return null;
   /** @type {ReadingNote} */
   const tip = tips[id];

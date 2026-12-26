@@ -1,3 +1,4 @@
+import tips from '@/content/reading.json';
 import { articleReading } from '@/content/article-reading';
 import remarkGfm from 'remark-gfm';
 import AdSlot from '@/components/AdSlot';
@@ -50,7 +51,7 @@ export default function BlogPostDetail() {
     );
   }
 
-  const tip=articleReading(post.id);
+  const tip=articleReading(post.id, tips);
   const pageUrl = `https://fullyfundedhub.com/blog/${post.id}`;
 
   const articleJsonLd = {
