@@ -1,4 +1,5 @@
 import { guides, guidePath, homeSearchMetadata } from '../src/content/guides.js';
+import { directorySearchMetadata } from '../src/lib/catalog.js';
 export const pages = [
   [
     '/',
@@ -7,8 +8,8 @@ export const pages = [
   ],
   [
     '/opportunities',
-    'All Scholarships & Internships — FullyFundedHub',
-    'Compare funding and deadlines by country, degree level and field of study.',
+    directorySearchMetadata.title,
+    directorySearchMetadata.description,
   ],
   [
     '/blog',

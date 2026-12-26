@@ -81,7 +81,7 @@ export default function Home() {
               <input
                 type="text" aria-label="Search opportunities"
                 name="keyword"
-                placeholder="Search subjects or countries"
+                placeholder="Try AI, bachelors, Indonesia…"
                 className="min-w-0 flex-1 bg-transparent border-0 outline-none text-sm py-2.5 placeholder:text-muted-foreground"
               />
               <button

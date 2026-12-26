@@ -29,16 +29,76 @@ export function fundingLabel(row) {
   return type === 'Full' ? 'Fully funded' : type === 'Partial' ? 'Partial funding' : type || 'Funding unspecified';
 }
 
+// Search phrases are normalized equally in the query and searchable text.
+const searchText = value => normalize(value).normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[’']/g, '')
+  .replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** @type {[RegExp, string][]} */
+const aliases = [
+  [/\b(?:a i|ai)\b/g, 'artificial intelligence'],
+  [/\b(?:c s|cs)\b/g, 'computer science'],
+  [/\bcyber security\b/g, 'cybersecurity'],
+  [/\b(?:usa|u s a|u s|united states of america)\b/g, 'united states'],
+  [/\b(?:uk|u k)\b/g, 'united kingdom'],
+  [/\b(?:turkiye|turkey)\b/g, 'turkey'],
+  [/\b(?:hkust|hong kong university of science and technology)\b/g, 'hkust'],
+  [/\b(?:mit|massachusetts institute of technology)\b/g, 'mit'],
+  [/\b(?:scholarships|scholorships?|scholarhips?)\b/g, 'scholarship'],
+  [/\binternships\b/g, 'internship'],
+];
+
+function expand(value, query = true) {
+  // Lowercase "it" and "us" in descriptions are ordinary pronouns, not aliases.
+  const source = query
+    ? searchText(value).replace(/\b(?:i t|it)\b/g, 'information technology').replace(/\bus\b/g, 'united states')
+    : searchText(String(value ?? '').replace(/\bIT\b/g, 'information technology').replace(/\bUS\b/g, 'united states'));
+  return aliases.reduce((result, [pattern, replacement]) => result.replace(pattern, replacement), source);
+}
+
+/** @type {[RegExp, string][]} */
+const fundingIntents = [
+  [/\b(?:fully funded|full funded|full funding|fully financed|full founded|fully founded)\b/g, 'Full'],
+  [/\b(?:full tuition|100 tuition|100 percent tuition)\b/g, 'Full tuition'],
+  [/\b(?:partial funding|partially funded|partial scholarship)\b/g, 'Partial'],
+  [/\b(?:need based financial aid|need based aid|need based)\b/g, 'Need-based financial aid'],
+];
+/** @type {[RegExp, string][]} */
+const degreeIntents = [
+  [/\b(?:undergraduates?|undergrad|bachelors?|bsc|b sc|bs|b s)\b/g, 'Undergraduate'],
+  [/\b(?:masters?|msc|m sc|ms|m s)\b/g, 'Masters'],
+  [/\b(?:phd|ph d|doctorate|doctoral)\b/g, 'PhD'],
+];
+const stopWords = new Set(['a', 'an', 'the', 'in', 'for', 'of', 'and', 'to', 'at', 'with', 'find', 'search']);
+
+export const directorySearchMetadata = {
+  title: 'Find Fully Funded Scholarships & Internships | FullyFundedHub',
+  description: 'Explore international scholarships for undergraduate, master’s and PhD students. Compare fully funded, full-tuition and partial awards by country, subject and deadline.',
+};
+
+export const searchExamples = ['Fully funded bachelors', 'Computer science', 'Indonesia', 'Masters scholarships'];
+
 export function matches(row, filters, search) {
   row = {...row, funding_type: fundingClass(row)};
   if (filterKeys.some(key => filters[key] && normalize(row[key]) !== normalize(filters[key]))) return false;
   if (!normalize(search)) return true;
-  const words = [fundingLabel(row),row.title, row.organization, row.description, ...filterKeys.map(key => row[key])];
-  for (const [label, [key, value]] of Object.entries(shortcuts)) {
-    if (normalize(row[key]) === normalize(value)) words.push(label);
+  let query = expand(search);
+  const requiredFunding = new Set();
+  const requiredDegrees = new Set();
+  for (const [pattern, value] of fundingIntents) {
+    query = query.replace(pattern, () => { requiredFunding.add(value); return ' '; });
   }
-  const text = normalize(words.join(' '));
-  return normalize(search).split(/\s+/).every(word => text.includes(word));
+  for (const [pattern, value] of degreeIntents) {
+    query = query.replace(pattern, () => { requiredDegrees.add(value); return ' '; });
+  }
+  if ([...requiredFunding].some(value => normalize(row.funding_type) !== normalize(value))) return false;
+  if ([...requiredDegrees].some(value => normalize(row.degree_level) !== normalize(value))) return false;
+  // Never infer a funding or degree classification from descriptive prose.
+  const words = [fundingLabel(row), row.title, row.organization, row.description, ...filterKeys.map(key => row[key])];
+  const tokens = new Set(expand(words.join(' '), false).split(' '));
+  const terms = query.split(/\s+/).filter(word => word && !stopWords.has(word));
+  return terms.every(word => tokens.has(word) || (word.length >= 3 && [...tokens].some(token => token.startsWith(word))));
 }
 
 export function byDeadline(a, b) {

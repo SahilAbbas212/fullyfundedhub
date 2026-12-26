@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import CatalogError from '@/components/CatalogError';
 import { inWindow, windows } from '@/lib/deadlines';
 import { useCatalog } from '@/hooks/useCatalog';
-import { byDeadline, daysUntil, filterKeys, matches } from '@/lib/catalog';
+import { byDeadline, daysUntil, filterKeys, matches, directorySearchMetadata, searchExamples } from '@/lib/catalog';
 import OpportunityCard from '@/components/OpportunityCard';
 import CustomSelect from '@/components/CustomSelect';
 import SEO from '@/components/SEO';
@@ -56,7 +56,7 @@ export default function Opportunities() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <SEO title="All Scholarships & Internships — FullyFundedHub" description="Search and filter verified scholarships and internships by country, degree level, and field of study. Undergraduate to PhD, worldwide." />
+      <SEO {...directorySearchMetadata} />
 
       <div className="mb-8">
         <p className="eyebrow mb-3">Funding directory</p><h1 className="font-heading text-4xl font-bold">All Opportunities</h1>
@@ -80,7 +80,7 @@ export default function Opportunities() {
             type="text" aria-label="Search opportunities"
             value={search}
             onChange={(e) => updateFilter('q', e.target.value)}
-            placeholder="Search by keyword, country, or field…"
+            placeholder="Search degrees, subjects, countries or universities…"
             className="w-full pl-11 pr-4 py-3 rounded-xl glass-card border border-white/10 outline-none text-sm focus:border-primary/40 transition-colors"
           />
         </div>
@@ -99,6 +99,17 @@ export default function Opportunities() {
           />
           Deadline (soonest)
         </label>
+      </div>
+
+      <div role="group" aria-label="Search examples" className="mb-6 flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground">Try:</span>
+        {searchExamples.map(example => (
+          <button type="button" key={example} aria-pressed={search === example}
+            onClick={() => updateFilter('q', search === example ? '' : example)}
+            className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-muted-foreground hover:border-primary/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary">
+            {example}
+          </button>
+        ))}
       </div>
 
       <div role="group" aria-label="Deadline window" className="mb-7 flex flex-wrap items-center gap-2">
@@ -192,7 +203,7 @@ export default function Opportunities() {
           ) : (
             <div className="glass-card rounded-2xl py-20 text-center">
               <Inbox className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
-              <p className="text-muted-foreground">{hasActiveFilters ? 'No opportunities match your filters.' : 'No published opportunities yet.'}</p>
+              <p className="text-muted-foreground">{hasActiveFilters ? 'No opportunities match your search. Try a shorter keyword or clear filters.' : 'No published opportunities yet.'}</p>
               {hasActiveFilters && (
                 <button onClick={clearFilters} className="mt-4 text-sm text-primary hover:underline">Clear filters</button>
               )}

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { daysUntil, readPages, shortcuts, matches, filterKeys, summarize } from '../src/lib/catalog.js';
+import { pages } from '../scripts/pages.js';
+import { directorySearchMetadata, daysUntil, readPages, shortcuts, matches, filterKeys, summarize } from '../src/lib/catalog.js';
 
 test('a failed query cannot become an empty catalog', async () => {
   await assert.rejects(readPages(async () => ({ error: { code: '42501' }, data: null })));
@@ -34,4 +35,41 @@ test('filters combine with keyword search and reject missing fields', () => {
   assert(!matches(fields, { ...fields, degree_level: 'Masters' }, ''));
   assert(!matches(fields, { country: 'Italy' }, ''));
   assert(!matches(fields, { field_of_study: 'Law' }, ''));
+});
+
+test('natural scholarship queries recognize aliases and enforce actual funding and degree', () => {
+  const award = {
+    title: 'International Scholarship 2027',
+    organization: 'Hong Kong University of Science and Technology',
+    country: 'Hong Kong',
+    field_of_study: 'Computer Science, Artificial Intelligence',
+    opportunity_type: 'Scholarship',
+    degree_level: 'Undergraduate',
+    funding_type: 'Full',
+  };
+  assert(matches(award, {}, 'fully-funded bachelor’s scholarships in Hong Kong'));
+  assert(matches(award, {}, 'HKUST CS scholorship 2027'));
+  assert(matches(award, {}, 'AI scholarship'));
+  assert(matches(award, {}, 'fully financed scholarship'));
+  assert(!matches(award, {}, 'masters scholarship'));
+  assert(!matches({...award, funding_amount: 'Full tuition — tuition only'}, {}, 'fully funded'));
+  assert(matches({...award, funding_amount: 'Full tuition — tuition only'}, {}, '100% tuition'));
+  assert(!matches({...award, funding_type: 'Partial', description: 'Not fully funded'}, {}, 'full funded'));
+  assert(!matches(award, {country: 'Canada'}, 'HKUST'));
+});
+test('search normalizes country names and does not match short acronyms inside unrelated words', () => {
+  assert(matches({country: 'Türkiye'}, {}, 'Turkey'));
+  assert(matches({country: 'United States'}, {}, 'USA'));
+  assert(matches({country: 'United Kingdom'}, {}, 'UK'));
+  assert(matches({field_of_study: 'Cybersecurity'}, {}, 'cyber security'));
+  assert(!matches({title: 'Humanities scholarship', description: 'It is offered by us.'}, {}, 'IT'));
+  assert(!matches({title: 'Humanities scholarship', description: 'It is offered by us.'}, {}, 'USA'));
+  assert(matches({field_of_study: 'IT'}, {}, 'information technology'));
+  assert(!matches({title: 'Financial aid'}, {}, 'AI'));
+  assert(!matches({title: 'Physics scholarship'}, {}, 'CS'));
+  assert(matches({country: 'Canada'}, {}, 'Canad'));
+});
+
+test('directory metadata is shared with initial HTML', () => {
+  assert.deepEqual(pages.find(([path]) => path === '/opportunities').slice(1), [directorySearchMetadata.title, directorySearchMetadata.description]);
 });
