@@ -26,13 +26,13 @@ def main():
     if os.environ.get('GITHUB_REF')!='refs/heads/main' or os.environ.get('GITHUB_REPOSITORY','').lower()!='sahilabbas212/fullyfundedhub':
         sys.exit('Wrong repository or branch')
     if os.environ.get('GITHUB_EVENT_NAME')!='schedule':
-        sys.exit('Only the Saturday schedule may run the worker')
+        sys.exit('Only the coordinated schedule may run the worker')
     now=datetime.now(ZoneInfo('Asia/Karachi'))
-    if now.weekday()!=5 or now.hour<9:
-        sys.exit('Outside Saturday execution window')
+    if now.weekday() not in (2,5) or now.hour<9:
+        sys.exit('Outside Wednesday/Saturday execution window')
     snapshot=rpc('snapshot')
-    if not snapshot.get('run'):
-        sys.exit('Missing editorial scan')
+    if snapshot.get('run') != int(os.environ['GITHUB_RUN_NUMBER']):
+        sys.exit('Missing fresh editorial scan for this coordinated run')
     started=time.monotonic()
     rows=run(snapshot)
     print('Preflight',dict(Counter(r['state'] for r in rows)))
