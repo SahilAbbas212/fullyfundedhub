@@ -32,4 +32,16 @@ export const homeSearchResources = [
     href: '/blog/1ca2e499-1df7-4006-bfe1-0902372bee85',
     label: 'Understand financial need for scholarships',
   },
+  {
+    title: 'Scholarships without IELTS in 2027',
+    detail: 'Compare English-proficiency alternatives, degree-specific rules and verified examples of when a language exam may not be required.',
+    href: '/blog/3e763917-b717-40b2-8983-a68d21f7e0be',
+    label: 'Read the scholarships without IELTS guide',
+  },
+  {
+    title: 'Scholarships with no application fee',
+    detail: 'Compare free application routes, conditional fee waivers and remaining costs before submitting.',
+    href: '/guides/no-application-fee',
+    label: 'Read the no application fee scholarship guide',
+  },
 ];
