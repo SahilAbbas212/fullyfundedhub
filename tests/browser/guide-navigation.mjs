@@ -57,6 +57,15 @@ try {
     await page.getByRole('heading', {name: 'Compare application timelines'}).waitFor();
     assert.equal(await page.getByRole('link', {name: 'Browse listings →'}).getAttribute('href'), '/opportunities?degree_level=Undergraduate');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'guide horizontal overflow at ' + width);
+    await page.goto(base + '/guides/scholarship-cost-calculator', {waitUntil: 'domcontentloaded'});
+    await page.getByRole('heading', {name: 'Estimate your first-year cost'}).waitFor();
+    await page.getByRole('button', {name: 'Try an example'}).click();
+    await page.getByText('$3,600.00', {exact: true}).waitFor();
+    await page.getByLabel('Tuition waiver (%)').fill('50');
+    await page.getByText('$8,600.00', {exact: true}).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'calculator horizontal overflow at ' + width);
+    await page.getByRole('button', {name: 'Reset'}).click();
+    await page.getByText(/Enter valid amounts in all fields/).waitFor();
     await page.close();
   }
   assert.deepEqual(failures, []);

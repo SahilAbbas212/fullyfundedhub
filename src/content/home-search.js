@@ -3,6 +3,12 @@ export const homeHeading = ['Fully funded', 'scholarships.'];
 export const homeIntro = 'Find international scholarships for undergraduate, master’s and PhD students. Compare fully funded awards, full tuition, partial funding and internships, then plan your deadlines.';
 export const homeSearchResources = [
   {
+    title: 'Scholarship cost calculator',
+    detail: 'Estimate first-year tuition, living expenses and remaining costs after confirmed scholarships and stipends, using your own figures.',
+    href: '/guides/scholarship-cost-calculator',
+    label: 'Calculate your study abroad budget',
+  },
+  {
     title: 'What does a fully funded scholarship cover?',
     detail: 'Full funding is different from a tuition waiver. Check whether living costs, housing, insurance and travel are covered, and which expenses you still need to pay.',
     href: '/guides/full-funding',

@@ -384,6 +384,22 @@ export const guides = [
     filter: 'country=South%20Korea',
     related: 'computing',
   },
+  {
+    slug: 'scholarship-cost-calculator',
+    category: 'Free student tool',
+    title: 'Scholarship cost calculator: estimate your study abroad budget',
+    intro: 'Calculate first-year costs after tuition scholarships, living stipends and cash grants. Compare the amount you still need in your chosen currency, without an account.',
+    steps: [
+      ['Start with the official tuition fee', 'Enter the published yearly tuition before funding and the confirmed percentage waived. A 100% tuition scholarship does not automatically cover accommodation or living costs.'],
+      ['Budget for the entire first year', 'Enter monthly housing, food and transport costs, the number of months you need support, and one-time travel, visa, insurance and application charges. Convert all amounts to the same currency before entering them.'],
+      ['Count only guaranteed funding', 'Enter the cash stipend and number of payments stated in your award letter. Do not count accommodation provided in kind as cash, or add the same grant twice. Use the remaining cost as an estimate, not an eligibility or visa decision.'],
+      ['Plan for upfront payments', 'Even when an annual budget balances, deposits and travel may be due before the first stipend. Confirm payment timing and restricted awards with your university.'],
+    ],
+    source: 'https://www.turkiyeburslari.gov.tr/whyturkiyescholarships',
+    label: 'Example official award benefit categories',
+    filter: 'funding_type=Full',
+    related: 'full-funding',
+  },
 ];
 export const guidePath = (slug) => '/guides/' + slug;
 

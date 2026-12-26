@@ -1,9 +1,12 @@
+import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import SEO from '@/components/SEO';
 import { guides, guidePath } from '@/content/guides';
 import PageNotFound from '@/lib/PageNotFound';
 import { useCatalog } from '@/hooks/useCatalog';
 import { byDeadline, daysUntil, filterKeys, matches } from '@/lib/catalog';
+
+const StudyCostCalculator = lazy(() => import('@/components/StudyCostCalculator'));
 
 /** @param {{guide: (typeof guides)[number]}} props */
 function GuideListings({ guide }) {
@@ -102,6 +105,7 @@ export default function Guides() {
         </div>
       ) : (
         <div className="max-w-3xl mt-9">
+          {g.slug === 'scholarship-cost-calculator' && <Suspense fallback={<p role="status">Loading calculator…</p>}><StudyCostCalculator /></Suspense>}
           {g.steps.map(([heading, body], i) => (
             <section className="flex gap-4 py-7 border-t" key={heading}>
               <span className="text-primary font-semibold">0{i + 1}</span>
