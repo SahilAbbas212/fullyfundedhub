@@ -1,5 +1,6 @@
 ﻿import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { homeHeading, homeIntro, homeSearchResources } from '@/content/home-search';
 import { newsletterSignupUrl } from '@/lib/newsletter';
 
 import OpportunityCard from '@/components/OpportunityCard';
@@ -51,8 +52,8 @@ export default function Home() {
         <div className="atlas-grid">
         <div className="relative z-10 min-w-0">
           <p className="eyebrow flex items-center gap-2"><Globe2 size={17}/> Global scholarship directory</p>
-          <h1>Find scholarships.<br/><em>Go further.</em></h1>
-          <p className="text-lg leading-relaxed max-w-lg">Find fully funded and partial scholarships, tuition waivers and internships worldwide. Compare coverage and keep every deadline in one place.</p>
+          <h1>{homeHeading[0]}<br/><em>{homeHeading[1]}</em></h1>
+          <p className="text-lg leading-relaxed max-w-lg">{homeIntro}</p>
           <form onSubmit={handleSearch} className="mt-7 max-w-xl" style={{ animationDelay: '0.2s' }}>
             <div className="relative glass-card rounded-2xl p-2 flex items-center gap-2 shadow-2xl shadow-black/40">
               <Search className="w-5 h-5 text-muted-foreground ml-3 flex-shrink-0" />
@@ -154,6 +155,19 @@ export default function Home() {
           ))}
         </div>
         <Link className="inline-flex text-primary font-medium mt-5" to="/guides">Explore all scholarship guides →</Link>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-5">Scholarship questions and application advice</h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {homeSearchResources.map(resource => (
+            <article key={resource.href} className="glass-card rounded-2xl p-5">
+              <h3 className="font-semibold">{resource.title}</h3>
+              <p className="text-sm text-muted-foreground mt-2">{resource.detail}</p>
+              <Link to={resource.href} className="inline-flex text-primary text-sm font-medium mt-4 underline underline-offset-4">{resource.label}</Link>
+            </article>
+          ))}
+        </div>
       </section>
 
       {/* How it works */}

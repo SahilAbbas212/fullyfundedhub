@@ -3,6 +3,8 @@ import { resolve, dirname } from 'node:path';
 import { documentHtml, escapeHtml as esc } from './document.js';
 import { pages } from './pages.js';
 import { guides, guidePath, featuredGuides } from '../src/content/guides.js';
+import { homeHeading, homeIntro, homeSearchResources } from '../src/content/home-search.js';
+import { renderHomeResources } from './render-home-resources.js';
 import { adSetup } from '../src/lib/commerce.js';
 import { loadEnv } from 'vite';
 const dir = resolve(process.argv[2] || 'dist');
@@ -50,7 +52,7 @@ for (const [path, title, description] of pages) {
               '</a></p>',
           )
           .join('')
-      : path === '/' ? '<h2>Find opportunities</h2><p>Compare scholarships and internships worldwide. See what is covered and keep deadlines in one place.</p><h2>How it works</h2><p>Discover opportunities, confirm eligibility and closing dates with the official provider, and plan your applications.</p><h2>Scholarship application guides</h2><ul>' + featuredGuides.map(g => '<li><a href="' + guidePath(g.slug) + '">' + esc(g.title) + '</a></li>').join('') + '</ul>'
+      : path === '/' ? '<p>' + esc(homeIntro) + '</p><p><a href="/opportunities?funding_type=Full">Browse fully funded opportunities</a></p><h2>How it works</h2><p>Discover opportunities, confirm eligibility and closing dates with the official provider, and plan your applications.</p><h2>Scholarship application guides</h2><ul>' + featuredGuides.map(g => '<li><a href="' + guidePath(g.slug) + '">' + esc(g.title) + '</a></li>').join('') + '</ul>' + renderHomeResources(homeSearchResources)
       : path === '/opportunities' ? '<h2>Explore the funding directory</h2><p>Search scholarships and internships by country, degree level and field of study. Compare tuition and living support, and check each provider’s requirements and closing time before applying.</p><p><a href="/guides">Explore scholarship guides</a> for help comparing funding and eligibility.</p>'
       : '';
   emit(path === '/' ? 'index.html' : path.slice(1) + '/index.html', {
@@ -58,6 +60,7 @@ for (const [path, title, description] of pages) {
     title,
     description,
     body,
+    heading: path === '/' ? homeHeading.join(' ') : title,
   });
 }
 emit('private.html', {

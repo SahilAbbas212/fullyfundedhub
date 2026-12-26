@@ -19,7 +19,11 @@ try {
       return route.abort();
     });
     await page.goto(base + '/', {waitUntil: 'domcontentloaded'});
-    await page.getByRole('heading', {name: /Find scholarships/i}).waitFor();
+    await page.getByRole('heading', {level: 1, name: /Fully funded\s*scholarships\./i}).waitFor();
+    const resource = page.getByRole('link', {name: 'Read the Innopolis scholarship guide'});
+    await resource.waitFor({state: 'visible'});
+    assert.equal(await resource.getAttribute('href'), '/blog/ea1fa550-8a46-43c0-8493-862ca7e35f41');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'homepage horizontal overflow at ' + width);
     const guideLink = page.getByRole('link', {name: /International undergraduate scholarships: 2027 application guide/i});
     assert.equal(await guideLink.getAttribute('href'), '/guides/undergraduate');
     const channel = page.getByRole('link', {name: 'Join our WhatsApp channel'});

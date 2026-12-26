@@ -14,6 +14,7 @@ export function documentHtml(
     path,
     title,
     description,
+    heading = title,
     body = '',
     graph = null,
     article = false,
@@ -63,7 +64,7 @@ export function documentHtml(
       '<div id="root"></div>',
       () =>
         '<div id="root"><main><h1>' +
-        safeTitle +
+        escapeHtml(heading) +
         '</h1><p>' +
         escapeHtml(description) +
         '</p>' +

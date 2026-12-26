@@ -1,0 +1,35 @@
+// Shared student-facing search resources: one canonical URL per intent.
+export const homeHeading = ['Fully funded', 'scholarships.'];
+export const homeIntro = 'Find international scholarships for undergraduate, master’s and PhD students. Compare fully funded awards, full tuition, partial funding and internships, then plan your deadlines.';
+export const homeSearchResources = [
+  {
+    title: 'What does a fully funded scholarship cover?',
+    detail: 'Full funding is different from a tuition waiver. Check whether living costs, housing, insurance and travel are covered, and which expenses you still need to pay.',
+    href: '/guides/full-funding',
+    label: 'Compare full scholarship coverage',
+  },
+  {
+    title: 'Undergraduate scholarships for 2027',
+    detail: 'Start with your degree, citizenship and intake. Check the official notice for eligibility, application fees, language requirements and deadlines.',
+    href: '/blog/36db9fe6-ee4f-4229-8fc1-b09d672307f8',
+    label: 'Read the 2027 undergraduate scholarship guide',
+  },
+  {
+    title: 'Innopolis University scholarship',
+    detail: 'Compare grant conditions, admissions requirements and remaining costs before submitting an application.',
+    href: '/blog/ea1fa550-8a46-43c0-8493-862ca7e35f41',
+    label: 'Read the Innopolis scholarship guide',
+  },
+  {
+    title: 'Telkom University scholarship',
+    detail: 'Distinguish admission and scholarship routes, then review the official terms for your program.',
+    href: '/blog/16e07006-d978-4504-a038-69bf2e12eed9',
+    label: 'Read the Telkom scholarship guide',
+  },
+  {
+    title: 'How do I demonstrate financial need?',
+    detail: 'Review the provider’s financial aid requirements and prepare the requested household income and supporting documents.',
+    href: '/blog/1ca2e499-1df7-4006-bfe1-0902372bee85',
+    label: 'Understand financial need for scholarships',
+  },
+];
