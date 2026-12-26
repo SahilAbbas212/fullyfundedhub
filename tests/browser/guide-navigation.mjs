@@ -66,6 +66,15 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'calculator horizontal overflow at ' + width);
     await page.getByRole('button', {name: 'Reset'}).click();
     await page.getByText(/Enter valid amounts in all fields/).waitFor();
+    await page.goto(base + '/guides/gpa-calculator', {waitUntil: 'domcontentloaded'});
+    await page.getByRole('heading', {name: 'Calculate weighted GPA or CGPA'}).waitFor();
+    await page.getByRole('button', {name: 'Try GPA example'}).click();
+    await page.getByText('3.56 / 4', {exact: true}).waitFor();
+    await page.getByLabel('Your original GPA').fill('3.5');
+    await page.getByText('8.75 / 10', {exact: true}).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'GPA calculator horizontal overflow at ' + width);
+    await page.getByRole('button', {name: 'Reset GPA'}).click();
+    await page.getByText(/Enter positive credits and grade points/).waitFor();
     await page.close();
   }
   assert.deepEqual(failures, []);

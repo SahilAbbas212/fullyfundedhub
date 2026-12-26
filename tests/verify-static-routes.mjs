@@ -11,6 +11,7 @@ for (const [file, canonical, phrase] of [
   ['dist/guides/japan/index.html', 'https://fullyfundedhub.com/guides/japan', 'Is the 2027 MEXT undergraduate scholarship open?'],
   ['dist/guides/south-korea/index.html', 'https://fullyfundedhub.com/guides/south-korea', 'KAIST regular Fall 2027 admissions'],
   ['dist/guides/scholarship-cost-calculator/index.html', 'https://fullyfundedhub.com/guides/scholarship-cost-calculator', 'Budget for the entire first year'],
+  ['dist/guides/gpa-calculator/index.html', 'https://fullyfundedhub.com/guides/gpa-calculator', 'Weight grades by credit hours'],
   ['dist/guides/pakistan/index.html', 'https://fullyfundedhub.com/guides/pakistan', 'Start with the route'],
 ]) {
   const html = readFileSync(file, 'utf8');
@@ -23,6 +24,7 @@ const home = readFileSync('dist/index.html', 'utf8');
 for (const href of [
   '/guides/full-funding',
   '/guides/scholarship-cost-calculator',
+  '/guides/gpa-calculator',
   '/guides/no-application-fee',
   '/guides/hungary',
   '/guides/turkiye',

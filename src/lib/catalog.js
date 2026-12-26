@@ -42,6 +42,8 @@ const aliases = [
   [/\bcyber security\b/g, 'cybersecurity'],
   [/\b(?:usa|u s a|u s|united states of america)\b/g, 'united states'],
   [/\b(?:uk|u k)\b/g, 'united kingdom'],
+  [/\b(?:uae|u a e)\b/g, 'united arab emirates'],
+  [/\bcomputer sciences\b/g, 'computer science'],
   [/\b(?:turkiye|turkey)\b/g, 'turkey'],
   [/\b(?:hkust|hong kong university of science and technology)\b/g, 'hkust'],
   [/\b(?:mit|massachusetts institute of technology)\b/g, 'mit'],
@@ -66,9 +68,9 @@ const fundingIntents = [
 ];
 /** @type {[RegExp, string][]} */
 const degreeIntents = [
-  [/\b(?:undergraduates?|undergrad|bachelors?|bsc|b sc|bs|b s)\b/g, 'Undergraduate'],
-  [/\b(?:masters?|msc|m sc|ms|m s)\b/g, 'Masters'],
-  [/\b(?:phd|ph d|doctorate|doctoral)\b/g, 'PhD'],
+  [/\b(?:undergraduates?|undergrad|bachelors?|bsc|b sc|bs|b s)(?: degree(?:s)?)?\b/g, 'Undergraduate'],
+  [/\b(?:masters?|msc|m sc|ms|m s)(?: degree(?:s)?)?\b/g, 'Masters'],
+  [/\b(?:phd|ph d|doctorate|doctoral)(?: degree(?:s)?)?\b/g, 'PhD'],
 ];
 const stopWords = new Set(['a', 'an', 'the', 'in', 'for', 'of', 'and', 'to', 'at', 'with', 'find', 'search']);
 
