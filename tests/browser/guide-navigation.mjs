@@ -1,5 +1,6 @@
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
+import { newsletterSignupUrl } from '../../src/lib/newsletter.js';
 
 const base = 'http://127.0.0.1:4182';
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox']});
@@ -25,14 +26,14 @@ try {
     await channel.waitFor({state: 'visible'});
     assert.equal(await channel.getAttribute('href'), 'https://whatsapp.com/channel/0029Vb8RJU01yT28RJJ6vF0L');
     assert.match(await channel.getAttribute('rel'), /noopener/);
-    const email = page.getByRole('textbox', {name: 'Email address for scholarship updates'});
-    await email.waitFor({state: 'attached'});
-    const form = page.locator('form').filter({has: email});
-    assert.equal(await form.getByRole('link', {name: 'Privacy policy'}).getAttribute('href'), '/privacy');
-    assert.equal(await form.getByRole('link', {name: 'Request removal'}).getAttribute('href'), '/contact');
-    await email.fill('student@example.invalid');
-    await form.getByRole('button', {name: 'Subscribe', exact: true}).click();
-    await page.getByText('Your email has been added to the list. The delivery schedule is not confirmed yet.', {exact: false}).waitFor();
+    const newsletter = page.getByRole('link', {name: 'Subscribe to email updates', exact: true});
+    assert.equal(await newsletter.count(), 2);
+    for (const link of await newsletter.all()) {
+      assert.equal(await link.getAttribute('href'), newsletterSignupUrl);
+    }
+    assert.match(newsletterSignupUrl, /^https:\/\/[a-z0-9]+\.sibforms\.com\/serve\//);
+    assert.equal(await page.getByRole('link', {name: 'Privacy policy', exact: true}).first().getAttribute('href'), '/privacy');
+    assert.equal(await page.getByRole('link', {name: 'Request removal', exact: true}).first().getAttribute('href'), '/contact');
     if (width < 1280) await page.getByRole('button', {name: 'Open menu'}).click();
     await page.getByRole('navigation', {name: 'Main'}).getByRole('link', {name: 'Guides', exact: true}).click();
     await page.waitForURL(base + '/guides');
@@ -46,7 +47,7 @@ try {
     await page.close();
   }
   assert.deepEqual(failures, []);
-  console.log('Mobile and desktop guide navigation and newsletter label passed with isolated fixtures.');
+  console.log('Mobile and desktop guide navigation and newsletter links passed with isolated fixtures.');
 } finally {
   await browser.close();
 }

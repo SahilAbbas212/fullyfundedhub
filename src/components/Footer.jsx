@@ -1,5 +1,4 @@
-import { supabase } from '@/api/supabaseClient';
-import { useState } from 'react';
+import { newsletterSignupUrl } from '@/lib/newsletter';
 import { Link } from 'react-router-dom';
 import {
   Mail,
@@ -10,7 +9,6 @@ import {
   MessageCircle,
   ArrowRight,
   Instagram,
-  Check,
 } from 'lucide-react';
 
 
@@ -39,31 +37,6 @@ const socialLinks = [
 ];
 
 export default function Footer() {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-  const [error, setError] = useState('');
-
-  const [pending, setPending] = useState(false);
-  const handleSubscribe = async (e) => {
-    e.preventDefault();
-    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    if (!isValid) {
-      setError('Enter a valid email address.');
-      return;
-    }
-    setError('');
-    if (pending) return;
-    setPending(true);
-    try {
-      const { error: issue } = await supabase.from('newsletter_signups').insert({ email: email.trim() });
-      if (issue) throw issue;
-      setSubscribed(true);
-      setEmail('');
-    } catch {
-      setError('Could not subscribe. Check your address or try again later.');
-    } finally { setPending(false); }
-  };
-
   return (
     <footer className="relative border-t border-white/5 bg-background overflow-hidden">
 
@@ -101,38 +74,12 @@ export default function Footer() {
               study and work abroad.
             </p>
 
-            <form onSubmit={handleSubscribe} className="max-w-sm">
-              <label htmlFor="footer-newsletter" className="text-xs font-semibold text-foreground/80 mb-2 block">
-                Sign up for email updates
-              </label>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input
-                    id="footer-newsletter"
-                    type="email"
-                    value={email}
-                    onChange={(e) => {setEmail(e.target.value);setSubscribed(false);}}
-                    placeholder="you@example.com"
-                    className="input-premium !pl-10"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={pending} aria-label="Subscribe to newsletter"
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-xl px-4 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                >
-                  {subscribed ? <Check className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-                </button>
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">Email schedule not yet confirmed. By subscribing, you agree to receive scholarship updates. <Link className="underline" to="/privacy">Privacy policy</Link> · <Link className="underline" to="/contact">Request removal</Link></p>
-              <div className="min-h-5 mt-1.5" role="status">
-                {error && <p className="text-xs text-destructive">{error}</p>}
-                {subscribed && !error && (
-                  <p className="text-xs text-primary">Your email has been added to the list.</p>
-                )}
-              </div>
-            </form>
+            <div className="max-w-sm">
+              <a href={newsletterSignupUrl} className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">
+                <Mail className="w-4 h-4" /> Subscribe to email updates <ArrowRight className="w-4 h-4" />
+              </a>
+              <p className="text-xs text-muted-foreground mt-2">Opens our Brevo signup form. Confirm your email to subscribe. Delivery schedule not yet confirmed. <Link className="underline" to="/privacy">Privacy policy</Link> · <Link className="underline" to="/contact">Request removal</Link></p>
+            </div>
 
             <div className="flex items-center gap-2 mt-2">
               {socialLinks.map(({ icon: Icon, label, href }) => (
