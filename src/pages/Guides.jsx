@@ -3,13 +3,13 @@ import SEO from '@/components/SEO';
 import { guides, guidePath } from '@/content/guides';
 import PageNotFound from '@/lib/PageNotFound';
 import { useCatalog } from '@/hooks/useCatalog';
-import { byDeadline, daysUntil, matches } from '@/lib/catalog';
+import { byDeadline, daysUntil, filterKeys, matches } from '@/lib/catalog';
 
 /** @param {{guide: (typeof guides)[number]}} props */
 function GuideListings({ guide }) {
   const { data = [] } = useCatalog(true);
   const params = new URLSearchParams(guide.filter);
-  const filters = Object.fromEntries(params);
+  const filters = Object.fromEntries(filterKeys.map(key => [key, params.get(key) || '']));
   const results = data.filter(row => !(daysUntil(row.deadline) < 0) &&
     matches(row, filters, params.get('q') || '')).sort(byDeadline).slice(0, 4);
   if (!results.length) return null;
