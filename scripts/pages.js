@@ -2,8 +2,8 @@ import { guides, guidePath } from '../src/content/guides.js';
 export const pages = [
   [
     '/',
-    'FullyFundedHub — Scholarships & Internships Worldwide',
-    'Explore international scholarships and internships, compare tuition and living support, and plan your applications by deadline.',
+    'Fully Funded Scholarships & Study Abroad | FullyFundedHub',
+    'Find fully funded and partial scholarships, compare tuition and living costs, check official eligibility and deadlines, and plan your study abroad applications.',
   ],
   [
     '/opportunities',
