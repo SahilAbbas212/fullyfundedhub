@@ -73,3 +73,13 @@ test('search normalizes country names and does not match short acronyms inside u
 test('directory metadata is shared with initial HTML', () => {
   assert.deepEqual(pages.find(([path]) => path === '/opportunities').slice(1), [directorySearchMetadata.title, directorySearchMetadata.description]);
 });
+
+test('search accepts common scholarship degree wording and UAE alias without weakening classification', () => {
+  const award = {title:'International scholarship', country:'United Arab Emirates', field_of_study:'Computer Science', degree_level:'Undergraduate', funding_type:'Full', opportunity_type:'Scholarship'};
+  assert(matches(award, {}, 'fully funded bachelor degree scholarships in UAE'));
+  assert(matches(award, {}, 'computer sciences undergraduate degree'));
+  assert(!matches({...award,degree_level:'Masters'}, {}, 'bachelor degree scholarship'));
+  assert(!matches({...award,funding_type:'Partial'}, {}, 'fully funded bachelor degree scholarships in UAE'));
+  assert(matches({degree_level:'Masters'}, {}, 'master degree'));
+  assert(matches({degree_level:'PhD'}, {}, 'doctoral degree'));
+});

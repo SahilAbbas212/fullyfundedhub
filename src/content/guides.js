@@ -400,6 +400,23 @@ export const guides = [
     filter: 'funding_type=Full',
     related: 'full-funding',
   },
+  {
+    slug: 'gpa-calculator',
+    category: 'Free student tool',
+    title: 'GPA and CGPA calculator: calculate weighted grades for scholarships',
+    intro: 'Calculate semester GPA, cumulative GPA (CGPA), and compare grade scales mathematically. Use your own credits and grade points without an account or uploading your transcript.',
+    steps: [
+      ['Use your institution’s grade points', 'Find the grade points assigned to your course grades in your university’s grading policy. Enter only GPA-eligible credits. A letter grade or percentage can have different meaning across institutions.'],
+      ['Weight grades by credit hours', 'Multiply each course’s grade points by its GPA credits, add the products, then divide by the total GPA credits. A zero grade still counts when the course is GPA-eligible.'],
+      ['Combine semesters for CGPA', 'Weight each semester by its GPA credits, not a simple average of semester GPAs. If you have official total quality points, use those for the most accurate result. University rounding and repeat rules may change the transcript total.'],
+      ['Check scholarship grade requirements', 'Do not treat a proportional comparison between two grade scales as a credential evaluation. Follow the scholarship provider’s country-specific grade rules and submit the original transcript if required.'],
+    ],
+    source: 'https://www.registrar.illinois.edu/courses-grades/calculate-your-gpa/',
+    label: 'University of Illinois registrar — GPA calculation example',
+    additionalSources: [{label: 'World Education Services — international GPA calculator', url: 'https://apps.wes.org/igpa-calculator/'}],
+    filter: 'degree_level=Undergraduate',
+    related: 'undergraduate',
+  },
 ];
 export const guidePath = (slug) => '/guides/' + slug;
 

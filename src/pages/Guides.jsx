@@ -6,6 +6,7 @@ import PageNotFound from '@/lib/PageNotFound';
 import { useCatalog } from '@/hooks/useCatalog';
 import { byDeadline, daysUntil, filterKeys, matches } from '@/lib/catalog';
 
+const GpaCalculator = lazy(() => import('@/components/GpaCalculator'));
 const StudyCostCalculator = lazy(() => import('@/components/StudyCostCalculator'));
 
 /** @param {{guide: (typeof guides)[number]}} props */
@@ -105,6 +106,7 @@ export default function Guides() {
         </div>
       ) : (
         <div className="max-w-3xl mt-9">
+          {g.slug === 'gpa-calculator' && <Suspense fallback={<p role="status">Loading calculator…</p>}><GpaCalculator /></Suspense>}
           {g.slug === 'scholarship-cost-calculator' && <Suspense fallback={<p role="status">Loading calculator…</p>}><StudyCostCalculator /></Suspense>}
           {g.steps.map(([heading, body], i) => (
             <section className="flex gap-4 py-7 border-t" key={heading}>
