@@ -117,6 +117,20 @@ class Checks(unittest.TestCase):
                 main()
             rpc.assert_not_called()
 
+    def test_fresh_scan_required(self):
+        env=dict(GITHUB_REF='refs/heads/main',GITHUB_REPOSITORY='SahilAbbas212/fullyfundedhub',
+                 GITHUB_EVENT_NAME='schedule',GITHUB_RUN_NUMBER='3')
+        with patch.dict('os.environ',env),patch('worker.datetime') as clock,patch('worker.rpc',return_value=self.s) as rpc:
+            clock.now.return_value=datetime(2026,12,23,9)
+            with self.assertRaisesRegex(SystemExit,'Missing fresh editorial scan'):
+                main()
+            rpc.assert_called_once_with('snapshot')
+            clock.now.return_value=datetime(2026,12,24,9)
+            rpc.reset_mock()
+            with self.assertRaisesRegex(SystemExit,'Outside Wednesday/Saturday'):
+                main()
+            rpc.assert_not_called()
+
     def test_sitemap_after_insert(self):
         from io import BytesIO
         env=dict(GITHUB_REF='refs/heads/main',GITHUB_REPOSITORY='SahilAbbas212/fullyfundedhub',
