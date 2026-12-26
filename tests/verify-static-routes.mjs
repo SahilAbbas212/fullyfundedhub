@@ -5,6 +5,8 @@ for (const [file, canonical, phrase] of [
   ['dist/index.html', 'https://fullyfundedhub.com/', '<h1>Fully funded scholarships.</h1>'],
   ['dist/opportunities/index.html', 'https://fullyfundedhub.com/opportunities', 'Explore the funding directory'],
   ['dist/guides/no-application-fee/index.html', 'https://fullyfundedhub.com/guides/no-application-fee', 'Which scholarships have no application fee?'],
+  ['dist/guides/hungary/index.html', 'https://fullyfundedhub.com/guides/hungary', 'When is the Stipendium Hungaricum 2027 deadline?'],
+  ['dist/guides/turkiye/index.html', 'https://fullyfundedhub.com/guides/turkiye', 'When can I apply in 2027?'],
   ['dist/guides/pakistan/index.html', 'https://fullyfundedhub.com/guides/pakistan', 'Start with the route'],
 ]) {
   const html = readFileSync(file, 'utf8');
@@ -17,6 +19,8 @@ const home = readFileSync('dist/index.html', 'utf8');
 for (const href of [
   '/guides/full-funding',
   '/guides/no-application-fee',
+  '/guides/hungary',
+  '/guides/turkiye',
   '/blog/3e763917-b717-40b2-8983-a68d21f7e0be',
   '/blog/36db9fe6-ee4f-4229-8fc1-b09d672307f8',
   '/blog/ea1fa550-8a46-43c0-8493-862ca7e35f41',

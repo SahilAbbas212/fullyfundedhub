@@ -44,4 +44,16 @@ export const homeSearchResources = [
     href: '/guides/no-application-fee',
     label: 'Read the no application fee scholarship guide',
   },
+  {
+    title: 'Stipendium Hungaricum scholarships 2027',
+    detail: 'Check Hungary’s current deadline, the national application route and the difference between funding and actual living costs.',
+    href: '/guides/hungary',
+    label: 'Read the Hungary scholarship guide',
+  },
+  {
+    title: 'Türkiye Scholarships 2027',
+    detail: 'Prepare for the government scholarship calendar, review degree requirements and distinguish the general and joint application routes.',
+    href: '/guides/turkiye',
+    label: 'Read the Türkiye scholarship guide',
+  },
 ];
