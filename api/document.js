@@ -1,4 +1,5 @@
 import { opportunitySummary } from '../src/lib/description.js';
+import { renderReadingNote, renderRelatedReading } from '../scripts/render-reading.js';
 import { renderArticle } from '../scripts/render-article.js';
 import { renderOpportunity } from '../scripts/render-opportunity.js';
 import { readFile } from 'node:fs/promises';
@@ -85,7 +86,7 @@ export default async function handler(req, res) {
         article,
         graph,
         body: article
-          ? data.content ? renderArticle(data.content) : '<p>Article content is unavailable.</p>'
+          ? renderReadingNote(id) + (data.content ? renderArticle(data.content) : '<p>Article content is unavailable.</p>') + renderRelatedReading(id)
           : renderOpportunity(data),
       }),
     );
