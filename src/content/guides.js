@@ -297,6 +297,93 @@ export const guides = [
     filter: 'country=T%C3%BCrkiye',
     related: 'no-application-fee',
   },
+  {
+    slug: 'germany',
+    category: 'Destination · Germany',
+    title: 'Germany scholarships 2027: tuition, DAAD and undergraduate funding',
+    intro: 'Plan a funded degree in Germany by checking your entrance qualification, tuition exceptions, university scholarships and the budget you would need even without tuition fees.',
+    steps: [
+      ['Is studying in Germany tuition-free?',
+        'Many public undergraduate programs have no tuition charge. But private universities and some public institutions charge tuition. DAAD identifies non-EU fees of EUR 1,500 each semester in Baden-Württemberg and possible tuition at institutions in Bavaria. A separate semester contribution usually remains; check the actual amount on the university website before accepting.'],
+      ['Check eligibility after Pakistani HSSC',
+        'Use the DAAD admission database with your actual school subjects and complete study history. Depending on your qualification, you may need a preparatory course (Studienkolleg), its final exam or prior university study. The database is guidance rather than an admission decision; ask the university whether your particular certificate permits direct entry to your chosen subject.'],
+      ['Find funding at the correct degree level',
+        'Search the DAAD funding database by country, qualification and purpose. Distinguish scholarships for graduates from those open to applicants starting a bachelor’s degree. Check university-specific merit support and the year in which it becomes available. DAAD notes that its own awards do not pay tuition fees; use the current award terms to check what is actually covered.'],
+      ['Calculate the cost of studying without tuition',
+        'Estimate rent, health cover, food, transport, semester contributions and initial deposits in euros. A zero-tuition course may still require substantial personal funding. Check the latest financial proof requirements with the German mission before making commitments; a recognized scholarship may help demonstrate resources, but a partial award may leave a gap.'],
+      ['Apply for admission and funding separately',
+        'Record each university’s admission channel, document rules, teaching language and funding deadline. Check whether a language certificate is accepted before paying for a test. Keep proof of application and calculate your gap for the whole degree, including any preparation year.'],
+    ],
+    source: 'https://www.daad.de/en/studying-in-germany/living-in-germany/finances/',
+    label: 'DAAD tuition and living-cost guidance',
+    additionalSources: [
+      { label: 'DAAD qualification and admission database', url: 'https://www.daad.de/en/studying-in-germany/requirements/admission-database/' },
+      { label: 'DAAD scholarship and funding search', url: 'https://www.daad.de/en/studying-in-germany/scholarships/' },
+      { label: 'Important funding conditions for DAAD applicants', url: 'https://www.daad.de/en/studying-in-germany/scholarships/information-for-scholarship-applicants/' },
+    ],
+    checked: '2026-12-26',
+    filter: 'country=Germany',
+    related: 'full-funding',
+  },
+  {
+    slug: 'japan',
+    category: 'Destination · Japan',
+    title: 'Japan MEXT scholarships: 2027 undergraduate results and next application planning',
+    intro: 'Understand the MEXT embassy route, funding and document requirements. The 2027 undergraduate application in Pakistan closed in June 2026; use this guide to prepare for future notices rather than treating an old deadline as open.',
+    steps: [
+      ['Is the 2027 MEXT undergraduate scholarship open?',
+        'No, the Embassy of Japan in Pakistan states that its 2027 undergraduate application closed on 5 June 2026. The embassy normally recruits before the academic year of arrival; monitor the embassy for the next dated call rather than assuming the next deadline is identical. Separate university-recommended programs follow their own rules.'],
+      ['What does the government scholarship support?',
+        'MEXT provides tuition exemption and eligible travel support, and the official JASSO overview lists JPY 117,000 per month for undergraduates. Check the current award guidance for duration, travel exclusions, housing and arrival costs. Do not assume a separate dormitory payment is guaranteed.'],
+      ['Prepare the correct academic documents',
+        'The Pakistani embassy’s 2027 notice requested school records, an application form and a recommendation, plus university records and enrollment evidence for applicants already studying at university. Use your actual academic history. Check whether attestation, a prospective graduation certificate or medical documentation is required in the new intake notice.'],
+      ['Prepare for exams and teaching language',
+        'Review the official sample examinations for your study stream and practice under timed conditions. The Pakistani notice explains that candidates should generally be willing to study in Japanese. Investigate direct placement and the language of your chosen program; English documentation by itself does not establish an English-taught degree.'],
+      ['Avoid unofficial application fees',
+        'The embassy states it charges no application fee and has no representatives in Pakistan. Follow instructions from the official embassy or participating institution, retain a copy of your submission and account for test preparation and personal expenses. Do not send applications to MEXT in Japan when the relevant route is through the embassy.'],
+    ],
+    source: 'https://www.pk.emb-japan.go.jp/itpr_en/MEXT_Undergrad_Scholarship.html',
+    label: 'Embassy of Japan in Pakistan — 2027 closed notice',
+    additionalSources: [
+      { label: 'MEXT scholarship types and funding', url: 'https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/' },
+      { label: 'JASSO stipend information', url: 'https://www.studyinjapan.go.jp/en/about/support-program.html' },
+      { label: 'Official 2027 undergraduate embassy guidance', url: 'https://www.studyinjapan.go.jp/en/smap-stopj-applications-undergraduate.html' },
+      { label: 'Embassy scholarship notices and no-fee guidance', url: 'https://www.pk.emb-japan.go.jp/itpr_en/education.html' },
+      { label: 'MEXT sample exams', url: 'https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/examination.html' },
+    ],
+    checked: '2026-12-26',
+    filter: 'country=Japan',
+    related: 'undergraduate',
+  },
+  {
+    slug: 'south-korea',
+    category: 'Destination · South Korea',
+    title: 'South Korea scholarships 2027: Global Korea Scholarship and KAIST',
+    intro: 'Compare the GKS undergraduate government route with KAIST international undergraduate admissions. The 2027 Pakistani GKS embassy window is closed, while KAIST’s regular fall intake is accepting applications as of 26 December 2026.',
+    steps: [
+      ['GKS undergraduate deadline for Pakistani students',
+        'The Korean embassy announced applications from 15 to 30 September 2026 for the 2027 undergraduate cycle. The Pakistani embassy submission window has ended. University-track institutions can set their own procedures and deadlines; check the relevant notice, and do not assume that a 2027 listing remains open.'],
+      ['What does GKS funding include?',
+        'The government’s Study in Korea overview describes support for airfare, Korean-language studies, tuition and living allowances. The typical bachelor route includes a language-training period followed by degree study. Check the latest award schedule for actual funding, exemptions, admission requirements and language conditions.'],
+      ['Choose the right GKS application track',
+        'Follow the official embassy or university instructions, not both indiscriminately. In the Pakistani embassy’s 2027 general program, applicants could shortlist up to three participating institutions with at least one Type B choice. Regional GKS rules differ. Review the next intake’s participating departments and restrictions before making your own shortlist.'],
+      ['KAIST regular Fall 2027 admissions',
+        'KAIST lists a regular fall application deadline of 14 January 2027 at 18:00 Korea time (14:00 Pakistan time). It requires an admission application fee, so review the current application instructions and recommendation submission timetable before paying. Unlike GKS, KAIST considers its scholarship within the admission application when the funding option is selected.'],
+      ['Compare KAIST funding with your real budget',
+        'The university lists eight semesters of tuition exemption, KRW 350,000 a month for living costs and health insurance. Its continuation rule requires a GPA above 2.7 on the 4.3 scale after the first year. Check its cost-of-attendance estimates for room, food, books and other expenses; a stipend does not make every cost disappear.'],
+    ],
+    source: 'https://www.mofa.go.kr/pk-en/brd/m_3150/view.do?seq=762182',
+    label: 'Korean embassy in Pakistan — GKS 2027 undergraduate notice',
+    additionalSources: [
+      { label: 'Study in Korea government scholarship overview', url: 'https://cdn.studyinkorea.go.kr/en/plan/scholarship.do?tab=gks-tab2' },
+      { label: 'KAIST international undergraduate 2027 timeline', url: 'https://admission.kaist.ac.kr/intl-undergraduate/application/ApplicationGuide/ApplicationTimeline' },
+      { label: 'KAIST scholarship award and continuation policy', url: 'https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist' },
+      { label: 'KAIST cost of attendance', url: 'https://admission.kaist.ac.kr/intl-undergraduate/support/coa' },
+    ],
+    checked: '2026-12-26',
+    filter: 'country=South%20Korea',
+    related: 'computing',
+  },
 ];
 export const guidePath = (slug) => '/guides/' + slug;
 
@@ -317,6 +404,9 @@ export function guidesForOpportunity(row) {
   if (/^indonesia$/i.test(row.country || '')) matches.push('indonesia');
   if (/^hungary$/i.test(row.country || '')) matches.push('hungary');
   if (/^(turkey|türkiye)$/i.test(row.country || '')) matches.push('turkiye');
+  if (/^germany$/i.test(row.country || '')) matches.push('germany');
+  if (/^japan$/i.test(row.country || '')) matches.push('japan');
+  if (/^south korea$/i.test(row.country || '')) matches.push('south-korea');
   if (/undergraduate|bachelor/i.test(row.degree_level || '')) matches.push('undergraduate');
   if (/computer|computing|artificial intelligence|\bAI\b|engineering|cybersecurity|information technology|robotics|STEM/i.test(row.field_of_study || '')) matches.push('computing');
   matches.push('full-funding');

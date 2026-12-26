@@ -56,4 +56,22 @@ export const homeSearchResources = [
     href: '/guides/turkiye',
     label: 'Read the Türkiye scholarship guide',
   },
+  {
+    title: 'Germany scholarships and DAAD funding',
+    detail: 'Understand tuition exceptions, academic entrance qualifications and actual study costs before choosing a German university.',
+    href: '/guides/germany',
+    label: 'Read the Germany scholarship guide',
+  },
+  {
+    title: 'Japan MEXT undergraduate scholarships',
+    detail: 'Check the closed 2027 Pakistan embassy deadline, award conditions and the documents to prepare for a future call.',
+    href: '/guides/japan',
+    label: 'Read the Japan MEXT guide',
+  },
+  {
+    title: 'South Korea scholarships: GKS and KAIST',
+    detail: 'Compare the closed 2027 GKS embassy route with KAIST regular admissions and check the actual award conditions.',
+    href: '/guides/south-korea',
+    label: 'Read the South Korea scholarship guide',
+  },
 ];
