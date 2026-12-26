@@ -1,11 +1,11 @@
-﻿import { useMemo, useState } from 'react';
+﻿import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { supabase } from '@/api/supabaseClient';
+import { newsletterSignupUrl } from '@/lib/newsletter';
 
 import OpportunityCard from '@/components/OpportunityCard';
 import SEO from '@/components/SEO';
 import { featuredGuides, guidePath, homeSearchMetadata } from '@/content/guides';
-import { Search, ArrowRight, Globe2, Mail, Compass, FileCheck, Send, Loader2 } from 'lucide-react';
+import { Search, ArrowRight, Globe2, Mail, Compass, FileCheck, Send } from 'lucide-react';
 
 import CatalogError from '@/components/CatalogError';
 import { useCatalog } from '@/hooks/useCatalog';
@@ -25,33 +25,11 @@ export default function Home() {
 
   const { data, isPending: loading, isError, refetch } = useCatalog(true);
   const { featured, count, countries } = useMemo(() => summarize(data || []), [data]);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterSent, setNewsletterSent] = useState(false);
-  const [newsletterLoading, setNewsletterLoading] = useState(false);
-  const [newsletterError, setNewsletterError] = useState('');
   const navigate = useNavigate();
 
   const handleSearch = (e) => {
     e.preventDefault();
     navigate(`/opportunities?q=${encodeURIComponent(e.currentTarget.elements.keyword.value.trim())}`);
-  };
-
-  const handleNewsletter = async (e) => {
-    e.preventDefault();
-    setNewsletterLoading(true);
-    setNewsletterError('');
-    try {
-      const { error } = await supabase
-        .from('newsletter_signups')
-        .insert({ email: newsletterEmail.trim() });
-      if (error) throw error;
-      setNewsletterSent(true);
-      setNewsletterEmail('');
-    } catch {
-      setNewsletterError('Something went wrong. Please try again.');
-    } finally {
-      setNewsletterLoading(false);
-    }
   };
 
   const stats = [
@@ -244,37 +222,14 @@ export default function Home() {
               </div>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold">Get new opportunities in your inbox</h2>
               <p className="text-muted-foreground mt-3 max-w-md mx-auto">
-                Sign up for scholarship email updates. The delivery schedule is not confirmed yet.
+                Sign up for scholarship email updates, then confirm your email. The delivery schedule is not confirmed yet.
               </p>
-              {newsletterSent ? (
-                <div
-                  className="mt-8 max-w-md mx-auto p-4 rounded-xl bg-accent/15 text-emerald-400 text-sm font-medium"
-                >
-                  ✓ Your email has been added to the list. The delivery schedule is not confirmed yet.
-                </div>
-              ) : (
-                <form onSubmit={handleNewsletter} className="mt-8 max-w-md mx-auto">
-                  {newsletterError && (
-                    <p className="text-destructive text-sm mb-3 text-center">{newsletterError}</p>
-                  )}
-                  <div className="flex gap-3">
-                    <input
-                      type="email"
-                      aria-label="Email address for scholarship updates"
-                      autoComplete="email"
-                      required
-                      value={newsletterEmail}
-                      onChange={(e) => setNewsletterEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className="flex-1 px-4 py-3 rounded-xl bg-background/60 border border-white/10 outline-none text-sm focus:border-primary/50 transition-colors"
-                    />
-                    <button type="submit" disabled={newsletterLoading} className="px-6 py-3 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 disabled:opacity-50 flex items-center gap-2">
-                      {newsletterLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> Subscribing…</> : 'Subscribe'}
-                    </button>
-                  </div>
-                  <p className="mt-3 text-xs text-muted-foreground">By subscribing, you agree to receive scholarship updates. <Link className="underline" to="/privacy">Privacy policy</Link> · <Link className="underline" to="/contact">Request removal</Link></p>
-                </form>
-              )}
+              <div className="mt-8 max-w-md mx-auto">
+                <a href={newsletterSignupUrl} className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors">
+                  Subscribe to email updates <ArrowRight className="w-4 h-4" />
+                </a>
+                <p className="mt-3 text-xs text-muted-foreground">Opens our Brevo signup form. <Link className="underline" to="/privacy">Privacy policy</Link> · <Link className="underline" to="/contact">Request removal</Link></p>
+              </div>
             </div>
           </div>
         </Reveal>

@@ -8,13 +8,13 @@ export default function Privacy() {
       <h2>Data we collect</h2>
       <ul>
         <li><strong>Account data:</strong> When you create an account, we store your name and email address. This is used to identify you and provide access to features like saving opportunities.</li>
-        <li><strong>Newsletter sign-ups:</strong> If you subscribe to our newsletter, we store your email address to send you curated opportunity updates.</li>
+        <li><strong>Newsletter sign-ups:</strong> If you subscribe to our newsletter, Brevo processes your email address and confirmation status to manage your subscription. Earlier sign-ups may also be stored in our own database.</li>
         <li><strong>Contact form submissions:</strong> When you use our contact form, we store the name, email, and message you provide so our team can respond to your inquiry or review your opportunity submission.</li>
       </ul>
       <h2>How we use your data</h2>
       <ul>
         <li>To create and manage your account.</li>
-        <li>To send newsletter emails you've opted into. You can request removal at any time through our contact form.</li>
+        <li>To send newsletter emails you've opted into. You can unsubscribe using the link in newsletter emails or request removal through our contact form.</li>
         <li>To respond to contact form inquiries and review submitted opportunities.</li>
         <li>To improve our listings and user experience.</li>
       </ul>
@@ -25,7 +25,7 @@ export default function Privacy() {
       <h2>Requesting data or account deletion</h2>
       <p>You have the right to request deletion of your account and all associated data at any time. To do so, simply <Link to="/contact" className="text-primary hover:underline">contact us</Link> from the email associated with your account and request deletion. We will process your request and remove your data within 30 days.</p>
       <h2>Service providers and preferences</h2>
-      <p>Vercel hosts the site and Supabase provides account and database services. Infrastructure providers may process request metadata, including IP addresses, to deliver and protect the service. External provider links have their own privacy policies.</p>
+      <p>Vercel hosts the site and Supabase provides account and database services. Infrastructure providers may process request metadata, including IP addresses, to deliver and protect the service. Brevo hosts our newsletter sign-up form and provides email delivery and subscription management. When you open its form or use the newsletter, Brevo may also process technical information. See <a href="https://www.brevo.com/legal/privacypolicy/" className="text-primary hover:underline">Brevo’s privacy policy</a>. External provider links have their own privacy policies.</p>
       <p>Planner choices and theme settings are stored on this device. Anyone sharing this browser may see local plans. Clear site storage to remove them. Clearing storage does not delete an account or cloud saves.</p>
       <p>Optional page measurement is disabled by default. When enabled with permission, the site sends a page category without a user ID, URL, search terms, referrer or credentials. Infrastructure logs can still contain technical request data. <Link to="/advertising">Manage preferences</Link>.</p>
       <h2>Cookies</h2>
