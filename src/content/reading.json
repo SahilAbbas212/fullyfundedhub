@@ -15,10 +15,21 @@
   },
   "16e07006-d978-4504-a038-69bf2e12eed9": {
     "guide": "indonesia",
-    "heading": "Check your exact Telkom track",
-    "body": "Request a breakdown for your chosen program and intake. Ask whether the award includes the international class fee and whether the allowance starts before orientation. Keep the reply with your offer.",
+    "heading": "Telkom scholarships: check the application route first",
+    "body": "The International Office lists scholarships for international applicants, including the university's own program and separate schemes with specific eligibility. The 2027/28 International Undergraduate Program admissions notice describes a competitive reduction in certain education charges, not a guaranteed living-cost award. Do not assume an international-class admission route is the same as a foreign-student scholarship. Ask which application portal applies to your citizenship, what fees remain, whether instruction is in English and when any housing or stipend support begins.",
     "related": "9e02b9f1-333e-49d0-8947-768b7a09d4ab",
-    "label": "UMY Scholarships 2027: Study in Indonesia"
+    "label": "UMY Scholarships 2027: Study in Indonesia",
+    "checked": "2026-12-26",
+    "sources": [
+      {
+        "label": "Telkom International Office scholarship routes",
+        "url": "https://io.telkomuniversity.ac.id/scholarship-program/"
+      },
+      {
+        "label": "2027/28 International Undergraduate Program",
+        "url": "https://smb.telkomuniversity.ac.id/jalur-seleksi/international-undergraduate-program/"
+      }
+    ]
   },
   "1ca2e499-1df7-4006-bfe1-0902372bee85": {
     "guide": "full-funding",
@@ -43,10 +54,21 @@
   },
   "36db9fe6-ee4f-4229-8fc1-b09d672307f8": {
     "guide": "undergraduate",
-    "heading": "Test a four-year offer",
-    "body": "Build a row for each academic year. Record guaranteed aid, conditional renewal and out-of-pocket costs separately. For Pakistan-based applicants, check whether a nomination deadline comes before the university application.",
+    "heading": "Compare the total cost of a four-year scholarship",
+    "body": "Keep a separate row for each academic year: tuition still owed, guaranteed allowance, accommodation, insurance, arrival expenses and renewal conditions. A government scholarship may help with living costs without paying every bill. For example, the 2027/28 Stipendium Hungaricum announcement lists academic-fee support, a stipend, a housing contribution and insurance. Read the call and applicant statement; confirm any nationality-specific nomination requirement before submitting. Treat unlisted costs as unknown rather than zero.",
     "related": "a995e324-559f-4f60-8360-3e740570a076",
-    "label": "Hidden Costs Even \"Fully Funded\" Scholarships Don't Cover"
+    "label": "Hidden Costs Even \"Fully Funded\" Scholarships Don't Cover",
+    "checked": "2026-12-26",
+    "sources": [
+      {
+        "label": "Stipendium Hungaricum 2027/28 announcement",
+        "url": "https://stipendiumhungaricum.hu/news/apply-for-the-2027-2028-stipendium-hungaricum-scholarship-programme/"
+      },
+      {
+        "label": "2027 applicant statement",
+        "url": "https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/Statement_for_Application_2027.pdf"
+      }
+    ]
   },
   "37c52a46-d20f-4147-bfc8-e4eb95b060f0": {
     "guide": "computing",
@@ -176,9 +198,20 @@
   },
   "ea1fa550-8a46-43c0-8493-862ca7e35f41": {
     "guide": "computing",
-    "heading": "Ask about Innopolis selection stages",
-    "body": "Check the track, accepted programming languages, interview format and current funding contract. Ask which costs continue during breaks and whether a change of program affects support.",
+    "heading": "Innopolis grants: compare funding and work obligations",
+    "body": "Before accepting a grant, look past the tuition discount. The university’s 2027 funding page describes partner-company employment obligations of six months to two years, depending on the grant. Ask which conditions apply to your specific offer, whether work is paid, and what happens if the agreement ends early. Confirm eligibility for any stipend separately, then estimate rent, meals, travel and insurance. The bachelor's admissions page lists September 2027 as the intended start; verify your international application timetable directly.",
     "related": "4508ca7e-b598-4cb6-ab97-eeb26bae5ad1",
-    "label": "Programming Tests & University Interviews: 2027 Guide"
+    "label": "Programming Tests & University Interviews: 2027 Guide",
+    "checked": "2026-12-26",
+    "sources": [
+      {
+        "label": "Innopolis funding routes and grant obligations",
+        "url": "https://apply.innopolis.university/possibilities/"
+      },
+      {
+        "label": "2027 bachelor's admissions",
+        "url": "https://apply.innopolis.university/bachelors/"
+      }
+    ]
   }
 }

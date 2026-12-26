@@ -1,7 +1,6 @@
-import tips from '@/content/reading.json';
+import { articleReading } from '@/content/article-reading';
 import remarkGfm from 'remark-gfm';
 import AdSlot from '@/components/AdSlot';
-import {guides,guidePath} from '@/content/guides';
 import { useQuery } from '@tanstack/react-query';
 import CatalogError from '@/components/CatalogError';
 import { useParams, Link } from 'react-router-dom';
@@ -51,8 +50,7 @@ export default function BlogPostDetail() {
     );
   }
 
-  const tip=tips[post.id];
-  const guide=guides.find(g=>g.slug===tip?.guide);
+  const tip=articleReading(post.id);
   const pageUrl = `https://fullyfundedhub.com/blog/${post.id}`;
 
   const articleJsonLd = {
@@ -118,11 +116,13 @@ export default function BlogPostDetail() {
 
         {post.excerpt && <p className="text-lg text-muted-foreground mt-6 leading-relaxed italic border-l-2 border-primary/30 pl-4">{post.excerpt}</p>}
 
-        {tip&&guide&&<aside className="rounded-2xl border bg-card p-5 sm:p-7 mt-8">
+        {tip&&<aside className="rounded-2xl border bg-card p-5 sm:p-7 mt-8">
           <span className="eyebrow">Put it into practice</span>
           <h2 className="text-xl font-bold mt-2">{tip.heading}</h2>
           <p className="mt-3 leading-relaxed">{tip.body}</p>
-          <Link to={guidePath(guide.slug)} className="text-primary underline inline-block mt-4">{guide.title} →</Link>
+          {tip.checked && <p className="text-sm text-muted-foreground mt-3">Source note checked {tip.checked}.</p>}
+          {tip.sources.length > 0 && <ul className="space-y-2 mt-3 text-sm">{tip.sources.map(source => <li key={source.url}><a href={source.url} className="text-primary underline break-words">{source.label}</a></li>)}</ul>}
+          <Link to={tip.guideUrl} className="text-primary underline inline-block mt-4">{tip.guideTitle} →</Link>
         </aside>}
         <div className="prose prose-invert [overflow-wrap:anywhere] max-w-none mt-8 text-foreground/90 leading-relaxed [&>h2]:font-heading [&>h2]:text-2xl [&>h2]:font-bold [&>h2]:mt-8 [&>h3]:font-heading [&>h3]:text-xl [&>h3]:font-bold [&>h3]:mt-6 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:space-y-2 [&>ol]:list-decimal [&>ol]:pl-6 [&>ol]:space-y-2 [&>a]:text-primary [&>a]:hover:underline [&>blockquote]:border-l-2 [&>blockquote]:border-primary/40 [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:text-muted-foreground [&>p]:mt-4">
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
