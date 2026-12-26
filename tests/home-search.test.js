@@ -24,7 +24,7 @@ test('home resource renderer escapes text and attributes', () => {
 
 test('country guides have distinct routes, official sources, and matching catalog filters', () => {
   assert.equal(new Set(guides.map(g => g.slug)).size, guides.length);
-  for (const [slug, country] of [['hungary','Hungary'], ['turkiye','Türkiye']]) {
+  for (const [slug, country] of [['hungary','Hungary'], ['turkiye','Türkiye'], ['germany','Germany'], ['japan','Japan'], ['south-korea','South Korea']]) {
     const guide = guides.find(g => g.slug === slug);
     assert.equal(new URLSearchParams(guide.filter).get('country'),country);
     assert.ok(guidesForOpportunity({country,degree_level:'Undergraduate'}).some(g => g.slug === slug));

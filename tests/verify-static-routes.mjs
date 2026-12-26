@@ -7,6 +7,9 @@ for (const [file, canonical, phrase] of [
   ['dist/guides/no-application-fee/index.html', 'https://fullyfundedhub.com/guides/no-application-fee', 'Which scholarships have no application fee?'],
   ['dist/guides/hungary/index.html', 'https://fullyfundedhub.com/guides/hungary', 'When is the Stipendium Hungaricum 2027 deadline?'],
   ['dist/guides/turkiye/index.html', 'https://fullyfundedhub.com/guides/turkiye', 'When can I apply in 2027?'],
+  ['dist/guides/germany/index.html', 'https://fullyfundedhub.com/guides/germany', 'Is studying in Germany tuition-free?'],
+  ['dist/guides/japan/index.html', 'https://fullyfundedhub.com/guides/japan', 'Is the 2027 MEXT undergraduate scholarship open?'],
+  ['dist/guides/south-korea/index.html', 'https://fullyfundedhub.com/guides/south-korea', 'KAIST regular Fall 2027 admissions'],
   ['dist/guides/pakistan/index.html', 'https://fullyfundedhub.com/guides/pakistan', 'Start with the route'],
 ]) {
   const html = readFileSync(file, 'utf8');
@@ -21,6 +24,9 @@ for (const href of [
   '/guides/no-application-fee',
   '/guides/hungary',
   '/guides/turkiye',
+  '/guides/germany',
+  '/guides/japan',
+  '/guides/south-korea',
   '/blog/3e763917-b717-40b2-8983-a68d21f7e0be',
   '/blog/36db9fe6-ee4f-4229-8fc1-b09d672307f8',
   '/blog/ea1fa550-8a46-43c0-8493-862ca7e35f41',
