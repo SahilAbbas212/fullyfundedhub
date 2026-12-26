@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { documentHtml, escapeHtml as esc } from './document.js';
 import { pages } from './pages.js';
-import { guides, guidePath } from '../src/content/guides.js';
+import { guides, guidePath, featuredGuides } from '../src/content/guides.js';
 import { adSetup } from '../src/lib/commerce.js';
 import { loadEnv } from 'vite';
 const dir = resolve(process.argv[2] || 'dist');
@@ -38,7 +38,7 @@ for (const [path, title, description] of pages) {
       esc(guide.source) +
       '">' +
       esc(guide.label) +
-      '</a>'
+      '</a><p><a href="/opportunities?' + esc(guide.filter) + '">Browse relevant scholarships</a> · <a href="' + guidePath(guide.related) + '">Read ' + esc(guides.find(g => g.slug === guide.related).title) + '</a></p>'
     : path === '/guides'
       ? guides
           .map(
@@ -50,7 +50,7 @@ for (const [path, title, description] of pages) {
               '</a></p>',
           )
           .join('')
-      : path === '/' ? '<h2>Find opportunities</h2><p>Compare scholarships and internships worldwide. See what is covered and keep deadlines in one place.</p><h2>How it works</h2><p>Discover opportunities, confirm eligibility and closing dates with the official provider, and plan your applications.</p>'
+      : path === '/' ? '<h2>Find opportunities</h2><p>Compare scholarships and internships worldwide. See what is covered and keep deadlines in one place.</p><h2>How it works</h2><p>Discover opportunities, confirm eligibility and closing dates with the official provider, and plan your applications.</p><h2>Scholarship application guides</h2><ul>' + featuredGuides.map(g => '<li><a href="' + guidePath(g.slug) + '">' + esc(g.title) + '</a></li>').join('') + '</ul>'
       : path === '/opportunities' ? '<h2>Explore the funding directory</h2><p>Search scholarships and internships by country, degree level and field of study. Compare tuition and living support, and check each provider’s requirements and closing time before applying.</p><p><a href="/guides">Explore scholarship guides</a> for help comparing funding and eligibility.</p>'
       : '';
   emit(path === '/' ? 'index.html' : path.slice(1) + '/index.html', {

@@ -18,7 +18,9 @@ try {
       return route.abort();
     });
     await page.goto(base + '/', {waitUntil: 'domcontentloaded'});
-    await page.getByRole('heading', {name: /Find funding/i}).waitFor();
+    await page.getByRole('heading', {name: /Find scholarships/i}).waitFor();
+    const guideLink = page.getByRole('link', {name: /International undergraduate scholarships: 2027 application guide/i});
+    assert.equal(await guideLink.getAttribute('href'), '/guides/undergraduate');
     const channel = page.getByRole('link', {name: 'Join our WhatsApp channel'});
     await channel.waitFor({state: 'visible'});
     assert.equal(await channel.getAttribute('href'), 'https://whatsapp.com/channel/0029Vb8RJU01yT28RJJ6vF0L');
@@ -36,6 +38,11 @@ try {
     await page.waitForURL(base + '/guides');
     await page.getByRole('heading', {name: /Scholarship field guides/i}).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'horizontal overflow at ' + width);
+    await page.getByRole('link', {name: /International undergraduate scholarships: 2027 application guide/i}).click();
+    await page.waitForURL(base + '/guides/undergraduate');
+    await page.getByRole('heading', {name: 'Compare application timelines'}).waitFor();
+    assert.equal(await page.getByRole('link', {name: 'Browse listings →'}).getAttribute('href'), '/opportunities?degree_level=Undergraduate');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'guide horizontal overflow at ' + width);
     await page.close();
   }
   assert.deepEqual(failures, []);
