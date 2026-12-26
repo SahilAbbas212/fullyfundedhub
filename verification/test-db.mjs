@@ -12,7 +12,7 @@ create function public.is_admin() returns boolean language sql as $$select curre
 create table public.opportunities(id uuid primary key default gen_random_uuid(),title text not null,organization text,country text,degree_level text,field_of_study text,opportunity_type text,funding_type text,funding_amount text,eligibility_criteria text[],application_url text,deadline date,deadline_note text,description text,status text,is_featured boolean);
 insert into opportunities(title,status) values('existing','inactive');
 `);
-for (const path of ['../editorial/queue.sql', 'migration.sql'])
+for (const path of ['../editorial/queue.sql', 'migration.sql', 'schedule-v2.sql'])
   await exec(readFileSync(new URL(path, import.meta.url), 'utf8'));
 await exec(`insert into editorial_runs values(1,now(),'{}','[]');
 insert into editorial_queue(fingerprint,evidence,opened,latest)
@@ -90,9 +90,13 @@ await exec(
   "reset role;set test.admin='yes';set role authenticated;select verification_control(true,1)",
 );
 await assert.rejects(exec('select verification_control(true,3)'));
-// Test actual PKT boundary before substituting a Saturday clock in this disposable DB.
+// Test both scheduled PKT boundaries before substituting a fixed clock.
 await exec('reset role');
 for (const [instant, valid] of [
+  ['2026-12-23 03:59Z', false],
+  ['2026-12-23 04:00Z', true],
+  ['2026-12-23 18:59Z', true],
+  ['2026-12-24 04:00Z', false],
   ['2026-12-26 03:59Z', false],
   ['2026-12-26 04:00Z', true],
   ['2026-12-26 18:59Z', true],
