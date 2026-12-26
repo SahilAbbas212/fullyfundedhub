@@ -220,6 +220,83 @@ export const guides = [
     filter: 'funding_type=Full',
     related: 'pakistan',
   },
+  {
+    slug: 'hungary',
+    category: 'Destination · Hungary',
+    title: 'Hungary scholarships 2027: Stipendium Hungaricum application guide',
+    intro: 'Applying for a funded degree in Hungary? Check the 2027/28 Stipendium Hungaricum deadline, Pakistani nomination route, program requirements and the cost of living before submitting.',
+    steps: [
+      [
+        'When is the Stipendium Hungaricum 2027 deadline?',
+        'The Hungarian provider announced 15 January 2027 at 14:00 CET (18:00 Pakistan time) for its 2027/28 cycle. This is the international portal deadline, not a promise that the national portal closes at the same hour. Check the current sending-partner notice and submit before the earlier deadline. The 2027/28 call is open as of 26 December 2026.',
+      ],
+      [
+        'How Pakistani students apply',
+        'Check the current HEC scholarship call and the Hungarian sending-partner instructions. Pakistani applicants must complete both application routes where required; do not assume that a successful upload on one portal transfers your application to the other. Check whether a national test, nomination or qualification condition applies, and save the confirmation from each portal. Do not reuse the previous intake’s HEC deadline.',
+      ],
+      [
+        'What funding actually covers',
+        'The bachelor’s and master’s call includes tuition support, HUF 43,700 a month for living costs, health coverage and either a dorm room subject to availability or HUF 40,000 a month toward housing. The provider says these payments are not enough to cover every living expense. Budget for the rent gap, travel, deposits and other costs before deciding on a city.',
+      ],
+      [
+        'English language and academic eligibility',
+        'Choose the degree listed for your sending partner, then review its host university admission and language requirements. The call permits evidence of previous education in the program language in relevant cases, but the institution’s requirements decide what is accepted. An English-medium certificate is not a universal IELTS exemption.',
+      ],
+      [
+        'Prepare a two-portal checklist',
+        'Record your degree choice, academic transcript, school certificate, language evidence, identity document, motivation statement and any national selection requirements. Check the current call for permitted later submissions and separate university assessments. Do not leave document uploads until the final hour.',
+      ],
+    ],
+    source: 'https://stipendiumhungaricum.hu/news/apply-for-the-2027-2028-stipendium-hungaricum-scholarship-programme/',
+    label: 'Official 2027/28 call announcement',
+    additionalSources: [
+      { label: 'Application documents and annual call', url: 'https://stipendiumhungaricum.hu/apply/' },
+      { label: 'Official 2027/28 degree call PDF', url: 'https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/BA_MA_OTM_Call_for_Applications_2027_28.pdf' },
+      { label: 'HEC scholarship directory — confirm the current national notice', url: 'https://www.hec.gov.pk/english/scholarshipsgrants/Pages/default.aspx' },
+    ],
+    checked: '2026-12-26',
+    filter: 'country=Hungary',
+    related: 'pakistan',
+  },
+  {
+    slug: 'turkiye',
+    category: 'Destination · Türkiye',
+    title: 'Türkiye Scholarships 2027: Turkey government scholarship application guide',
+    intro: 'Prepare for Türkiye Scholarships by checking degree-level eligibility, the annual application calendar, language conditions and the difference between the general and joint scholarship routes.',
+    steps: [
+      [
+        'When can I apply in 2027?',
+        'The official general calendar lists 10 January to 20 February each year. As of 26 December 2026, this is a planning window for the general 2027 competition; check its separate intake announcement when released. The 2027 YTB–IsDB joint call already specifies 10 January to 20 February 2027. Neither date means applications are open today.',
+      ],
+      [
+        'Check the undergraduate eligibility thresholds',
+        'The general criteria require at least 70 percent for bachelor’s candidates and an age below 21. Medicine, dentistry and pharmacy require 90 percent. Graduate criteria differ. Pakistani citizenship is not excluded by the general nationality rule, but minimum marks and age do not guarantee admission or an award. Verify your precise age eligibility and graduation timing in the current notice.',
+      ],
+      [
+        'Compare the actual funding package',
+        'The full-time program combines university placement with financial and practical support including tuition, accommodation, a stipend, health insurance and Turkish language training. Read the current award terms for the precise amounts and conditions; allow for expenses outside the package. Joint programs can have different terms.',
+      ],
+      [
+        'Check the program language before applying',
+        'The application portal language is not the same as the teaching language. Verify the language of lectures, any mandatory Turkish preparation and whether a particular department requires TOEFL or another recognized exam. Do not interpret a free application as a waiver of all tests.',
+      ],
+      [
+        'Apply through the correct official route',
+        'Use the official TBBS application portal rather than a paid intermediary. Shortlist departments available for your qualification and record the requested documents and selection stages. The YTB–IsDB joint competition is a distinct option inside the portal; consult its eligible country and subject list before selecting joint-program consideration.',
+      ],
+    ],
+    source: 'https://www.turkiyeburslari.gov.tr/calendar/',
+    label: 'Official annual application calendar',
+    additionalSources: [
+      { label: 'General eligibility criteria', url: 'https://turkiyeburslari.gov.tr/scholarshipsprograms' },
+      { label: 'Full-time scholarship benefits', url: 'https://www.turkiyeburslari.gov.tr/fulltimeprograms' },
+      { label: '2027 YTB–IsDB joint scholarship announcement', url: 'https://www.turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128' },
+      { label: 'Official application portal', url: 'https://tbbs.turkiyeburslari.gov.tr/' },
+    ],
+    checked: '2026-12-26',
+    filter: 'country=T%C3%BCrkiye',
+    related: 'no-application-fee',
+  },
 ];
 export const guidePath = (slug) => '/guides/' + slug;
 
@@ -238,6 +315,8 @@ export function guidesForOpportunity(row) {
   const matches = [];
   if (/nusa putra/i.test(row.organization || '')) matches.push('nusa-putra');
   if (/^indonesia$/i.test(row.country || '')) matches.push('indonesia');
+  if (/^hungary$/i.test(row.country || '')) matches.push('hungary');
+  if (/^(turkey|türkiye)$/i.test(row.country || '')) matches.push('turkiye');
   if (/undergraduate|bachelor/i.test(row.degree_level || '')) matches.push('undergraduate');
   if (/computer|computing|artificial intelligence|\bAI\b|engineering|cybersecurity|information technology|robotics|STEM/i.test(row.field_of_study || '')) matches.push('computing');
   matches.push('full-funding');

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { guides, guidesForOpportunity } from '../src/content/guides.js';
 import { homeHeading, homeIntro, homeSearchResources } from '../src/content/home-search.js';
 import { documentHtml } from '../scripts/document.js';
 import { renderHomeResources } from '../scripts/render-home-resources.js';
@@ -19,4 +20,16 @@ test('home resource renderer escapes text and attributes', () => {
   assert.ok(html.includes('a &amp; b'));
   assert.ok(html.includes('/guides/&quot;'));
   assert.ok(html.includes('&lt;click&gt;'));
+});
+
+test('country guides have distinct routes, official sources, and matching catalog filters', () => {
+  assert.equal(new Set(guides.map(g => g.slug)).size, guides.length);
+  for (const [slug, country] of [['hungary','Hungary'], ['turkiye','Türkiye']]) {
+    const guide = guides.find(g => g.slug === slug);
+    assert.equal(new URLSearchParams(guide.filter).get('country'),country);
+    assert.ok(guidesForOpportunity({country,degree_level:'Undergraduate'}).some(g => g.slug === slug));
+    assert.ok(homeSearchResources.some(r => r.href === '/guides/' + slug));
+    assert.ok(guide.additionalSources.every(s => s.url.startsWith('https://')));
+    assert.ok(guides.some(g => g.slug === guide.related));
+  }
 });
