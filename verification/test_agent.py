@@ -81,17 +81,20 @@ class Checks(unittest.TestCase):
         self.s['leads'].append(dict(finding=2,url=self.app,latest=2,decision=None))
         self.assertEqual(self.check(),'pending')
 
-    def test_weekly_only(self):
+    def test_coordinated_schedule(self):
         schedules=ROOT.parent/'.github/workflows'
         weekly=(schedules/'verification.yml').read_text()
         daily=(schedules/'editorial.yml').read_text()
-        self.assertEqual(re.findall(r"cron: '([^']+)'",weekly),['0 4 * * 6'])
+        self.assertEqual(re.findall(r"cron: '([^']+)'",weekly),[])
+        self.assertIn('workflow_call:',weekly)
+        self.assertIn('needs: monitor',daily)
+        self.assertIn('uses: ./.github/workflows/verification.yml',daily)
         self.assertNotIn('workflow_run:',weekly)
         self.assertNotIn('workflow_dispatch:',weekly)
-        self.assertIn("cron: '25 5 * * *'",daily)
-        for workflow in [daily,weekly]:
-            self.assertIn('group: editorial-${{ github.ref }}',workflow)
-            self.assertIn('cancel-in-progress: false',workflow)
+        self.assertEqual(re.findall(r"cron: '([^']+)'",daily),['0 4 * * 3,6','25 5 * * 0,1,2,4,5'])
+        self.assertIn('group: editorial-${{ github.ref }}',daily)
+        self.assertIn('cancel-in-progress: false',daily)
+        self.assertNotIn('concurrency:',weekly)
 
     def test_recheck_older_without_publishing(self):
         self.s['leads'][0]['latest']=1
@@ -114,10 +117,24 @@ class Checks(unittest.TestCase):
                 main()
             rpc.assert_not_called()
 
+    def test_fresh_scan_required(self):
+        env=dict(GITHUB_REF='refs/heads/main',GITHUB_REPOSITORY='SahilAbbas212/fullyfundedhub',
+                 GITHUB_EVENT_NAME='schedule',GITHUB_RUN_NUMBER='3')
+        with patch.dict('os.environ',env),patch('worker.datetime') as clock,patch('worker.rpc',return_value=self.s) as rpc:
+            clock.now.return_value=datetime(2026,12,23,9)
+            with self.assertRaisesRegex(SystemExit,'Missing fresh editorial scan'):
+                main()
+            rpc.assert_called_once_with('snapshot')
+            clock.now.return_value=datetime(2026,12,24,9)
+            rpc.reset_mock()
+            with self.assertRaisesRegex(SystemExit,'Outside Wednesday/Saturday'):
+                main()
+            rpc.assert_not_called()
+
     def test_sitemap_after_insert(self):
         from io import BytesIO
         env=dict(GITHUB_REF='refs/heads/main',GITHUB_REPOSITORY='SahilAbbas212/fullyfundedhub',
-                 GITHUB_EVENT_NAME='schedule',GITHUB_RUN_ID='123',RELEASE='true')
+                 GITHUB_EVENT_NAME='schedule',GITHUB_RUN_ID='123',GITHUB_RUN_NUMBER='2',RELEASE='true')
         xml=b'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://fullyfundedhub.com/opportunities/test-id</loc></url></urlset>'
         with patch.dict('os.environ',env),patch('worker.datetime') as clock,patch('worker.run',return_value=[{'state':'verified','evidence':{'a':1}}]),patch('worker.rpc',side_effect=[self.s,['test-id']]) as rpc,patch('worker.urllib.request.urlopen',side_effect=[BytesIO(b'<urlset/>'),BytesIO(xml)]) as get,patch('worker.time.sleep') as sleep:
             clock.now.return_value=datetime(2026,12,26,9)

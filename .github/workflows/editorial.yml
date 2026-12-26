@@ -2,7 +2,10 @@ name: Editorial watch
 on:
   workflow_dispatch:
   schedule:
-    - cron: '25 5 * * *'
+    # Full discovery and verification: 09:00 PKT Wednesday and Saturday.
+    - cron: '0 4 * * 3,6'
+    # Read-only deadline monitor on the five remaining days.
+    - cron: '25 5 * * 0,1,2,4,5'
 permissions:
   contents: read
 concurrency:
@@ -10,6 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 4 * * 3,6'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -45,8 +49,29 @@ jobs:
           ENABLED: ${{ github.ref == 'refs/heads/main' && vars.EDITORIAL_ENABLED == 'true' }}
           EDITORIAL_TOKEN: ${{ github.ref == 'refs/heads/main' && vars.EDITORIAL_ENABLED == 'true' && secrets.EDITORIAL_TOKEN || '' }}
         run: node scripts/deliver.js
-  alert:
+  verify:
     needs: monitor
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name == 'schedule' &&
+      github.event.schedule == '0 4 * * 3,6' &&
+      vars.EDITORIAL_ENABLED == 'true' && vars.VERIFICATION_ENABLED == 'true' &&
+      needs.monitor.result == 'success'
+    uses: ./.github/workflows/verification.yml
+    secrets:
+      verification_token: ${{ secrets.VERIFICATION_TOKEN }}
+  deadlines:
+    if: github.ref == 'refs/heads/main' && github.event.schedule == '25 5 * * 0,1,2,4,5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -B scripts/check-deadlines.py
+        env:
+          PUBLIC_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+  alert:
+    needs: [monitor, verify, deadlines]
     if: failure() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

@@ -1,28 +1,26 @@
 name: Scholarship verification
 on:
-  schedule:
-    # 04:00 UTC = Saturday 09:00 Asia/Karachi. GitHub may start late.
-    - cron: '0 4 * * 6'
+  workflow_call:
+    secrets:
+      verification_token:
+        required: true
 permissions:
   contents: read
-concurrency:
-  group: editorial-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
   verify:
     if: >-
       github.ref == 'refs/heads/main' && vars.VERIFICATION_ENABLED == 'true' &&
-      github.event_name == 'schedule'
+      github.event_name == 'schedule' && github.event.schedule == '0 4 * * 3,6'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: refs/heads/main
+          ref: ${{ github.sha }}
           persist-credentials: false
       - run: python3 -B verification/worker.py
         env:
-          AGENT_TOKEN: ${{ secrets.VERIFICATION_TOKEN }}
+          AGENT_TOKEN: ${{ secrets.verification_token }}
           PUBLIC_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           RELEASE: ${{ vars.VERIFICATION_PUBLISH == 'true' }}
       - name: Report failed verification
