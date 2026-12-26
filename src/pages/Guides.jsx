@@ -119,6 +119,12 @@ export default function Guides() {
             >
               {g.label} ↗
             </a>
+            {g.additionalSources?.map(source => (
+              <div key={source.url}>
+                <a className="inline-block text-primary underline mt-3" href={source.url}>{source.label} ↗</a>
+              </div>
+            ))}
+            {g.checked && <p className="mt-3 text-xs text-muted-foreground">Source notes checked {g.checked}.</p>}
             <p className="mt-2 text-sm text-muted-foreground">
               This guide explains how to evaluate an offer. Confirm the current
               intake, eligible citizenships and closing date with the provider.

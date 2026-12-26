@@ -5,7 +5,7 @@ export const guides = [
     category: 'Country · Pakistan',
     title: 'International scholarships for Pakistani students',
     intro:
-      'Check Pakistani citizenship eligibility, HSSC qualifications, application fees and nomination routes before paying for translations or tests.',
+      'Find international scholarships for Pakistani students, including fully funded options. Check HSSC eligibility, national nomination, fees and language requirements before paying for tests.',
     steps: [
       [
         'Start with the route',
@@ -175,6 +175,49 @@ export const guides = [
       'https://join.hkust.edu.hk/scholarship-scheme-for-international/asian-olympiad-medalists',
     label: 'HKUST eligible Olympiads and award levels',
     filter: 'q=computer',
+    related: 'pakistan',
+  },
+  {
+    slug: 'no-application-fee',
+    category: 'Funding · Application costs',
+    title: 'Scholarships with no application fee: 2027 application guide',
+    intro:
+      'Find international scholarship routes without an application charge, compare conditional fee waivers and check every cost before applying. Free submission is not the same as full funding.',
+    steps: [
+      [
+        'Which scholarships have no application fee?',
+        'Stipendium Hungaricum states that its online application and admission examinations are free. Sending-partner nomination and host-program eligibility rules still apply. Türkiye Scholarships also accepts applications through its own online system without an application charge. These are fee-policy examples, not a claim that every intake is currently open or that you qualify.',
+      ],
+      [
+        'Distinguish a free application from a fee waiver',
+        'Harvard College offers an admission application fee waiver to students whose families face financial hardship. Follow the application instructions and distinguish the conditional fee waiver from the separate need-based aid decision.',
+      ],
+      [
+        'Check admission, funding and language requirements separately',
+        'An institution may require a paid admission application even if scholarship consideration is free. Check for a separate funding form, degree exclusions, English tests, standardized tests and document costs. An IELTS waiver does not automatically remove these costs.',
+      ],
+      [
+        'Calculate what you need before departure',
+        'Record application fees, tests, translation, passport, visa, medical checks, deposits and transport. In an illustrative budget, a free application plus 30 for documents, 70 for a test and 100 for travel still costs 200 before admission. Use current official amounts in one currency instead of assuming an unlisted charge is zero.',
+      ],
+      [
+        'Check country-specific nomination and application portals',
+        'If the program involves a government sending partner, check the current national call for a second portal, tests and deadlines. Pakistani applicants should check the current HEC notice as well as the international provider’s notice. Keep both submission confirmations where required.',
+      ],
+      [
+        'Build your shortlist safely',
+        'Use official portals and check the intake date. Never pay an agent promising a reserved scholarship place. Sort by application cost, remaining degree cost and verified eligibility. The related directory lists funding opportunities, not exclusively no-fee awards; confirm fees individually.',
+      ],
+    ],
+    source: 'https://stipendiumhungaricum.hu/apply/',
+    label: 'Stipendium Hungaricum application FAQ',
+    additionalSources: [
+      { label: 'Türkiye Scholarships application information', url: 'https://www.turkiyeburslari.gov.tr/' },
+      { label: 'Harvard international admissions and fee waivers', url: 'https://college.harvard.edu/admissions/apply/international-applicants' },
+      { label: 'HEC scholarship directory', url: 'https://www.hec.gov.pk/english/scholarshipsgrants/Pages/default.aspx' },
+    ],
+    checked: '2026-12-26',
+    filter: 'funding_type=Full',
     related: 'pakistan',
   },
 ];

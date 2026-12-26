@@ -14,7 +14,7 @@ test('each reading note has initial HTML and local navigation', () => {
   }
 });
 test('priority articles include two official sources and a dated note', () => {
-  for (const id of ["ea1fa550-8a46-43c0-8493-862ca7e35f41","16e07006-d978-4504-a038-69bf2e12eed9","36db9fe6-ee4f-4229-8fc1-b09d672307f8"]) {
+  for (const id of ["ea1fa550-8a46-43c0-8493-862ca7e35f41","16e07006-d978-4504-a038-69bf2e12eed9","36db9fe6-ee4f-4229-8fc1-b09d672307f8","3e763917-b717-40b2-8983-a68d21f7e0be"]) {
     const note = articleReading(id, tips);
     assert.equal(note.sources.length, 2);
     assert.equal(note.checked, '2026-12-26');

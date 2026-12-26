@@ -40,7 +40,7 @@ for (const [path, title, description] of pages) {
       esc(guide.source) +
       '">' +
       esc(guide.label) +
-      '</a><p><a href="/opportunities?' + esc(guide.filter) + '">Browse relevant scholarships</a> · <a href="' + guidePath(guide.related) + '">Read ' + esc(guides.find(g => g.slug === guide.related).title) + '</a></p>'
+      '</a>' + (guide.additionalSources || []).map(source => '<p><a href="' + esc(source.url) + '">' + esc(source.label) + '</a></p>').join('') + (guide.checked ? '<p>Source notes checked ' + esc(guide.checked) + '.</p>' : '') + '<p><a href="/opportunities?' + esc(guide.filter) + '">Browse relevant scholarships</a> · <a href="' + guidePath(guide.related) + '">Read ' + esc(guides.find(g => g.slug === guide.related).title) + '</a></p>'
     : path === '/guides'
       ? guides
           .map(
