@@ -410,7 +410,7 @@ export const homeSearchMetadata = {
 };
 
 export const featuredGuides = guides.filter(g =>
-  ['undergraduate', 'full-funding', 'pakistan', 'scholarship-cost-calculator'].includes(g.slug)
+  ['undergraduate', 'full-funding', 'pakistan'].includes(g.slug)
 );
 
 /** @param {{country?: string, degree_level?: string, field_of_study?: string, organization?: string}} row */
