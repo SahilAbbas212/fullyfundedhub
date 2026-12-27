@@ -19,16 +19,19 @@ import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 async function main() {
+  const links = path.resolve(__dirname, '..', 'directory-links.local');
+  writeFileSync(links, '{}');
   const client = publicClient();
 
   let xml;
   try {
     const [opportunities, posts] = await Promise.all([
-      publishedPages(client, 'opportunities', 'id,updated_at,created_at'),
-      publishedPages(client, 'blog_posts', 'id,updated_at,created_at'),
+      publishedPages(client, 'opportunities', 'id,title,updated_at,created_at'),
+      publishedPages(client, 'blog_posts', 'id,title,updated_at,created_at'),
     ]);
     if (!opportunities.length) throw new Error('No visible opportunities');
     xml = renderSitemap(opportunities, posts);
+    writeFileSync(links, JSON.stringify({ '/opportunities': opportunities, '/blog': posts }));
     console.log(
       `[generate-sitemap] Included ${opportunities?.length ?? 0} opportunities and ${posts?.length ?? 0} blog posts.`,
     );

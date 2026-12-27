@@ -1,8 +1,10 @@
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { renderTutorial } from './render-tutorial.js';
+import { hungaryTutorial } from '../src/content/tutorials.js';
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { documentHtml, escapeHtml as esc } from './document.js';
 import { pages } from './pages.js';
-import { guides, guidePath, featuredGuides } from '../src/content/guides.js';
+import { pakistanLinks, guideBreadcrumbs, guides, guidePath, featuredGuides } from '../src/content/guides.js';
 import { homeHeading, homeIntro, homeSearchResources } from '../src/content/home-search.js';
 import { renderHomeResources } from './render-home-resources.js';
 import { adSetup } from '../src/lib/commerce.js';
@@ -30,10 +32,19 @@ function emit(file, options) {
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, documentHtml(shell, options));
 }
+const directories = existsSync('directory-links.local')
+  ? JSON.parse(readFileSync('directory-links.local', 'utf8')) : {};
 for (const [path, title, description] of pages) {
+  const links = (directories[path] || [])
+    .filter(row => row.title?.trim() && /^[a-z0-9-]+$/i.test(row.id))
+    .map(row => '<li><a href="' + path + '/' + row.id + '">' + esc(row.title) + '</a></li>')
+    .join('');
   const guide = guides.find((g) => guidePath(g.slug) === path);
   const body = guide
-    ? guide.steps
+    ? (guide.slug === 'pakistan' ? '<h2>Find your scholarship route</h2><p>Degree searches include international listings. Confirm Pakistani eligibility with each provider.</p><ul>' +
+        pakistanLinks.map(([label, href]) => '<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>').join('') + '</ul>' : '') +
+      (guide.slug === 'hungary' ? renderTutorial(hungaryTutorial) : '') +
+      guide.steps
         .map(([h, p]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>')
         .join('') +
       '<a href="' +
@@ -59,7 +70,8 @@ for (const [path, title, description] of pages) {
     path,
     title,
     description,
-    body,
+    body: links ? body + '<ul>' + links + '</ul>' : body,
+    graph: guide ? guideBreadcrumbs(guide) : null,
     heading: path === '/' ? homeHeading.join(' ') : title,
   });
 }

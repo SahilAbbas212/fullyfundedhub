@@ -1,3 +1,6 @@
+import ApplicationTutorial from '@/components/ApplicationTutorial';
+import { tutorialForListing } from '@/content/tutorials';
+import { applicationChecks } from '@/lib/applicationChecks';
 import { opportunitySummary } from '@/lib/description';
 import { fundingLabel } from '@/lib/catalog';
 import { useParams, Link } from 'react-router-dom';
@@ -46,6 +49,7 @@ export default function OpportunityDetail() {
   const reviewed = opp.description?.match(/^Reviewed (\d{4}-\d{2}-\d{2})$/m)?.[1];
   const deadlineStatus = getDeadlineStatus(opp.deadline);
   const daysLeft = getDaysUntil(opp.deadline);
+  const checks = applicationChecks(opp);
   const official = applicationLink(opp.application_url);
   const pageUrl = `https://fullyfundedhub.com/opportunities/${opp.id}`;
 
@@ -143,16 +147,23 @@ export default function OpportunityDetail() {
               <DeadlineTools key={opp.id} opportunity={opp} url={pageUrl} />
             </div>
 
+            <div className="source-note">
+              {reviewed
+                ? 'Last reviewed ' + reviewed
+                : 'Review date unavailable'}
+              <Link className="block underline" to="/editorial-policy">How we check sources</Link>
+              {official && <> Check current terms at <a className="underline" href={official.href} target="_blank" rel="noopener noreferrer">{official.hostname}</a></>}
+            </div>
+            {checks.length > 0 && (
+              <section className="rounded-xl border p-5">
+                <h2 className="font-heading text-xl font-bold">What to confirm before applying</h2>
+                <ul className="list-disc pl-5 mt-3 space-y-2">{checks.map(check => <li key={check}>{check}</li>)}</ul>
+              </section>
+            )}
+            <Link className="block text-primary underline" to="/guides/pakistan">Applying from Pakistan? Check nomination and document requirements</Link>
             {opp.description && (
               <div>
                 <h2 className="font-heading text-xl font-bold mb-3">Overview</h2>
-                <div className="source-note">
-                  {reviewed
-                    ? 'Last reviewed ' + reviewed
-                    : 'Review date unavailable'}
-                  <Link className="block underline" to="/editorial-policy">How we check sources</Link>
-                  {official && <> Check current terms at <a className="underline" href={official.href} target="_blank" rel="noopener noreferrer">{official.hostname}</a></>}
-                </div>
                 <div className="text-muted-foreground leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
                   {opp.description.split('\n').map((line, index) => {
                     const url = applicationLink(line);
@@ -200,6 +211,7 @@ export default function OpportunityDetail() {
             )}
 
             {/* APPLICATION STEPS — new section, numbered timeline */}
+            <ApplicationTutorial tutorial={tutorialForListing(opp)} />
             {Array.isArray(opp.application_steps) && opp.application_steps.length > 0 && (
               <div>
                 <h2 className="font-heading text-xl font-bold mb-4 flex items-center gap-2">

@@ -1,3 +1,6 @@
+import { renderTutorial } from './render-tutorial.js';
+import { tutorialForListing } from '../src/content/tutorials.js';
+import { applicationChecks } from '../src/lib/applicationChecks.js';
 import { escapeHtml as esc } from './document.js';
 import { applicationLink } from '../src/lib/deadlines.js';
 import { fundingLabel } from '../src/lib/catalog.js';
@@ -35,5 +38,7 @@ export function renderOpportunity(row) {
   return facts + paragraph('Overview', row.description) +
     paragraph('Funding details', row.funding_amount) + list('Benefits', row.benefits) +
     list('Eligibility criteria', row.eligibility_criteria) +
-    list('How to apply', row.application_steps) + link + reading;
+    renderTutorial(tutorialForListing(row)) + list('How to apply', row.application_steps) + link +
+    list('What to confirm before applying', applicationChecks(row)) +
+    '<p><a href="/guides/pakistan">Applying from Pakistan? Check nomination and document requirements</a></p>' + reading;
 }
