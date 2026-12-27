@@ -9,6 +9,7 @@ import { supabase } from '@/api/supabaseClient';
 import ReactMarkdown from 'react-markdown';
 import SEO from '@/components/SEO';
 import { Calendar, User, ArrowLeft, ArrowRight } from 'lucide-react';
+import { blogPath, isUuid, isMissingSlugColumn } from '@/lib/slug';
 
 export default function BlogPostDetail() {
   const { id } = useParams();
@@ -16,7 +17,7 @@ export default function BlogPostDetail() {
     queryKey: ['public-article',id], staleTime:60000,
     queryFn: async ({signal}) => {
       const {data,error} = await supabase.from('blog_posts').select('*')
-        .eq('published',true).eq('id',id).abortSignal(signal).maybeSingle();
+        .eq('published',true).eq(isUuid(id) ? 'id' : 'slug',id).abortSignal(signal).maybeSingle();
       if(error) throw error;
       return data;
     }
@@ -24,11 +25,13 @@ export default function BlogPostDetail() {
   const {data:related=[]} = useQuery({
     queryKey: ['other-articles',id,post?.category], enabled:Boolean(post?.category), staleTime:60000,
     queryFn:async ({signal})=>{
-      const {data,error}=await supabase.from('blog_posts').select('id,title,cover_image_url')
-        .eq('published',true).eq('category',post.category).neq('id',id)
+      const load=(columns)=>supabase.from('blog_posts').select(columns)
+        .eq('published',true).eq('category',post.category).neq('id',post.id)
         .order('created_at',{ascending:false}).limit(3).abortSignal(signal);
+      let {data,error}=await load('id,title,cover_image_url,slug');
+      if(isMissingSlugColumn(error)) ({data,error}=await load('id,title,cover_image_url'));
       if(error) throw error;
-      return data || [];
+      return /** @type {any[]} */ (data || []);
     }
   });
   if(isError) return <CatalogError label="this article" retry={refetch}/>;
@@ -52,7 +55,7 @@ export default function BlogPostDetail() {
   }
 
   const tip=articleReading(post.id, tips);
-  const pageUrl = `https://fullyfundedhub.com/blog/${post.id}`;
+  const pageUrl = `https://fullyfundedhub.com${blogPath(post)}`;
 
   const articleJsonLd = {
     '@type': 'Article',
@@ -144,7 +147,7 @@ export default function BlogPostDetail() {
           <h2 className="font-heading text-2xl font-bold mb-6">More in {post.category}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {related.map((r) => (
-              <Link key={r.id} to={`/blog/${r.id}`} className="group glass-card glass-card-hover rounded-2xl overflow-hidden">
+              <Link key={r.id} to={blogPath(r)} className="group glass-card glass-card-hover rounded-2xl overflow-hidden">
                 {r.cover_image_url && (
                   <div className="aspect-video overflow-hidden">
                     <img loading="lazy" decoding="async" src={r.cover_image_url} alt={r.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />

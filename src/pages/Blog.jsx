@@ -3,18 +3,23 @@ import CatalogError from '@/components/CatalogError';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import SEO from '@/components/SEO';
+import { blogPath, isMissingSlugColumn } from '@/lib/slug';
 import { Calendar, User, Newspaper } from 'lucide-react';
 
 export default function Blog() {
   const {data: posts = [], isPending: loading, isError, refetch} = useQuery({
     queryKey: ['public-blog'], staleTime: 60000,
     queryFn: async ({signal}) => {
-      const { data, error } = await supabase.from('blog_posts')
-        .select('id,title,excerpt,author,category,created_at,cover_image_url')
+      const load = (columns) => supabase.from('blog_posts')
+        .select(columns)
         .eq('published', true).order('created_at', { ascending: false })
         .limit(50).abortSignal(signal);
+      let { data, error } = await load('id,title,excerpt,author,category,created_at,cover_image_url,slug');
+      if (isMissingSlugColumn(error)) {
+        ({ data, error } = await load('id,title,excerpt,author,category,created_at,cover_image_url'));
+      }
       if (error) throw error;
-      return data || [];
+      return /** @type {any[]} */ (data || []);
     }
   });
 
@@ -37,7 +42,7 @@ export default function Blog() {
               key={post.id}
             >
               <Link
-                to={`/blog/${post.id}`}
+                to={blogPath(post)}
                 className="group relative glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-accent/20 border border-white/5 hover:border-accent/30"
               >
                 <div className="relative aspect-video overflow-hidden bg-muted">
@@ -45,7 +50,7 @@ export default function Blog() {
                     <img
                       src={post.cover_image_url}
                       alt={post.title}
-                      loading="lazy"
+                      loading="lazy" decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (

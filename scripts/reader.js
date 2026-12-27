@@ -42,3 +42,17 @@ export function publishedPages(client, table, columns) {
       .range(from, to),
   );
 }
+
+import { isMissingSlugColumn } from '../src/lib/slug.js';
+// Select slug when the column exists; transparently retry without it while
+// the slug migration is unapplied.
+export async function publishedPagesMaybeSlug(client, table, columns) {
+  try {
+    return await publishedPages(client, table, columns + ',slug');
+  } catch (error) {
+    if (isMissingSlugColumn(error) || isMissingSlugColumn(error?.cause)) {
+      return publishedPages(client, table, columns);
+    }
+    throw error;
+  }
+}

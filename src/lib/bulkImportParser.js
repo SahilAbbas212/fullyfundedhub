@@ -119,7 +119,13 @@ function parseBlock(rawBlock, index) {
   const degreeLevelRaw = get('degree level');
 
   const isInternship = /internship/i.test(title) || /internship/i.test(get('internship type'));
-  const fundingType = (get('funding type') || '').toLowerCase().includes('partial') ? 'Partial' : 'Full';
+  // QA guardrail: never default to 'Full'. Only an explicit full-funding
+  // statement with no conditional/partial signals earns it; anything else
+  // imports as Partial draft for editorial review.
+  const fundingText = (get('funding type') || '').toLowerCase();
+  const fundingType = /fully funded|full funding/.test(fundingText) &&
+    !/partial|conditional|competitive|need[- ]based|contribution|tuition[- ]only|up to/.test(fundingText)
+    ? 'Full' : 'Partial';
   const monthlyStipend = get('monthly stipend');
 
   const eligibility = eligibilityRaw

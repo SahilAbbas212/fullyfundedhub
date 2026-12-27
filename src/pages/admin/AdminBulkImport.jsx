@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { parseBulkText } from '@/lib/bulkImportParser';
+import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
 import { ArrowLeft, Wand2, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 
 export default function AdminBulkImport() {
@@ -38,7 +39,17 @@ export default function AdminBulkImport() {
     if (toInsert.length === 0) return;
     setSaving(true);
     try {
-      const { error: insertError } = await supabase.from('opportunities').insert(toInsert);
+      // Drafts only (parser sets status), with slug-at-creation when the
+      // slug column exists. A slug collision fails the batch for editorial
+      // review rather than silently suffixing.
+      const withSlugs = toInsert.map((row) => {
+        const slug = slugifyTitle(row.title);
+        return isValidSlug(slug) ? { ...row, slug } : row;
+      });
+      let { error: insertError } = await supabase.from('opportunities').insert(withSlugs);
+      if (isMissingSlugColumn(insertError)) {
+        ({ error: insertError } = await supabase.from('opportunities').insert(toInsert));
+      }
       if (insertError) throw insertError;
       navigate('/admin/opportunities');
     } catch (err) {

@@ -2,6 +2,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { Save, Send, Sparkles, ArrowLeft } from 'lucide-react';
+import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
 
 const emptyForm = {
   title: '', organization: '', country: '', country_code: '',
@@ -59,7 +60,14 @@ export default function AdminOpportunityForm() {
         const { error } = await supabase.from('opportunities').update(payload).eq('id', id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from('opportunities').insert(payload);
+        // Slug at creation: stop minting UUID-only records once the slug
+        // column exists; retry without it while the migration is unapplied.
+        const slug = slugifyTitle(payload.title);
+        let { error } = await supabase.from('opportunities')
+          .insert(/** @type {any} */ (isValidSlug(slug) ? { ...payload, slug } : payload));
+        if (isMissingSlugColumn(error)) {
+          ({ error } = await supabase.from('opportunities').insert(payload));
+        }
         if (error) throw error;
       }
       navigate('/admin/opportunities');

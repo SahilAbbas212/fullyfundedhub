@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { Check, X, Mail, Globe, Calendar, Building2, Loader2 } from 'lucide-react';
+import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
 
 export default function AdminSubmissions() {
   const [submissions, setSubmissions] = useState([]);
@@ -25,7 +26,8 @@ export default function AdminSubmissions() {
   const handleApprove = async (sub) => {
     setActionLoading(sub.id);
     // Create a draft opportunity from the submission
-    const { error: createError } = await supabase.from('opportunities').insert({
+    const slug = slugifyTitle(sub.title);
+    const draft = {
       title: sub.title,
       organization: sub.organization,
       country: sub.country,
@@ -39,7 +41,12 @@ export default function AdminSubmissions() {
       eligibility_criteria: sub.eligibility_criteria ? sub.eligibility_criteria.split('\n').map((s) => s.trim()).filter(Boolean) : [],
       description: sub.description,
       status: 'draft',
-    });
+    };
+    let { error: createError } = await supabase.from('opportunities')
+      .insert(isValidSlug(slug) ? { ...draft, slug } : draft);
+    if (isMissingSlugColumn(createError)) {
+      ({ error: createError } = await supabase.from('opportunities').insert(draft));
+    }
     if (!createError) {
       await supabase.from('submissions').update({ status: 'approved' }).eq('id', sub.id);
       setSubmissions((prev) => prev.filter((s) => s.id !== sub.id));

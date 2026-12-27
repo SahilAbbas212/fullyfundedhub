@@ -60,6 +60,7 @@ export default function Navbar() {
             <img
               src="/mark.svg"
               alt=""
+              width="36" height="36"
               className="w-9 h-9 rounded-lg object-cover object-left shadow-lg group-hover:scale-105 transition-transform duration-300"
             />
             <span className="font-heading text-xl font-bold tracking-tight">

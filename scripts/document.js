@@ -69,6 +69,18 @@ export function documentHtml(
         escapeHtml(description) +
         '</p>' +
         body +
-        '<p><a href="/">Home</a> · <a href="/opportunities">Opportunities</a> · <a href="/guides">Guides</a> · <a href="/blog">Articles</a></p></main></div>',
+        '<nav aria-label="Site"><p><a href="/">Home</a> · <a href="/opportunities">Opportunities</a> · <a href="/guides">Guides</a> · <a href="/blog">Articles</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/faq">FAQ</a></p>' +
+        '<p><a href="/editorial-policy">Editorial policy</a> · <a href="/advertising">Advertising</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a> · <a href="/cookie-policy">Cookie policy</a></p></nav></main></div>',
     );
+}
+
+// Keep <title> within ~65 chars: drop the brand suffix first, then truncate
+// at a word boundary. The full title still appears as the page H1.
+export function seoTitle(title, suffix = ' — FullyFundedHub') {
+  const clean = String(title ?? '').replace(/\s+/g, ' ').trim();
+  if ((clean + suffix).length <= 65) return clean + suffix;
+  if (clean.length <= 65) return clean;
+  const cut = clean.slice(0, 64);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 30 ? cut.slice(0, lastSpace) : cut).trim() + '…';
 }

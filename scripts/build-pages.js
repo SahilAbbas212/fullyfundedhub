@@ -6,6 +6,8 @@ import { guides, guidePath, featuredGuides } from '../src/content/guides.js';
 import { homeHeading, homeIntro, homeSearchResources } from '../src/content/home-search.js';
 import { renderHomeResources } from './render-home-resources.js';
 import { adSetup } from '../src/lib/commerce.js';
+import { trustBody } from './prerender-trust.js';
+import { recordPath } from '../src/lib/slug.js';
 import { loadEnv } from 'vite';
 const dir = resolve(process.argv[2] || 'dist');
 const env = loadEnv('production', process.cwd(), 'VITE_');
@@ -30,6 +32,30 @@ function emit(file, options) {
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, documentHtml(shell, options));
 }
+// Crawler-visible listing links for /opportunities and /blog initial HTML
+// (orphan fix: previously zero listing links without JS). Best-effort at
+// build time: without Supabase env the pages still emit with guide links.
+async function listingLinks() {
+  try {
+    const { publicClient } = await import('./public-client.js');
+    const { publishedPagesMaybeSlug } = await import('./reader.js');
+    const client = publicClient();
+    const [opps, posts] = await Promise.all([
+      publishedPagesMaybeSlug(client, 'opportunities', 'id,title,country,degree_level,deadline'),
+      publishedPagesMaybeSlug(client, 'blog_posts', 'id,title'),
+    ]);
+    const item = (section, row, extra) =>
+      '<li><a href="' + recordPath(section, row) + '">' + esc(row.title) + '</a>' + (extra ? ' — ' + esc(extra) : '') + '</li>';
+    return {
+      opportunities: '<h2>Current opportunities</h2><ul>' +
+        opps.map((o) => item('opportunities', o, [o.country, o.degree_level, o.deadline ? 'deadline ' + String(o.deadline).slice(0, 10) : ''].filter(Boolean).join(' · '))).join('') + '</ul>',
+      blog: '<h2>Latest articles</h2><ul>' + posts.map((b) => item('blog', b)).join('') + '</ul>',
+    };
+  } catch {
+    return { opportunities: '', blog: '' };
+  }
+}
+const listings = await listingLinks();
 for (const [path, title, description] of pages) {
   const guide = guides.find((g) => guidePath(g.slug) === path);
   const body = guide
@@ -53,8 +79,9 @@ for (const [path, title, description] of pages) {
           )
           .join('')
       : path === '/' ? '<p>' + esc(homeIntro) + '</p><p><a href="/opportunities?funding_type=Full">Browse fully funded opportunities</a></p><h2>How it works</h2><p>Discover opportunities, confirm eligibility and closing dates with the official provider, and plan your applications.</p><h2>Scholarship application guides</h2><ul>' + featuredGuides.map(g => '<li><a href="' + guidePath(g.slug) + '">' + esc(g.title) + '</a></li>').join('') + '</ul>' + renderHomeResources(homeSearchResources)
-      : path === '/opportunities' ? '<h2>Explore the funding directory</h2><p>Search scholarships and internships by country, degree level and field of study. Compare tuition and living support, and check each provider’s requirements and closing time before applying.</p><p><a href="/guides">Explore scholarship guides</a> for help comparing funding and eligibility.</p>'
-      : '';
+      : path === '/opportunities' ? '<h2>Explore the funding directory</h2><p>Search scholarships and internships by country, degree level and field of study. Compare tuition and living support, and check each provider’s requirements and closing time before applying.</p><p><a href="/guides">Explore scholarship guides</a> for help comparing funding and eligibility.</p>' + listings.opportunities
+      : path === '/blog' ? '<p>Practical advice on scholarships, application essays, interviews, funding and visas.</p>' + listings.blog + '<p><a href="/guides">Explore scholarship guides</a></p>'
+      : trustBody(path);
   emit(path === '/' ? 'index.html' : path.slice(1) + '/index.html', {
     path,
     title,

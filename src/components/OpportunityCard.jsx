@@ -1,5 +1,6 @@
 ﻿import { memo } from 'react';
 import { fundingLabel } from '@/lib/catalog';
+import { opportunityPath } from '@/lib/slug';
 import { Link } from 'react-router-dom';
 import { Globe2, Building2, GraduationCap } from 'lucide-react';
 import CountdownBadge from '@/components/CountdownBadge';
@@ -39,7 +40,7 @@ function OpportunityCard({ opportunity }) {
 
           <div>
             <h3 className="font-heading text-lg font-bold leading-snug group-hover:text-primary transition-colors line-clamp-2">
-              <Link to={`/opportunities/${opportunity.id}`} className="after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary">
+              <Link to={opportunityPath(opportunity)} className="after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary">
                 {opportunity.title}
               </Link>
             </h3>

@@ -12,7 +12,8 @@ import { renderSitemap } from './sitemap.js';
 // runs before every `npm run build` and the fresh file gets copied into
 // dist/ by Vite's static `public/` copy step.
 
-import { publicClient, publishedPages } from './public-client.js';
+import { publicClient } from './public-client.js';
+import { publishedPagesMaybeSlug } from './reader.js';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -24,8 +25,8 @@ async function main() {
   let xml;
   try {
     const [opportunities, posts] = await Promise.all([
-      publishedPages(client, 'opportunities', 'id,updated_at,created_at'),
-      publishedPages(client, 'blog_posts', 'id,updated_at,created_at'),
+      publishedPagesMaybeSlug(client, 'opportunities', 'id,updated_at,created_at'),
+      publishedPagesMaybeSlug(client, 'blog_posts', 'id,updated_at,created_at'),
     ]);
     if (!opportunities.length) throw new Error('No visible opportunities');
     xml = renderSitemap(opportunities, posts);

@@ -18,10 +18,32 @@ export function daysUntil(deadline, now = new Date()) {
 
 const normalize = value => String(value ?? '').trim().toLowerCase();
 
+// Funding-label QA guardrail (implementation-spec item 7): conditional,
+// competitive, contribution-style or tuition-only coverage must NEVER be
+// labelled "Fully funded", even if a legacy row says funding_type = 'Full'.
+// The reviewed coverage text in funding_amount wins over the coarse type.
+const conditionalSignals = /\b(conditional|competitive|need[- ]based|contribution|tuition[- ]only|partial|up to|subject to (?:availability|funding|selection))\b/i;
+
+export function fundingIssues(row) {
+  const issues = [];
+  const amount = String(row?.funding_amount ?? '');
+  if (row?.funding_type === 'Full' && conditionalSignals.test(amount)) {
+    issues.push('funding_type=Full conflicts with conditional/partial coverage text; label downgraded pending editorial review');
+  }
+  if (row?.funding_type === 'Full' && !amount.trim()) {
+    issues.push('funding_type=Full with no itemised coverage text; verify tuition + living support before publishing');
+  }
+  return issues;
+}
+
 // Preserve legacy database values and recognise explicit reviewed coverage only.
 export function fundingClass(row) {
   const label = row.funding_amount?.split(' — ')[0];
-  return ['Full tuition','Need-based financial aid'].includes(label) ? label : row.funding_type;
+  if (['Full tuition','Need-based financial aid'].includes(label)) return label;
+  if (row.funding_type === 'Full' && conditionalSignals.test(String(row.funding_amount ?? ''))) {
+    return 'Partial';
+  }
+  return row.funding_type;
 }
 
 export function fundingLabel(row) {
@@ -124,7 +146,13 @@ export async function readPages(fetchPage) {
   const seen = new Set();
   while (true) {
     const { data, error, count } = await fetchPage(rows.length, rows.length + 199);
-    if (error || !Array.isArray(data) || !Number.isInteger(count)) throw new Error('Catalog unavailable');
+    if (error || !Array.isArray(data) || !Number.isInteger(count)) {
+      // Preserve the provider error code/message (e.g. missing slug column)
+      // so callers can fall back; message stays generic for UI display.
+      const err = /** @type {any} */ (new Error('Catalog unavailable'));
+      err.code = error?.code; err.cause = error;
+      throw err;
+    }
     for (const row of data) {
       if (seen.has(row.id)) throw new Error('Catalog changed during loading');
       seen.add(row.id);

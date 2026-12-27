@@ -1,5 +1,6 @@
 import { opportunitySummary } from '@/lib/description';
 import { fundingLabel } from '@/lib/catalog';
+import { opportunityPath } from '@/lib/slug';
 import { useParams, Link } from 'react-router-dom';
 import DeadlineTools from '@/components/DeadlineTools';
 import { applicationLink } from '@/lib/deadlines';
@@ -47,7 +48,7 @@ export default function OpportunityDetail() {
   const deadlineStatus = getDeadlineStatus(opp.deadline);
   const daysLeft = getDaysUntil(opp.deadline);
   const official = applicationLink(opp.application_url);
-  const pageUrl = `https://fullyfundedhub.com/opportunities/${opp.id}`;
+  const pageUrl = `https://fullyfundedhub.com${opportunityPath(opp)}`;
 
   // The directory cannot reliably establish all job posting requirements.
   const breadcrumbJsonLd = {

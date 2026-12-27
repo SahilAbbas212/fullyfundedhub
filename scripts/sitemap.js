@@ -1,4 +1,5 @@
 import {pages} from './pages.js';
+import {recordPath} from '../src/lib/slug.js';
 const SITE_URL = 'https://fullyfundedhub.com';
 
 function xmlEscape(str) {
@@ -28,13 +29,11 @@ export function renderSitemap(opportunities, posts) {
   const staticUrls = pages.map(([path]) => ({loc:SITE_URL+path}));
   const dynamicUrls = [
     ...(opportunities || []).map((o) => ({
-      loc: `${SITE_URL}/opportunities/${o.id}`,
-      priority: '0.85',
+      loc: SITE_URL + recordPath('opportunities', o),
       lastmod: (o.updated_at || o.created_at || '').slice(0, 10) || undefined,
     })),
     ...(posts || []).map((p) => ({
-      loc: `${SITE_URL}/blog/${p.id}`,
-      priority: '0.6',
+      loc: SITE_URL + recordPath('blog', p),
       lastmod: (p.updated_at || p.created_at || '').slice(0, 10) || undefined,
     })),
   ];

@@ -3,6 +3,7 @@ Allow: /
 
 Disallow: /admin
 Disallow: /dashboard
+Disallow: /planner
 Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
