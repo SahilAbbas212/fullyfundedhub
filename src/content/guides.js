@@ -28,7 +28,32 @@ export const guides = [
       'https://www.hec.gov.pk/english/scholarshipsgrants/Pages/default.aspx',
     label: 'HEC scholarship directory',
     filter: 'degree_level=Undergraduate',
-    related: 'undergraduate',
+    related: 'fulbright-pakistan',
+  },
+  {
+    slug: 'fulbright-pakistan',
+    category: 'Pakistan · United States',
+    title: 'Fulbright Pakistan scholarships for master’s and PhD study',
+    intro: 'Check USEFP education requirements, GRE preparation, funding and return obligations for Pakistani applicants. Find official videos and updates.',
+    steps: [
+      ['Which degree fits?', 'For a master’s, USEFP asks for 16 years of formal education through a four-year bachelor’s or a bachelor’s and master’s combination. MBA and public policy or administration applicants need two years of relevant work experience.'],
+      ['Considering a PhD?', 'Check that your master’s, MPhil or comparable degree brings you to at least 18 years of education. Clinical medicine is excluded at both levels.'],
+      ['Prepare the application', 'Check the intake year and closing date on the USEFP page before booking the GRE General. Review the score requirements for your field, collect transcripts and ask three referees for letters.'],
+      ['What does funding cover?', 'USEFP lists tuition, required textbooks, airfare, a living stipend and health insurance. Review the return and service agreement before accepting. PhD recipients also sign an HEC bond.'],
+      ['Check a video or social post', 'USEFP links to the accounts below from its program page. Compare the intake, deadline and portal in any post with the current written call. Never send identity documents or payment to an account in the comments.'],
+    ],
+    source: 'https://www.usefp.org/scholarships/fulbright-degree.cfm',
+    label: 'USEFP Fulbright Degree Program',
+    checked: '2026-12-27',
+    additionalSources: [
+      { label: 'USEFP videos on YouTube', url: 'https://www.youtube.com/USEFPak' },
+      { label: 'USEFP on Facebook', url: 'https://www.facebook.com/USEFP' },
+      { label: 'USEFP on Instagram', url: 'https://www.instagram.com/usefpakistan/' },
+      { label: 'USEFP on LinkedIn', url: 'https://www.linkedin.com/company/united-states-educational-foundation-in-pakistan' },
+      { label: 'USEFP on X', url: 'https://twitter.com/USEFP' },
+    ],
+    filter: 'q=Fulbright',
+    related: 'pakistan',
   },
   {
     slug: 'indonesia',
@@ -430,9 +455,10 @@ export const featuredGuides = guides.filter(g =>
   ['undergraduate', 'full-funding', 'pakistan'].includes(g.slug)
 );
 
-/** @param {{country?: string, degree_level?: string, field_of_study?: string, organization?: string}} row */
+/** @param {{country?: string, degree_level?: string, field_of_study?: string, organization?: string, title?: string, application_url?: string}} row */
 export function guidesForOpportunity(row) {
   const matches = [];
+  if (/^(www\.)?usefp\.org$/i.test((row.application_url || '').split('/')[2] || '') && /fulbright/i.test(row.title || '')) matches.push('fulbright-pakistan');
   if (/nusa putra/i.test(row.organization || '')) matches.push('nusa-putra');
   if (/^indonesia$/i.test(row.country || '')) matches.push('indonesia');
   if (/^hungary$/i.test(row.country || '')) matches.push('hungary');
@@ -444,4 +470,24 @@ export function guidesForOpportunity(row) {
   if (/computer|computing|artificial intelligence|\bAI\b|engineering|cybersecurity|information technology|robotics|STEM/i.test(row.field_of_study || '')) matches.push('computing');
   matches.push('full-funding');
   return matches.slice(0, 3).flatMap(slug => guides.filter(g => g.slug === slug));
+}
+
+export const pakistanLinks = [
+  ['Bachelor’s', '/opportunities?degree_level=Undergraduate'],
+  ['Master’s', '/opportunities?degree_level=Masters'],
+  ['PhD', '/opportunities?degree_level=PhD'],
+  ['Fulbright and official USEFP social channels', '/guides/fulbright-pakistan'],
+  ['Hungary and HEC nomination', '/guides/hungary'],
+  ['Japan and the embassy route', '/guides/japan'],
+  ['Türkiye Scholarships', '/guides/turkiye'],
+  ['Estimate out-of-pocket costs', '/guides/scholarship-cost-calculator'],
+];
+export function guideBreadcrumbs(g) {
+  const base = 'https://fullyfundedhub.com';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Home', '/'], ['Field guides', '/guides'], [g.title, guidePath(g.slug)]]
+      .map(([name, path], i) => ({ '@type': 'ListItem', name, item: base + path, position: i + 1 })),
+  };
 }

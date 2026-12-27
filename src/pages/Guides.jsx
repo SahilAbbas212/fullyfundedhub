@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import SEO from '@/components/SEO';
-import { guides, guidePath } from '@/content/guides';
+import { pakistanLinks, guideBreadcrumbs, guides, guidePath } from '@/content/guides';
 import PageNotFound from '@/lib/PageNotFound';
 import { useCatalog } from '@/hooks/useCatalog';
 import { byDeadline, daysUntil, filterKeys, matches } from '@/lib/catalog';
@@ -47,33 +47,12 @@ export default function Guides() {
     g?.intro ||
     'Choose a destination, check eligibility and compare the true cost of funding an international degree.';
   const next = guides.find((x) => x.slug === g?.related);
-  const url = 'https://fullyfundedhub.com/guides';
-  const list = g
-    ? [
-        ['Home', 'https://fullyfundedhub.com/'],
-        ['Field guides', url],
-        [title, url + '/' + slug],
-      ]
-    : null;
   return (
     <div className="mx-auto max-w-5xl px-5 py-12 sm:py-20">
       <SEO
         title={title + ' — FullyFundedHub'}
         description={description}
-        jsonLd={
-          list
-            ? {
-                '@context': 'https://schema.org',
-                '@type': 'BreadcrumbList',
-                itemListElement: list.map(([name, item], i) => ({
-                  '@type': 'ListItem',
-                  name,
-                  item,
-                  position: i + 1,
-                })),
-              }
-            : undefined
-        }
+        jsonLd={g ? guideBreadcrumbs(g) : undefined}
       />
       <div className="max-w-3xl">
         <Link className="eyebrow" to="/guides">
@@ -108,6 +87,15 @@ export default function Guides() {
         <div className="max-w-3xl mt-9">
           {g.slug === 'gpa-calculator' && <Suspense fallback={<p role="status">Loading calculator…</p>}><GpaCalculator /></Suspense>}
           {g.slug === 'scholarship-cost-calculator' && <Suspense fallback={<p role="status">Loading calculator…</p>}><StudyCostCalculator /></Suspense>}
+          {g.slug === 'pakistan' && (
+            <section className="glass-card rounded-2xl p-6 mb-8">
+              <h2 className="font-heading text-xl font-bold">Find your scholarship route</h2>
+              <p className="my-3 text-sm">Degree searches include international listings. Confirm Pakistani eligibility with each provider.</p>
+              <div className="flex flex-wrap gap-3">
+                {pakistanLinks.map(([label, to]) => <Link key={to} to={to} className="rounded-xl bg-primary/10 px-4 py-3 text-sm font-semibold text-primary hover:underline">{label} →</Link>)}
+              </div>
+            </section>
+          )}
           {g.steps.map(([heading, body], i) => (
             <section className="flex gap-4 py-7 border-t" key={heading}>
               <span className="text-primary font-semibold">0{i + 1}</span>
