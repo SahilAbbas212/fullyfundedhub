@@ -1,3 +1,5 @@
+import ApplicationTutorial from '@/components/ApplicationTutorial';
+import { hungaryTutorial } from '@/content/tutorials';
 import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import SEO from '@/components/SEO';
@@ -96,6 +98,7 @@ export default function Guides() {
               </div>
             </section>
           )}
+          {g.slug === 'hungary' && <ApplicationTutorial tutorial={hungaryTutorial} />}
           {g.steps.map(([heading, body], i) => (
             <section className="flex gap-4 py-7 border-t" key={heading}>
               <span className="text-primary font-semibold">0{i + 1}</span>

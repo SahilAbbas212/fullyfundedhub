@@ -1,3 +1,5 @@
+import ApplicationTutorial from '@/components/ApplicationTutorial';
+import { tutorialForListing } from '@/content/tutorials';
 import { applicationChecks } from '@/lib/applicationChecks';
 import { opportunitySummary } from '@/lib/description';
 import { fundingLabel } from '@/lib/catalog';
@@ -209,6 +211,7 @@ export default function OpportunityDetail() {
             )}
 
             {/* APPLICATION STEPS — new section, numbered timeline */}
+            <ApplicationTutorial tutorial={tutorialForListing(opp)} />
             {Array.isArray(opp.application_steps) && opp.application_steps.length > 0 && (
               <div>
                 <h2 className="font-heading text-xl font-bold mb-4 flex items-center gap-2">

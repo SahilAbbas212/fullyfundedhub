@@ -1,3 +1,5 @@
+import { renderTutorial } from './render-tutorial.js';
+import { hungaryTutorial } from '../src/content/tutorials.js';
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { documentHtml, escapeHtml as esc } from './document.js';
@@ -41,6 +43,7 @@ for (const [path, title, description] of pages) {
   const body = guide
     ? (guide.slug === 'pakistan' ? '<h2>Find your scholarship route</h2><p>Degree searches include international listings. Confirm Pakistani eligibility with each provider.</p><ul>' +
         pakistanLinks.map(([label, href]) => '<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>').join('') + '</ul>' : '') +
+      (guide.slug === 'hungary' ? renderTutorial(hungaryTutorial) : '') +
       guide.steps
         .map(([h, p]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>')
         .join('') +
