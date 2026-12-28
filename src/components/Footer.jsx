@@ -95,6 +95,7 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li><Link to="/opportunities" className="hover:text-primary transition-colors">Opportunities</Link></li>
               <li><Link to="/guides" className="hover:text-primary">Scholarship guides</Link></li>
+              <li><Link to="/guides/deadline-calendar" className="hover:text-primary">Deadline calendar 2027</Link></li>
               <li><Link to="/blog"  className="hover:text-primary transition-colors">Blog</Link></li>
               <li><Link to="/about" className="hover:text-primary transition-colors">About</Link></li>
               <li><Link to="/contact" className="hover:text-primary transition-colors">Contact</Link></li>

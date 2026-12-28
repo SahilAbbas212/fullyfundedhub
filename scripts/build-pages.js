@@ -4,6 +4,7 @@ import { documentHtml, escapeHtml as esc } from './document.js';
 import { pages } from './pages.js';
 import { pakistanLinks, guides, guidePath, featuredGuides, guideGroups } from '../src/content/guides.js';
 import { renderTutorial } from './render-tutorial.js';
+import { renderDeadlineCalendar } from './render-deadline-calendar.js';
 import { hungaryTutorial } from '../src/content/tutorials.js';
 import { homeHeading, homeIntro, homeSearchResources } from '../src/content/home-search.js';
 import { renderHomeResources } from './render-home-resources.js';
@@ -88,6 +89,7 @@ for (const [path, title, description] of pages) {
     ? (guide.slug === 'pakistan' ? '<h2>Find your scholarship route</h2><p>Degree searches include international listings. Confirm Pakistani eligibility with each provider.</p><ul>' +
         pakistanLinks.map(([label, href]) => '<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>').join('') + '</ul>' : '') +
       (guide.slug === 'hungary' ? renderTutorial(hungaryTutorial) : '') +
+      (guide.slug === 'deadline-calendar' ? renderDeadlineCalendar() : '') +
       guide.steps
         .map(([h, p]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>')
         .join('') +

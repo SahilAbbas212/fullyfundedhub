@@ -24,11 +24,18 @@ test('webPage schema carries dateModified only when a real checked date exists',
   assert.ok(!('dateModified' in webPage({ name: 'x', path: '/guides/pakistan' })));
 });
 
-test('manifest icons are square PNGs at their declared sizes', () => {
+test('manifest icons are square at their declared sizes', () => {
   const manifest = JSON.parse(readFileSync(new URL('../public/manifest.json', import.meta.url), 'utf8'));
   for (const icon of manifest.icons) {
     const buf = readFileSync(new URL('../public' + icon.src, import.meta.url));
-    assert.equal(buf.readUInt32BE(16), buf.readUInt32BE(20), icon.src + ' not square');
-    assert.equal(`${buf.readUInt32BE(16)}x${buf.readUInt32BE(20)}`, icon.sizes);
+    if (icon.type === 'image/svg+xml') {
+      const viewBox = buf.toString('utf8').match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/);
+      assert.ok(viewBox, icon.src + ' missing viewBox');
+      assert.equal(viewBox[3], viewBox[4], icon.src + ' not square');
+      assert.equal(icon.sizes, 'any', icon.src + ' SVG sizes must be any');
+    } else {
+      assert.equal(buf.readUInt32BE(16), buf.readUInt32BE(20), icon.src + ' not square');
+      assert.equal(`${buf.readUInt32BE(16)}x${buf.readUInt32BE(20)}`, icon.sizes);
+    }
   }
 });

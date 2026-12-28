@@ -5,7 +5,7 @@ export const guides = [
     category: 'Country · Pakistan',
     seoTitle: "Fully Funded Scholarships for Pakistani Students 2027",
     metaDescription: "Fully funded scholarships for Pakistani students in 2027: HEC nomination routes, deadlines in PKT, no-fee/without-IELTS options.",
-    links: [{ slug: 'hungary', label: 'Stipendium Hungaricum deadline for Pakistanis' }, { slug: 'turkiye', label: 'Türkiye Burslari 2027 guide' }, { slug: 'without-ielts', label: 'Scholarships without IELTS — the three English rules' }, { slug: 'gpa-calculator', label: 'Percentage to GPA calculator' }],
+    links: [{ slug: 'hungary', label: 'Stipendium Hungaricum deadline for Pakistanis' }, { slug: 'turkiye', label: 'Türkiye Burslari 2027 guide' }, { slug: 'without-ielts', label: 'Scholarships without IELTS — the three English rules' }, { slug: 'gpa-calculator', label: 'Percentage to GPA calculator' }, { slug: 'deadline-calendar', label: 'Scholarship deadline calendar 2027' }],
     title: 'International scholarships for Pakistani students',
     intro:
       'Find international scholarships for Pakistani students, including fully funded options. Check HSSC eligibility, national nomination, fees and language requirements before paying for tests.',
@@ -163,7 +163,7 @@ export const guides = [
     category: 'Degree · Bachelor’s',
     seoTitle: "Fully Funded Undergraduate Scholarships 2027",
     metaDescription: "Fully funded undergraduate scholarships for international students in 2027: eligibility, fees, English rules and deadlines.",
-    links: [{ slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'without-ielts', label: 'Undergraduate routes without IELTS' }, { slug: 'no-application-fee', label: 'No application fee scholarships' }, { slug: 'hungary', label: 'Stipendium Hungaricum 2027' }],
+    links: [{ slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'without-ielts', label: 'Undergraduate routes without IELTS' }, { slug: 'no-application-fee', label: 'No application fee scholarships' }, { slug: 'hungary', label: 'Stipendium Hungaricum 2027' }, { slug: 'deadline-calendar', label: 'Verified undergraduate deadlines 2027' }],
     title: 'International undergraduate scholarships: 2027 application guide',
     intro:
       'Compare fully funded, full-tuition and need-based undergraduate scholarships for international students. Build your 2027 application plan around eligibility, costs and deadlines.',
@@ -274,7 +274,7 @@ export const guides = [
     category: 'Destination · Hungary',
     seoTitle: "Stipendium Hungaricum 2027: HEC Deadline for Pakistanis",
     metaDescription: "Stipendium Hungaricum 2027/28: Tempus deadline extended to 1 Feb 2027, HEC portal time for Pakistanis, funding and documents.",
-    links: [{ slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'scholarship-cost-calculator', label: 'Estimate your remaining cost in Hungary' }, { slug: 'without-ielts', label: 'English rules without IELTS' }, { slug: 'no-application-fee', label: 'Scholarships with no application fee' }],
+    links: [{ slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'scholarship-cost-calculator', label: 'Estimate your remaining cost in Hungary' }, { slug: 'without-ielts', label: 'English rules without IELTS' }, { slug: 'no-application-fee', label: 'Scholarships with no application fee' }, { slug: 'deadline-calendar', label: 'All verified 2027 deadlines in one table' }],
     title: 'Hungary scholarships 2027: Stipendium Hungaricum application guide',
     intro: 'Applying for a funded degree in Hungary? The Tempus portal deadline for 2027/28 is extended to 1 February 2027; Pakistani applicants must also meet the earlier HEC portal time. Check both before submitting.',
     steps: [
@@ -317,7 +317,7 @@ export const guides = [
     category: 'Destination · Türkiye',
     seoTitle: "Türkiye Burslari 2027: Deadline, Eligibility, IELTS Rules",
     metaDescription: "Türkiye Burslari 2027: application window, undergraduate eligibility (70%, under 21), funding package, programme-language/IELTS rules.",
-    links: [{ slug: 'without-ielts', label: 'Scholarships without IELTS — the three English rules' }, { slug: 'no-application-fee', label: 'No application fee scholarships' }, { slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'full-funding', label: 'What fully funded covers' }],
+    links: [{ slug: 'without-ielts', label: 'Scholarships without IELTS — the three English rules' }, { slug: 'no-application-fee', label: 'No application fee scholarships' }, { slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'full-funding', label: 'What fully funded covers' }, { slug: 'deadline-calendar', label: 'Scholarship deadline calendar 2027' }],
     title: 'Türkiye Scholarships 2027: Turkey government scholarship application guide',
     intro: 'Prepare for Türkiye Scholarships by checking degree-level eligibility, the annual application calendar, language conditions and the difference between the general and joint scholarship routes.',
     steps: [
@@ -535,6 +535,31 @@ export const guides = [
     filter: 'funding_type=Full',
     related: 'no-application-fee',
   },
+  {
+    slug: 'deadline-calendar',
+    category: 'Free student tool · Deadlines',
+    seoTitle: 'Scholarship Deadline Calendar 2027 — Verified Dates',
+    metaDescription: 'Verified scholarship deadlines for 2027 in one table: Hungary, Türkiye, KAIST, GKS and MEXT dates with time zones, status and official sources.',
+    links: [{ slug: 'hungary', label: 'Stipendium Hungaricum two-portal deadlines' }, { slug: 'turkiye', label: 'Türkiye Burslari 2027 application window' }, { slug: 'south-korea', label: 'KAIST and GKS deadlines compared' }, { slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'no-application-fee', label: 'Scholarships with no application fee' }],
+    title: 'Scholarship deadline calendar 2027: verified closing dates',
+    intro: 'One table of scholarship deadlines checked against official provider pages — with time zones, application fees, English rules and an honest label where a date is announced but not yet confirmed. Download the confirmed dates as a calendar file.',
+    steps: [
+      ['How to read the status labels', 'Open means the provider has confirmed that closing date for that intake and it has not passed. Announced — not yet open means the window is confirmed but has not started. Date unconfirmed means we will not print a deadline: the date may be announced through other channels or follow an annual pattern, but it is not yet confirmed on the provider’s own page for this intake. Closed rows stay in the table so you can see that a cycle has ended instead of trusting an old blog post.'],
+      ['Two portals, two deadlines — submit by the earlier one', 'Some routes require two submissions, such as the Tempus portal and the HEC portal for Stipendium Hungaricum applicants from Pakistan. Each portal keeps its own closing time, and a successful upload on one does not transfer to the other. Record both confirmation numbers and work to the earlier time, in the time zone stated — a 14:00 CET deadline is 18:00 in Pakistan, not midnight.'],
+      ['Why some rows have no date', 'A missing date is deliberate. Türkiye Scholarships lists an annual 10 January to 20 February window, but the general 2027 intake announcement had not been released when checked, so the table shows the window as a planning aid rather than a deadline. The same rule applies to any date announced on social media before it appears on the provider’s website: interesting, worth preparing for, not yet a deadline you should plan submission day around.'],
+      ['Use the calendar file, then confirm', 'The .ics download contains confirmed, not-yet-closed deadlines only, as all-day entries with a reminder the day before. It deliberately excludes unconfirmed and closed rows. Calendar entries cannot carry the provider’s exact closing time, so treat the official notice — linked in every row, with the date we checked it — as the final word on the day you submit.'],
+      ['Spot an error or a newer notice?', 'Deadlines move: Hungary’s 2027/28 deadline was extended from 15 January to 1 February 2027. If an official page now shows a different date, follow the official page and tell us through the contact page so the table, its checked date and the calendar file can be corrected together.'],
+    ],
+    source: 'https://en.tka.hu/application-deadline-extended-to-1-february-2027-important-updates-for-applicants',
+    label: 'Example official deadline notice — Tempus Public Foundation (checked 2026-12-28)',
+    additionalSources: [
+      { label: 'Türkiye Scholarships official annual application calendar', url: 'https://www.turkiyeburslari.gov.tr/calendar/' },
+      { label: 'KAIST international undergraduate 2027 timeline', url: 'https://admission.kaist.ac.kr/intl-undergraduate/application/ApplicationGuide/ApplicationTimeline' },
+    ],
+    checked: '2026-12-28',
+    filter: 'funding_type=Full',
+    related: 'hungary',
+  },
 ];
 export const guidePath = (slug) => '/guides/' + slug;
 
@@ -551,7 +576,7 @@ export const featuredGuides = ['without-ielts', 'no-application-fee', 'pakistan'
 
 /** @type {[string, string[]][]} */
 const guideGroupSlugs = [
-  ['Start here', ['without-ielts', 'no-application-fee', 'pakistan', 'undergraduate']],
+  ['Start here', ['deadline-calendar', 'without-ielts', 'no-application-fee', 'pakistan', 'undergraduate']],
   ['Country programmes', ['hungary', 'turkiye', 'south-korea', 'japan', 'germany', 'fulbright-pakistan', 'indonesia', 'nusa-putra']],
   ['Funding and subjects', ['full-funding', 'computing']],
   ['Calculators', ['gpa-calculator', 'scholarship-cost-calculator']],

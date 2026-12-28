@@ -11,6 +11,7 @@ import { opportunityPath } from '@/lib/slug';
 import { seoTitle } from '@/lib/metadata';
 import { breadcrumbList, graph, itemList, webPage } from '@/lib/structured-data';
 
+const DeadlineCalendar = lazy(() => import('@/components/DeadlineCalendar'));
 const GpaCalculator = lazy(() => import('@/components/GpaCalculator'));
 const StudyCostCalculator = lazy(() => import('@/components/StudyCostCalculator'));
 
@@ -110,6 +111,7 @@ export default function Guides() {
         </div>
       ) : (
         <div className="max-w-3xl mt-9">
+          {g.slug === 'deadline-calendar' && <Suspense fallback={<p role="status">Loading deadline calendar…</p>}><DeadlineCalendar /></Suspense>}
           {g.slug === 'gpa-calculator' && <Suspense fallback={<p role="status">Loading calculator…</p>}><GpaCalculator /></Suspense>}
           {g.slug === 'scholarship-cost-calculator' && <Suspense fallback={<p role="status">Loading calculator…</p>}><StudyCostCalculator /></Suspense>}
           {g.slug === 'pakistan' && (
