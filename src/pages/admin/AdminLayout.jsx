@@ -1,4 +1,5 @@
 import ThemeToggle from '@/components/ThemeToggle';
+import SEO from '@/components/SEO';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import AdminRoute from '@/components/AdminRoute';
 import { LayoutDashboard, Briefcase, Inbox, FileText, Mail, Plus, ArrowLeft, Shield, SearchCheck } from 'lucide-react';
@@ -17,6 +18,7 @@ const navItems = [
 export default function AdminLayout() {
   return (
     <AdminRoute>
+      <SEO title="Admin — FullyFundedHub" description="Administration." noindex />
       <div className="admin-shell min-h-screen bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between mb-6">

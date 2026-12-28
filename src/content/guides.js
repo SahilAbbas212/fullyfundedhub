@@ -417,6 +417,43 @@ export const guides = [
     filter: 'degree_level=Undergraduate',
     related: 'undergraduate',
   },
+  {
+    slug: 'without-ielts',
+    category: 'Funding · English requirements',
+    title: 'Scholarships without IELTS and no application fee: 2027 guide',
+    intro: 'Very few scholarships are honestly both no-IELTS and no-fee for every programme. This guide separates the scholarship rule, the university rule and the visa rule, using official sources checked 27 December 2026.',
+    steps: [
+      [
+        'The short answer',
+        'Türkiye Scholarships is free to apply to and its official programme pages do not state an IELTS requirement, but English-taught programmes can still require language proof. Stipendium Hungaricum (Hungary) is tuition-free with stipend and housing contributions — not full living costs — and language requirements are set per programme. Brunei requires English proficiency (IELTS 6.0 or specified school qualifications). Treat any blanket "no IELTS, fully funded, no fee" claim as marketing until the official call confirms all three.',
+      ],
+      [
+        'Separate the three English rules',
+        'The scholarship rule is what the funder asks. The university or programme rule governs language of instruction for your exact programme — the usual trap in "without IELTS" posts, because a Turkish-taught programme and an English-taught programme are different routes. The visa or residence rule is set by the destination country. A Medium of Instruction (MOI) certificate only helps where the receiver accepts it; acceptance varies by programme and it should be registrar-issued on letterhead.',
+      ],
+      [
+        'Check all three fees, not one',
+        'A free scholarship application can still sit next to a paid university admission application, and sending-partner, embassy or test steps can add their own costs. Budget for document attestation, translations, passport and travel to tests or interviews even on "no fee" routes. Never pay an agent for a free application.',
+      ],
+      [
+        'What "fully funded" means here',
+        'On FullyFundedHub a listing is only labelled fully funded when official terms confirm tuition plus living support, itemised. Contribution-style packages are described as contributions, and conditional or competitive awards are never labelled fully funded. If a listing here and the official provider page differ, follow the official page and report the error through the contact page.',
+      ],
+      [
+        'How to apply safely',
+        'Open the official source, confirm the deadline and timezone on that page on the day you apply, check programme language and English proof for your exact programme choices, and submit only on the official portal. Deadlines change between intakes — do not reuse a previous cycle date from a blog post, including this one.',
+      ],
+    ],
+    source: 'https://turkiyeburslari.gov.tr/calendar',
+    label: 'Türkiye Scholarships official calendar',
+    additionalSources: [
+      { label: 'Stipendium Hungaricum official programme news', url: 'https://stipendiumhungaricum.hu/news/apply-for-the-2027-2028-stipendium-hungaricum-scholarship-programme/' },
+      { label: 'Brunei Darussalam Government Scholarship — official MFA page', url: 'https://www.mfa.gov.bn/scholarships/government' },
+    ],
+    checked: '2026-12-27',
+    filter: 'funding_type=Full',
+    related: 'no-application-fee',
+  },
 ];
 export const guidePath = (slug) => '/guides/' + slug;
 

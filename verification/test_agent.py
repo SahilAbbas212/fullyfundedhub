@@ -156,3 +156,36 @@ class Checks(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+class FundingGate(unittest.TestCase):
+    def facts(self, **over):
+        f = dict(funding='Fully funded', tuition='Full tuition covered',
+                 housing='Accommodation provided', stipend='Monthly stipend')
+        f.update(over)
+        return f
+
+    def test_competitive_full_coverage_passes(self):
+        from notices import funding_gate
+        self.assertTrue(funding_gate(self.facts(
+            tuition='Competitive award: full tuition for selected applicants')))
+
+    def test_competitive_tuition_only_blocked(self):
+        from notices import funding_gate
+        with self.assertRaises(ValueError):
+            funding_gate(self.facts(tuition='Competitive tuition-only waiver',
+                                    housing='Not covered', stipend='None'))
+
+    def test_missing_evidence_blocked(self):
+        from notices import funding_gate
+        with self.assertRaises(ValueError):
+            funding_gate(self.facts(tuition='None', housing='None', stipend='None'))
+        with self.assertRaises(ValueError):
+            funding_gate(self.facts(funding='Full tuition', tuition='Partial contribution'))
+
+    def test_partial_and_need_based_with_evidence_pass(self):
+        from notices import funding_gate
+        self.assertTrue(funding_gate(self.facts(
+            funding='Partial funding', tuition='Contribution towards fees',
+            housing='None', stipend='None')))
+        self.assertTrue(funding_gate(self.facts(funding='Need-based aid')))

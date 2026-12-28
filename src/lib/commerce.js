@@ -11,8 +11,8 @@ export function adSetup(env) {
 }
 export function pageGroup(path) {
   if (/^\/guides(?:\/[a-z-]+)?$/.test(path)) return 'guides';
-  if (/^\/blog\/[a-f0-9-]{36}$/i.test(path)) return 'article';
-  if (/^\/opportunities\/[a-f0-9-]{36}$/i.test(path)) return 'listing';
+  if (/^\/blog\/[a-z0-9-]+$/i.test(path)) return 'article';
+  if (/^\/opportunities\/[a-z0-9-]+$/i.test(path)) return 'listing';
   return (
     { '/': 'home', '/blog': 'blog', '/opportunities': 'directory' }[path] ||
     null

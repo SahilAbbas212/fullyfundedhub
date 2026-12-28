@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { Check, X, Mail, Globe, Calendar, Building2, Loader2 } from 'lucide-react';
+import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
+import { submissionDraft } from '@/lib/publishing';
 
 export default function AdminSubmissions() {
   const [submissions, setSubmissions] = useState([]);
@@ -24,25 +26,22 @@ export default function AdminSubmissions() {
 
   const handleApprove = async (sub) => {
     setActionLoading(sub.id);
-    // Create a draft opportunity from the submission
-    const { error: createError } = await supabase.from('opportunities').insert({
-      title: sub.title,
-      organization: sub.organization,
-      country: sub.country,
-      opportunity_type: sub.opportunity_type || 'Scholarship',
-      degree_level: sub.degree_level || 'Masters',
-      field_of_study: sub.field_of_study,
-      funding_type: sub.funding_type || 'Full',
-      funding_amount: sub.funding_amount,
-      deadline: sub.deadline,
-      application_url: sub.application_url,
-      eligibility_criteria: sub.eligibility_criteria ? sub.eligibility_criteria.split('\n').map((s) => s.trim()).filter(Boolean) : [],
-      description: sub.description,
-      status: 'draft',
-    });
+    // Create a draft opportunity from the submission, through the
+    // data-quality/funding gate (status forced to draft; issues surfaced).
+    const slug = slugifyTitle(sub.title);
+    const { row: draft, blockers } = submissionDraft(sub);
+    let { error: createError } = await supabase.from('opportunities')
+      .insert(isValidSlug(slug) ? { ...draft, slug } : draft);
+    if (isMissingSlugColumn(createError)) {
+      ({ error: createError } = await supabase.from('opportunities').insert(draft));
+    }
     if (!createError) {
       await supabase.from('submissions').update({ status: 'approved' }).eq('id', sub.id);
       setSubmissions((prev) => prev.filter((s) => s.id !== sub.id));
+      if (blockers.length) {
+        alert('Approved as draft. Fix before publishing:\n'
+          + blockers.map((b) => '- ' + b.message).join('\n'));
+      }
     } else {
       alert('Failed to approve submission.');
     }
@@ -87,6 +86,15 @@ export default function AdminSubmissions() {
                   {sub.description && <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{sub.description}</p>}
                   {sub.eligibility_criteria && (
                     <p className="text-sm text-muted-foreground mt-2 whitespace-pre-line">{sub.eligibility_criteria}</p>
+                  )}
+                  {submissionDraft(sub).issues.length > 0 && (
+                    <ul className="mt-3 space-y-1" aria-label="Data quality issues">
+                      {submissionDraft(sub).issues.map((issue) => (
+                        <li key={issue.code + issue.message} className={`text-xs ${issue.severity === 'error' ? 'text-destructive' : 'text-amber-400'}`}>
+                          {issue.severity === 'error' ? 'Fix before publishing: ' : 'Review: '}{issue.message}
+                        </li>
+                      ))}
+                    </ul>
                   )}
                   {sub.application_url && (
                     <a href={sub.application_url} target="_blank" rel="noopener noreferrer" className="inline-block mt-3 text-xs text-primary hover:underline">

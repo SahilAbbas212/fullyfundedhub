@@ -3,7 +3,7 @@ import json, re, unicodedata
 from datetime import datetime, timezone, timedelta
 from collections import Counter
 from functools import lru_cache
-from notices import fingerprint, inspect_notice, notice_rules, shared_form, evidence_packet
+from notices import fingerprint, funding_gate, inspect_notice, notice_rules, shared_form, evidence_packet
 from family import candidate, derive, template, INDEX
 from source import ROOT, host, collect
 
@@ -75,8 +75,10 @@ def verify(url,rule,pages,now):
     start,end=[datetime.strptime(facts[k],'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc) for k in ('opens','closes')]
     if not start<=now<end-timedelta(hours=24):
         raise ValueError('Outside safe window')
-    if facts['funding']=='Fully funded' and any(facts[k].lower() in {'none','not covered','excluded','no'} for k in ('tuition','stipend')):
-        raise ValueError('Coverage conflict')
+    # Coverage-component gate: competitive/selective wording never
+    # downgrades full coverage; tuition-only/contribution/capped or
+    # missing evidence never auto-publishes as Fully funded.
+    funding_gate(facts)
     return facts
 
 
@@ -120,6 +122,7 @@ def evaluate(snapshot,pages,rules,now):
                 if hold:
                     row.update(reason=hold,notice_checked=True)
                 elif set(facts)==FIELDS and all(isinstance(v,str) and v.strip() for v in facts.values()):
+                    funding_gate(facts)
                     row.update(state='verified',reason='Provider evidence matched',facts=facts,**metadata(facts))
                     row['description']=rule['summary']
                 else:

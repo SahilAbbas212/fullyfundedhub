@@ -18,15 +18,114 @@ export function daysUntil(deadline, now = new Date()) {
 
 const normalize = value => String(value ?? '').trim().toLowerCase();
 
-// Preserve legacy database values and recognise explicit reviewed coverage only.
+// Funding-label QA guardrail: classify by the award's actual coverage
+// components (tuition + living support), never by how competitive or
+// selective the award is. "Competitive", "subject to selection", merit and
+// similar selection language describe who gets the award, not what it pays,
+// so they must not downgrade a fully-covering award to Partial — and a
+// competitive tuition-only award is Partial because of its coverage, not
+// its competitiveness. The coarse stored funding_type (Full/Partial) is a
+// claim, not evidence: with no itemised coverage evidence the row is
+// 'Unverified' (flagged needs-review), never silently Full or Partial.
+const selectionSignals = /\b(competitive|competition|merit[- ]based|subject to selection|selected (?:applicants|candidates|students)|top applicants)\b/i;
+const needBasedSignal = /\bneed[- ]based\b/i;
+const explicitPartialSignal = /\bpartial(?:ly)?\b/i;
+const tuitionOnlySignal = /\b(?:tuition|fees)[- ]only\b|\bonly (?:tuition|fees)\b/i;
+const contributionSignal = /\bcontribution\b/i;
+const cappedTuitionSignal = /\bup to\b[^.;]{0,30}\b(?:tuition|fees|%)|\b\d{1,2}\s*%\s*(?:of\s+)?(?:tuition|fees)\b/i;
+const conditionalCoverageSignal = /\bsubject to (?:availability|funding)\b|\bconditional (?:funding|coverage|award amount)\b/i;
+const fullTuitionSignal = /\bfull tuition\b|\b100\s*%\s*(?:of\s+)?tuition\b|\ball tuition\b|\btuition(?: fees)?\b[^.;]{0,30}\b(?:fully covered|covered in full|waived in full)\b/i;
+const tuitionSignal = /\btuition\b/i;
+const livingSignal = /\b(?:stipend|living (?:allowance|expenses|costs|support)|monthly allowance|maintenance allowance|accommodation|housing|boarding|rent allowance)\b/i;
+// A living component that is explicitly absent/none is not living support.
+const livingAbsentSignal = /\b(?:no|without|not covered|excluded)\b[^.;]{0,20}\b(?:stipend|living|accommodation|housing)\b|\b(?:stipend|living|accommodation|housing)\b[^.;]{0,20}\b(?:not covered|excluded|none)\b/i;
+
+/**
+ * Evidence-based funding assessment for one row.
+ * Returns { class, status, components, issues } where class is one of
+ * 'Full' | 'Partial' | 'Full tuition' | 'Need-based financial aid' |
+ * 'Unverified' | null (no funding claim at all), status is 'verified' |
+ * 'needs-review', and components records what the coverage text itemises.
+ */
+export function fundingAssessment(row) {
+  const amount = String(row?.funding_amount ?? '').trim();
+  const benefits = Array.isArray(row?.benefits) ? row.benefits.join('; ') : '';
+  const evidence = [amount, benefits].filter(Boolean).join('; ');
+  const claimed = String(row?.funding_type ?? '').trim();
+  // Living support that is only a contribution towards costs is partial
+  // living coverage, not the living component of a full package.
+  const livingContributionOnly = contributionSignal.test(evidence)
+    && !/\b(?:stipend|monthly allowance|maintenance allowance|living allowance)\b/i.test(evidence);
+  const components = {
+    fullTuition: fullTuitionSignal.test(evidence),
+    tuition: tuitionSignal.test(evidence),
+    living: livingSignal.test(evidence) && !livingAbsentSignal.test(evidence)
+      && !livingContributionOnly,
+    competitive: selectionSignals.test(evidence),
+  };
+  if (!evidence && !claimed) {
+    return { class: null, status: 'needs-review', components, issues: [] };
+  }
+  // Reviewed label segment written by editors/importers, e.g.
+  // "Full tuition — fees only" or "Fully funded — tuition and boarding".
+  const segment = amount.split(' — ')[0].trim();
+  let cls = null;
+  if (needBasedSignal.test(segment) || segment === 'Need-based financial aid') {
+    cls = 'Need-based financial aid';
+  } else if (explicitPartialSignal.test(evidence) || conditionalCoverageSignal.test(evidence)) {
+    cls = 'Partial';
+  } else if (components.fullTuition && components.living && !tuitionOnlySignal.test(evidence)) {
+    // Full coverage wins even when the award is competitive/selective or
+    // an extra (travel etc.) is only a contribution / capped amount.
+    cls = 'Full';
+  } else if (segment === 'Fully funded' && components.tuition
+    && !tuitionOnlySignal.test(evidence) && !contributionSignal.test(evidence)
+    && !cappedTuitionSignal.test(evidence)) {
+    // Reviewed explicit label backed by itemised tuition coverage.
+    cls = 'Full';
+  } else if (cappedTuitionSignal.test(evidence)) {
+    cls = 'Partial';
+  } else if (segment === 'Full tuition' || components.fullTuition) {
+    cls = 'Full tuition';
+  } else if (tuitionOnlySignal.test(evidence) || contributionSignal.test(evidence)) {
+    cls = 'Partial';
+  } else if (segment === 'Partial funding' || segment === 'Partial') {
+    cls = 'Partial';
+  }
+  if (!cls) {
+    return {
+      class: 'Unverified',
+      status: 'needs-review',
+      components,
+      issues: ['funding evidence missing or insufficient to classify coverage; flagged unverified/needs-review — itemise tuition and living support before publishing'],
+    };
+  }
+  const issues = [];
+  // Stored type is coarse (Full/Partial). Full-tuition and need-based
+  // classes legitimately sit under a stored 'Partial'; every other
+  // disagreement is an editorial conflict to fix, in either direction.
+  const compatible = claimed === cls
+    || (claimed === 'Partial' && (cls === 'Full tuition' || cls === 'Need-based financial aid'));
+  if (claimed && !compatible) {
+    issues.push(`funding_type=${claimed} conflicts with itemised coverage classified as ${cls}; label follows coverage pending editorial review`);
+  }
+  return { class: cls, status: issues.length ? 'needs-review' : 'verified', components, issues };
+}
+
+export function fundingIssues(row) {
+  return fundingAssessment(row || {}).issues;
+}
+
 export function fundingClass(row) {
-  const label = row.funding_amount?.split(' — ')[0];
-  return ['Full tuition','Need-based financial aid'].includes(label) ? label : row.funding_type;
+  return fundingAssessment(row || {}).class;
 }
 
 export function fundingLabel(row) {
   const type = fundingClass(row);
-  return type === 'Full' ? 'Fully funded' : type === 'Partial' ? 'Partial funding' : type || 'Funding unspecified';
+  return type === 'Full' ? 'Fully funded'
+    : type === 'Partial' ? 'Partial funding'
+    : type === 'Unverified' ? 'Funding unverified'
+    : type || 'Funding unspecified';
 }
 
 // Search phrases are normalized equally in the query and searchable text.
@@ -124,7 +223,13 @@ export async function readPages(fetchPage) {
   const seen = new Set();
   while (true) {
     const { data, error, count } = await fetchPage(rows.length, rows.length + 199);
-    if (error || !Array.isArray(data) || !Number.isInteger(count)) throw new Error('Catalog unavailable');
+    if (error || !Array.isArray(data) || !Number.isInteger(count)) {
+      // Preserve the provider error code/message (e.g. missing slug column)
+      // so callers can fall back; message stays generic for UI display.
+      const err = /** @type {any} */ (new Error('Catalog unavailable'));
+      err.code = error?.code; err.cause = error;
+      throw err;
+    }
     for (const row of data) {
       if (seen.has(row.id)) throw new Error('Catalog changed during loading');
       seen.add(row.id);
@@ -133,4 +238,22 @@ export async function readPages(fetchPage) {
     if (rows.length === count) return rows;
     if (!data.length || rows.length > count) throw new Error('Incomplete catalog');
   }
+}
+
+/** Genuine editorial review date for a row: an explicit reviewed-date
+ *  field when present, else the "Reviewed YYYY-MM-DD" line editors put in
+ *  the description. Null when neither exists — never invent one. */
+export function reviewedDate(row) {
+  const real = (value) => {
+    const day = String(value ?? '').trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+    const parsed = new Date(day + 'T00:00:00Z');
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day ? day : null;
+  };
+  for (const value of [row?.reviewed_at, row?.last_reviewed_at, row?.verified_on]) {
+    const day = real(value);
+    if (day) return day;
+  }
+  const match = String(row?.description ?? '').match(/^Reviewed (\d{4}-\d{2}-\d{2})$/m);
+  return match ? real(match[1]) : null;
 }

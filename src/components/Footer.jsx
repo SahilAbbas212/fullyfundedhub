@@ -64,7 +64,7 @@ export default function Footer() {
         >
           <div className="md:col-span-2">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <img src="/mark.svg" alt="FullyFundedHub logo" className="w-9 h-9 rounded-lg object-cover object-left" />
+              <img src="/mark.svg" alt="FullyFundedHub logo" width="36" height="36" loading="lazy" className="w-9 h-9 rounded-lg object-cover object-left" />
               <span className="font-heading text-xl font-bold">
                 FullyFunded<span className="gradient-text">Hub</span>
               </span>

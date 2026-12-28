@@ -469,3 +469,9 @@ footer .glass-card{background:transparent;box-shadow:none}
 .admin-shell nav{box-shadow:none;border:0;padding:0}
 .admin-shell .text-blue-400{color:hsl(var(--primary))}
 @media(max-width:768px){.admin-shell button,.admin-shell nav a{min-height:42px}}
+
+/* Keyboard focus must always be visible (WCAG 2.4.7); mouse focus unchanged. */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}

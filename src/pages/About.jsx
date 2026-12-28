@@ -58,7 +58,7 @@ export default function About() {
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${v.accent === 'accent' ? 'bg-accent/10' : 'bg-primary/10'}`}>
                   <v.icon className={`w-6 h-6 ${v.accent === 'accent' ? 'text-accent' : 'text-primary'}`} />
                 </div>
-                <h3 className="font-heading text-lg font-bold mb-2">{v.title}</h3>
+                <h2 className="font-heading text-lg font-bold mb-2">{v.title}</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">{v.desc}</p>
               </div>
             </Reveal>

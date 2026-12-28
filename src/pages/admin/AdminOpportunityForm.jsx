@@ -2,6 +2,8 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { Save, Send, Sparkles, ArrowLeft } from 'lucide-react';
+import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
+import { publishGate } from '@/lib/data-quality';
 
 const emptyForm = {
   title: '', organization: '', country: '', country_code: '',
@@ -18,6 +20,7 @@ export default function AdminOpportunityForm() {
   const [eligibilityText, setEligibilityText] = useState('');
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [qualityIssues, setQualityIssues] = useState([]);
 
   // Load existing if editing
   useEffect(() => {
@@ -50,6 +53,12 @@ export default function AdminOpportunityForm() {
   };
 
   const handleSave = async (publish = false) => {
+    // Every save runs the quality/funding gate. Drafts may be saved with
+    // flagged issues (that is where they get fixed); publishing is blocked
+    // while any error-severity issue remains.
+    const gate = publishGate({ ...form, eligibility_criteria: eligibilityText.split('\n').filter(Boolean) });
+    setQualityIssues(gate.issues);
+    if (publish && !gate.allowed) return;
     setLoading(true);
     const criteriaArray = eligibilityText.split('\n').map((s) => s.trim()).filter(Boolean);
     const { id: _id, created_at, updated_at, ...rest } = form;
@@ -59,7 +68,14 @@ export default function AdminOpportunityForm() {
         const { error } = await supabase.from('opportunities').update(payload).eq('id', id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from('opportunities').insert(payload);
+        // Slug at creation: stop minting UUID-only records once the slug
+        // column exists; retry without it while the migration is unapplied.
+        const slug = slugifyTitle(payload.title);
+        let { error } = await supabase.from('opportunities')
+          .insert(/** @type {any} */ (isValidSlug(slug) ? { ...payload, slug } : payload));
+        if (isMissingSlugColumn(error)) {
+          ({ error } = await supabase.from('opportunities').insert(payload));
+        }
         if (error) throw error;
       }
       navigate('/admin/opportunities');
@@ -182,6 +198,15 @@ export default function AdminOpportunityForm() {
         </FormField>
 
         {/* Action buttons */}
+        {qualityIssues.length > 0 && (
+          <ul className="space-y-1" role="alert" aria-label="Data quality issues">
+            {qualityIssues.map((issue) => (
+              <li key={issue.code + issue.message} className={`text-sm ${issue.severity === 'error' ? 'text-destructive' : 'text-amber-400'}`}>
+                {issue.severity === 'error' ? 'Fix before publishing: ' : 'Review: '}{issue.message}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <button
             onClick={() => handleSave(false)}

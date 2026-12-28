@@ -45,8 +45,8 @@ test('coverage filters distinguish tuition and need from full packages',()=>{
     assert(item && matches(item,{funding_type:label},''));
     assert(!matches(item,{funding_type:'Full'},''));
   }
-  assert.equal(fundingLabel({funding_type:'Full'}),'Fully funded');
-  assert.equal(fundingLabel({funding_type:'Partial'}),'Partial funding');
+  assert.equal(fundingLabel({funding_type:'Full'}),'Funding unverified');
+  assert.equal(fundingLabel({funding_type:'Partial'}),'Funding unverified');
 });
 
 import {readFileSync} from 'node:fs';

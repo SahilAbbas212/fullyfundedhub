@@ -125,6 +125,24 @@ begin
     or ffh_verify.supported(r->>'url',expected_payload) is not true
     or (f->>'status'='Applications open' and (f->>'opens')::timestamptz<=now() and (f->>'closes')::timestamptz>now()+interval '24 hours'
        and f->>'application' like 'https://%') is not true
+    -- Funding gate (mirrors verification/notices.py funding_gate):
+    -- competitiveness is ignored; Fully funded requires itemised full
+    -- tuition plus living support, Full tuition requires tuition
+    -- evidence, and missing evidence is unverified/needs-review.
+    or f->>'funding' not in ('Fully funded','Full tuition','Partial funding','Need-based aid','Need-based financial aid')
+    or (lower(trim(f->>'tuition')) in ('','none','not covered','excluded','no')
+        and lower(trim(f->>'housing')) in ('','none','not covered','excluded','no')
+        and lower(trim(f->>'stipend')) in ('','none','not covered','excluded','no'))
+    or (f->>'funding'='Fully funded' and (
+        lower(trim(f->>'tuition')) in ('','none','not covered','excluded','no')
+        or f->>'tuition' ~* '\m(partial|contribution|tuition-only|up to|discount)\M'
+        or ((lower(trim(f->>'housing')) in ('','none','not covered','excluded','no')
+             or f->>'housing' ~* '\m(partial|contribution|up to|discount)\M')
+            and (lower(trim(f->>'stipend')) in ('','none','not covered','excluded','no')
+             or f->>'stipend' ~* '\m(partial|contribution|up to|discount)\M'))))
+    or (f->>'funding'='Full tuition' and (
+        lower(trim(f->>'tuition')) in ('','none','not covered','excluded','no')
+        or f->>'tuition' ~* '\m(partial|contribution|tuition-only|up to|discount)\M'))
     or exists(select from public.opportunities o where lower(trim(o.title))=lower(trim(r->>'title'))
       or (rtrim(o.application_url,'/')=rtrim(f->>'application','/') and
           (o.title=(r->'evidence'->>'shared_with') and o.organization=(f->>'provider')
@@ -138,7 +156,8 @@ begin
     insert into public.opportunities(title,organization,country,degree_level,field_of_study,opportunity_type,
      funding_type,funding_amount,eligibility_criteria,application_url,deadline,deadline_note,description,status,is_featured)
     values(r->>'title',f->>'provider',f->>'country',f->>'degree',f->>'programs','Scholarship',
-    case when f->>'funding'='Fully funded' then 'Full' else 'Partial' end,f->>'funding',
+    case when f->>'funding'='Fully funded' then 'Full' else 'Partial' end,
+    (f->>'funding')||' — Tuition: '||(f->>'tuition')||'; Housing: '||(f->>'housing')||'; Stipend: '||(f->>'stipend'),
     array[f->>'eligibility',f->>'nationalities',f->>'pakistan',f->>'english'],f->>'application',
     (f->>'closes')::date,case when length(f->>'closes')=10 then 'Admissions deadline. Cutoff hour not specified.' else f->>'closes' end,
     concat_ws(E'\n',r->>'description','Tuition — '||(f->>'tuition'),'Housing — '||(f->>'housing'),

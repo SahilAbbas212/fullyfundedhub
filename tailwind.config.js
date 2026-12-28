@@ -1,7 +1,20 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     darkMode: ["class"],
-    content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
+    // Only scan files that can render: backup snapshots and unused ui
+    // primitives (only button/input/label are imported) bloat the CSS.
+    content: [
+      "./index.html",
+      "./src/App.jsx",
+      "./src/main.jsx",
+      "./src/components/*.{js,jsx}",
+      "./src/components/ui/{button,input,label}.jsx",
+      "./src/pages/**/*.{js,jsx}",
+      "./src/lib/**/*.{js,jsx}",
+      "./src/content/**/*.{js,jsx}",
+      "./src/hooks/**/*.{js,jsx}",
+      "!./src/**/*.base44.backup.*",
+    ],
   theme: {
   	extend: {
   		borderRadius: {

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { renderSitemap } from './sitemap.js';
+import { publishGate } from '../src/lib/data-quality.js';
 
 const norm = (s) =>
   String(s ?? '')
@@ -79,6 +80,13 @@ export function report(
       );
     if (!checks.has(link(r.application_url)))
       add('Unmonitored link', r.title, {}, r.id);
+    // Data-quality/funding gate over already-published rows: anything that
+    // would block publishing today (including unverified or conflicting
+    // funding classification) enters the editorial queue for review.
+    const gate = publishGate(r, new Date(today + 'T00:00:00Z'));
+    for (const blocker of gate.blockers) {
+      add('Data quality', r.title, { detail: blocker.code + ': ' + blocker.message }, r.id);
+    }
   }
   for (const [i, a] of rows.entries())
     for (const b of rows.slice(i + 1)) {
@@ -132,6 +140,7 @@ export function report(
       discoveries: count('Discovery'),
       duplicates: count('Possible duplicate'),
       seo: seo.length,
+      dataQuality: count('Data quality'),
     },
     items,
     history: scan.sources.map(({ url, digest, status, error, dates }) => ({

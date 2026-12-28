@@ -22,6 +22,41 @@ def notice_rules():
     return rules
 
 
+ABSENT = {'', 'none', 'not covered', 'excluded', 'no', 'n/a', 'unknown'}
+PARTIAL_SIGNAL = re.compile(r'\b(partial|contribution|tuition[- ]only|up to|discount)\b', re.I)
+
+def _component(value):
+    """(present, partial) for one coverage component's evidence text.
+    Competitive/selective wording is selection, not coverage, and is
+    ignored: it neither earns nor loses a funding label."""
+    text = str(value or '').strip()
+    if text.casefold() in ABSENT:
+        return (False, False)
+    return (True, bool(PARTIAL_SIGNAL.search(text)))
+
+def funding_gate(facts):
+    """Mirror of the JS funding guardrail for the automated publisher.
+    Raises ValueError when the funding label overclaims its itemised
+    tuition/housing/stipend evidence or evidence is missing entirely
+    (unverified/needs-review must never auto-publish). Conservative
+    underclaims are allowed; they cannot mislead applicants."""
+    funding = facts.get('funding')
+    tuition = _component(facts.get('tuition'))
+    living = [_component(facts.get('housing')), _component(facts.get('stipend'))]
+    if not tuition[0] and not any(present for present, _ in living):
+        raise ValueError('Funding evidence missing; unverified/needs-review')
+    if funding == 'Fully funded':
+        if not tuition[0] or tuition[1]:
+            raise ValueError('Fully funded without full tuition coverage')
+        if not any(present and not partial for present, partial in living):
+            raise ValueError('Fully funded without living support coverage')
+    elif funding == 'Full tuition':
+        if not tuition[0] or tuition[1]:
+            raise ValueError('Full tuition without full tuition coverage')
+    elif funding not in {'Partial funding', 'Need-based aid', 'Need-based financial aid'}:
+        raise ValueError('Ambiguous funding classification')
+    return True
+
 def inspect_notice(rule, pages, now):
     source = rule['source']
     facts = rule['facts']
@@ -46,6 +81,7 @@ def inspect_notice(rule, pages, now):
             or rule['official'] not in rule['pins'] or rule['source']!=rule['official']
             and [rule['source'],rule['official']] not in rule['links']):
         raise ValueError('Unsupported classification or source chain')
+    funding_gate(facts)
     if facts['application'] not in rule['pins'] or [rule['official'], facts['application']] not in rule['links']:
         raise ValueError('Unverified destination')
     # Date-only notices deliberately retain dates. Do not invent an hour or imply a UTC cutoff.
