@@ -6,8 +6,55 @@ used at runtime only, never printed or saved). All 67 rows are `status=draft`.
 
 Output: `reports/data/new-opportunities.schema-drafts.json`
 (`meta` + `rows[]` insert payloads + `editorial[]` sidecar flags; SHA-256
-`552dff2a8712bcae1c10057ae6aa88aec00d728ab2ae8c469faf09e84faedb8c`).
+`22620d6e4cfc53a77360100e257199332e5b3658debbb713e9e28a3b10eda3f4` (after 2026-12-28 funding validation below)).
 Sources: `new-scholarships.proposed.json` (38) + `new-internships.proposed.json` (29).
+
+## Funding validation resolution — 2026-12-28 (Workstream B)
+
+All 15 previously funding-blocked drafts were re-checked against official
+sources. Rule applied: **Full only with itemised tuition + living evidence**;
+competitiveness/selection alone neither earns nor loses Full; label + tuition
+alone is not Full. Tiered Erasmus Mundus rows are scoped to the **full
+scholarship tier** in `funding_amount`/`benefits`, with the lesser tier
+disclosed in `description` (not hidden). All 67 rows remain `status=draft`;
+categories unchanged (open 35 / upcoming 15 / closed 17 / unpaid 2 /
+nationality-restricted 7 / unverified 60 / publish-ready-editorial 9).
+
+**Validator re-run** (`batchDraftGate`, `src/lib/data-quality.js`,
+now=2026-12-28): **67 pass / 0 blocked** (was 52/15). Warnings on 20 rows:
+`expired_deadline` x11 (closed rows, expected), `formatting_artifact` x6
+(down from 9 — funding `[VERIFY]` markers resolved), `insecure_official_url`
+x2, `duplicate_official_url` x2. Quality score min 84 / avg 93 / max 100.
+Passing the gate is not publish approval: 60 rows remain item-level
+unverified, 17 are closed-cycle, and import/publish still need approval.
+
+| Draft | Resolution | Official evidence |
+|---|---|---|
+| DAAD EPOS 2027/28 | Full, itemised: holders do not pay tuition fees (registration/enrolment fees may apply) + EUR 992/1,400 per month, insurance, travel | DAAD EPOS FAQ (static.daad.de) + DAAD call |
+| Clarendon, Oxford 2027 | Full, itemised: course fees in full + living grant at least UKRI minimum (GBP 20,780 in 2025-26; 2027-28 rate unpublished; part-time grant smaller) | ox.ac.uk Clarendon applicants page |
+| Erasmus CYBERSURE 2027 | Full tier scoped: tuition + travel/insurance + monthly living allowance; partial tier disclosed in description | cybersure-master.eu/admission |
+| Erasmus Europubhealth+ 2027 | Full, itemised: full participation fees (tuition) + up to EUR 1,400/month + insurance; January-campaign-only and fee-waiver scheme disclosed | europubhealth.org/funding-opportunities |
+| Erasmus Mundus Journalism 2027 | Full, itemised: complete tuition waiver + EUR 1,400/month up to 24 months + insurance | mundusjournalism.com/admissions |
+| Erasmus GLOCAL 2027 | Full, itemised: full tuition incl. deposit, recipients not liable for tuition + EUR 1,400/month (or 1,275 + advances) + insurance | globallocal-erasmusmundus.eu/erasmus-mundus-scholarship |
+| Erasmus DEAI 2027 | Full tier scoped: 100% participation costs incl. tuition/insurance + EUR 1,400/month; partial tier disclosed | deai.ulb.be tuition-fees-scholarships |
+| Erasmus AMASE 2027 | Full tier scoped: participation costs fully covered 4 semesters + EUR 1,400/month x24 + insurance; partial tier (waiver, no allowance) disclosed. Publish-ready flag retained — funding now clean | eusmat.net fees-and-scholarships |
+| Erasmus MAIA 2027-2029 | Full tier itemised under Erasmus Mundus rules (tuition/mandatory costs waived, EUR 1,400/month, insurance; avg 17/intake); consortium grants disclosed; kept upcoming/unverified until call publishes | maiamaster.org/admission/faqs |
+| Australia Awards 2027 | Full, itemised: full tuition fees + fortnightly Contribution to Living Expenses (official name for the living allowance) + airfare/establishment/OSHC. Contribution wording retained — it names the living component, not a tuition shortfall | dfat.gov.au Australia Awards |
+| Swiss Excellence 2027-28 | **Downgraded Full -> Partial**: CHF 2,450/month living payment confirmed, but SERI explicitly does not cover tuition/semester fees (holders pay approx. CHF 600-2,000/semester at some institutions) | sbfi.admin.ch at-a-glance |
+| Lester B. Pearson 2027 | Full, itemised: tuition, books, incidental fees + full residence (housing) support, 4 years; unlisted costs (travel/visa/personal) flagged | future.utoronto.ca Pearson |
+| Rhodes 2027 | Full, itemised: course/college fees + stipend for living incl. accommodation (GBP 21,060 in 2026-27) + visa/IHS/flights | rhodeshouse.ox.ac.uk FAQs |
+| DAAD Study Scholarships Master's 2027 | **Downgraded Full -> Partial**: EUR 992/month etc., but DAAD explicitly does not cover tuition fees | DAAD scholarship database call (detail=50026200) |
+| KAUST VSRP Internship | **Relabelled Full -> Partial** under tuition+living rule: USD 1,000/month + housing + airfare confirmed and KAUST calls it a fully funded internship, but there is no tuition component (research internship, not a degree). Description states this plainly | admissions.kaust.edu.sa/study/internships |
+
+**Code recommendation (documented, not implemented — another worker owns code):**
+the classifier has no full-coverage class for non-degree internships, so a
+genuinely all-costs-covered internship (KAUST VSRP) must either stay
+gate-blocked as Full or be mislabelled Partial. Consider an
+`Internship — fully funded` / stipend+housing+travel coverage class in
+`catalog.js` `fundingAssessment`, with tests, before importing KAUST as
+Partial. Similarly, explicit-partial detection currently scans all evidence
+text, so tiered awards can only pass Full by scoping evidence fields to the
+full tier and disclosing lesser tiers elsewhere (done above).
 
 ## Transform to live 22-column schema
 
@@ -70,7 +117,7 @@ gate-blocked (below), HBKU and DESY still carry `[VERIFY]` items.
   fees", Clarendon/Rhodes "course fees", DAAD stipend-only text, KAUST
   internship with no tuition concept) and 3× Full-vs-Partial conflicts
   (AMASE, Australia Awards, Swiss Excellence — text mentions partial tiers).
-  These need editorial itemisation, not text edits to game the classifier.
+  These needed editorial itemisation, not text edits to game the classifier — resolved 2026-12-28, see funding validation section above (67 pass / 0 blocked).
   Blocked: DAAD EPOS, Clarendon, Erasmus CYBERSURE/Europubhealth+/Mundus
   Journalism/GLOCAL/DEAI/AMASE/MAIA, Australia Awards, Swiss Excellence,
   Pearson, Rhodes, DAAD Master's, KAUST VSRP.
@@ -243,7 +290,8 @@ except published opportunity titles/URLs for dedupe):
 1. Fix `raw_notes` exposure (column revoke or pre-publish scrub) — verified live.
 2. Export and commit redacted RLS/policy definitions + `is_admin()` to the repo;
    today the security boundary is unauditable from code.
-3. Resolve the 15 funding-blocked drafts editorially; downgrade AMASE/HBKU/DESY
-   from "publish-ready" until clean (6/9 truly ready).
+3. ~~Resolve the 15 funding-blocked drafts editorially~~ Done 2026-12-28
+   (67 pass / 0 blocked; AMASE funding clean, publish-ready retained).
+   HBKU/DESY still carry `[VERIFY]` items, so 7/9 publish-ready are clean.
 4. Pin GitHub Actions to commit SHAs; keep `VERIFICATION_PUBLISH` off unless
    actively releasing.

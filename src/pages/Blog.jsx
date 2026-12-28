@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { staticPageMetadata } from '@/content/static-pages';
 import CatalogError from '@/components/CatalogError';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
@@ -25,7 +26,7 @@ export default function Blog() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <SEO title="Study Abroad Blog — SOP Tips, Visa Guidance & Application Advice" description="Free guides on writing a winning SOP, navigating visa applications, and meeting scholarship deadlines — practical advice from FullyFundedHub." />
+      <SEO {...staticPageMetadata['/blog']} />
       <div className="mb-10 pb-8 border-b border-white/5">
         <p className="eyebrow mb-3">Student journal</p><h1 className="font-heading text-4xl font-bold">Study Abroad Blog</h1>
         <p className="text-muted-foreground mt-2">SOP writing tips, visa guidance, application timelines, and study-abroad advice.</p>

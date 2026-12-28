@@ -1,8 +1,10 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { getDaysUntil, getDeadlineStatus } from '@/components/CountdownBadge';
 import { Plus, Pencil, Trash2, Archive, Loader2, Upload } from 'lucide-react';
+import { OPPORTUNITY_ADMIN_COLUMNS } from '@/lib/public-columns';
+import { queryWithOptionalColumns } from '@/lib/optional-columns';
 
 export default function AdminOpportunities() {
   const [opportunities, setOpportunities] = useState([]);
@@ -11,12 +13,17 @@ export default function AdminOpportunities() {
 
   const load = () => {
     setLoading(true);
-    supabase
-      .from('opportunities')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(200)
-      .then(({ data, error }) => {
+    // Explicit columns (no raw_notes): table-level SELECT is revoked from
+    // authenticated by the raw-notes migration; select('*') would fail.
+    queryWithOptionalColumns({
+      columns: OPPORTUNITY_ADMIN_COLUMNS,
+      optional: ['slug'],
+      attempt: (columns) => supabase
+        .from('opportunities')
+        .select(columns)
+        .order('created_at', { ascending: false })
+        .limit(200),
+    }).then(({ data, error }) => {
         if (!error) setOpportunities(data || []);
         setLoading(false);
       });

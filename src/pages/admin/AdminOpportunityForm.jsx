@@ -1,9 +1,11 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { Save, Send, Sparkles, ArrowLeft } from 'lucide-react';
 import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
 import { publishGate } from '@/lib/data-quality';
+import { OPPORTUNITY_ADMIN_COLUMNS } from '@/lib/public-columns';
+import { queryWithOptionalColumns } from '@/lib/optional-columns';
 
 const emptyForm = {
   title: '', organization: '', country: '', country_code: '',
@@ -21,23 +23,37 @@ export default function AdminOpportunityForm() {
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [qualityIssues, setQualityIssues] = useState([]);
+  // raw_notes is not column-readable by authenticated (see
+  // docs/raw-notes-fix.md); it loads via the is_admin()-gated RPC.
+  // Until that load succeeds, updates must omit raw_notes so a failed
+  // read can never overwrite stored notes with a blank value.
+  const [rawNotesLoaded, setRawNotesLoaded] = useState(false);
 
   // Load existing if editing
   useEffect(() => {
     if (id) {
-      supabase
-        .from('opportunities')
-        .select('*')
-        .eq('id', id)
-        .single()
-        .then(({ data, error }) => {
-          if (!error && data) {
-            setForm({ ...emptyForm, ...data });
-            setEligibilityText((data.eligibility_criteria || []).join('\n'));
-          }
-          setLoaded(true);
-        });
+      Promise.all([
+        queryWithOptionalColumns({
+          columns: OPPORTUNITY_ADMIN_COLUMNS,
+          optional: ['slug'],
+          attempt: (columns) => supabase
+            .from('opportunities')
+            .select(columns)
+            .eq('id', id)
+            .single(),
+        }),
+        supabase.rpc('admin_get_opportunity_raw_notes', { p_id: id }),
+      ]).then(([{ data, error }, notes]) => {
+        if (!error && data) {
+          const notesOk = !notes.error;
+          setRawNotesLoaded(notesOk);
+          setForm({ ...emptyForm, ...data, raw_notes: notesOk ? (notes.data || '') : '' });
+          setEligibilityText((data.eligibility_criteria || []).join('\n'));
+        }
+        setLoaded(true);
+      });
     } else {
+      setRawNotesLoaded(true);
       setLoaded(true);
     }
   }, [id]);
@@ -63,6 +79,7 @@ export default function AdminOpportunityForm() {
     const criteriaArray = eligibilityText.split('\n').map((s) => s.trim()).filter(Boolean);
     const { id: _id, created_at, updated_at, ...rest } = form;
     const payload = { ...rest, eligibility_criteria: criteriaArray, status: publish ? 'published' : 'draft' };
+    if (id && !rawNotesLoaded) delete payload.raw_notes;
     try {
       if (id) {
         const { error } = await supabase.from('opportunities').update(payload).eq('id', id);
@@ -166,7 +183,7 @@ export default function AdminOpportunityForm() {
           <div className="flex items-center justify-between">
             <div>
               <label className="block text-sm font-semibold">Raw Notes</label>
-              <p className="text-xs text-muted-foreground">Paste unstructured details copied from the official source.</p>
+              <p className="text-xs text-muted-foreground">Paste unstructured details copied from the official source. Internal only — never shown publicly.{id && !rawNotesLoaded ? ' Stored notes could not be loaded; saving will leave them unchanged.' : ''}</p>
             </div>
             <button
               onClick={handleAiFormat}

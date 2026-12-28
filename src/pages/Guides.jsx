@@ -3,7 +3,7 @@ import { hungaryTutorial } from '@/content/tutorials';
 import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import SEO from '@/components/SEO';
-import { pakistanLinks, guides, guidePath } from '@/content/guides';
+import { pakistanLinks, guides, guidePath, guideGroups } from '@/content/guides';
 import PageNotFound from '@/lib/PageNotFound';
 import { useCatalog } from '@/hooks/useCatalog';
 import { byDeadline, daysUntil, filterKeys, matches } from '@/lib/catalog';
@@ -47,10 +47,10 @@ export default function Guides() {
         <PageNotFound />
       </>
     );
-  const title = g?.title || 'Scholarship field guides';
+  const title = g?.title || 'Scholarship guides: deadlines, fees and funding checks';
   const description =
     g?.intro ||
-    'Choose a destination, check eligibility and compare the true cost of funding an international degree.';
+    'Scholarship guides for 2027: deadlines, application fees, IELTS rules, country programmes and free GPA/cost calculators.';
   const next = guides.find((x) => x.slug === g?.related);
   const url = 'https://fullyfundedhub.com/guides';
   const list = g
@@ -63,11 +63,11 @@ export default function Guides() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-12 sm:py-20">
       <SEO
-        title={seoTitle(title)}
-        description={description}
+        title={g?.seoTitle || (g ? seoTitle(title) : 'Scholarship Guides 2027: Deadlines, Fees, IELTS')}
+        description={g?.metaDescription || description}
         canonicalPath={g ? guidePath(g.slug) : '/guides'}
         jsonLd={graph(
-          webPage({ name: title, path: g ? guidePath(g.slug) : '/guides', description }),
+          webPage({ name: title, path: g ? guidePath(g.slug) : '/guides', description: g?.metaDescription || description, dateModified: g?.checked }),
           list ? breadcrumbList(list.map(([name, item]) => [name, item.replace('https://fullyfundedhub.com', '') || '/'])) : null,
           g ? null : itemList(guides.map((x) => [x.title, guidePath(x.slug)])),
         )}
@@ -84,21 +84,28 @@ export default function Guides() {
         </p>
       </div>
       {!g ? (
-        <div className="grid md:grid-cols-2 gap-4 mt-10">
-          {guides.map((x) => (
+        <div className="mt-10 space-y-10">
+          {guideGroups.map(([heading, group]) => (
+            <section key={heading}>
+              <h2 className="font-heading text-2xl font-bold mb-4">{heading}</h2>
+              <div className="grid md:grid-cols-2 gap-4">
+          {group.map((x) => (
             <Link
               key={x.slug}
               className="glass-card glass-card-hover p-6 rounded-2xl group"
               to={guidePath(x.slug)}
             >
               <span className="eyebrow">{x.category}</span>
-              <h2 className="font-bold text-xl my-3 group-hover:text-primary">
+              <h3 className="font-bold text-xl my-3 group-hover:text-primary">
                 {x.title} ↗
-              </h2>
+              </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {x.intro}
               </p>
             </Link>
+          ))}
+              </div>
+            </section>
           ))}
         </div>
       ) : (
@@ -144,10 +151,18 @@ export default function Guides() {
             </p>
           </aside>
           <GuideListings guide={g} />
-          <nav className="flex flex-wrap gap-5 my-8 font-semibold text-primary">
-            <Link to={'/opportunities?' + g.filter}>Browse listings →</Link>
-            <Link to="/planner">Plan applications →</Link>
-            <Link to={guidePath(next.slug)}>{next.title} →</Link>
+          <nav aria-label="Related guides" className="my-8">
+            <h2 className="font-heading text-xl font-bold mb-3">Related guides</h2>
+            <ul className="space-y-2 font-semibold text-primary">
+              {(g.links || [{ slug: next.slug, label: next.title }]).map((link) => (
+                <li key={link.slug}><Link className="hover:underline" to={guidePath(link.slug)}>{link.label} →</Link></li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-5 mt-5 font-semibold text-primary">
+              <Link to={'/opportunities?' + g.filter}>Browse listings →</Link>
+              <Link to="/opportunities">All opportunities →</Link>
+              <Link to="/planner">Plan applications →</Link>
+            </div>
           </nav>
           <Link className="underline text-sm" to="/editorial-policy">
             How sources and corrections are handled

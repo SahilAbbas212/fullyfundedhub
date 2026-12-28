@@ -77,6 +77,12 @@
       "nationality-restricted": "pakistan_eligible=false confirmed (nationality/residency/institution-location restriction excludes Pakistan-based applicants); international listings need not be Pakistan-eligible to be listed, but must be labelled",
       "unverified": "material items still unverified: publish_readiness=needs-review OR a [VERIFY] marker remains OR Pakistan eligibility unconfirmed; all 67 have an official source checked 2026-12-28, so this is item-level, not source-level, unverified",
       "publish-ready-editorial": "editorial flag from re-verification; still status=draft here and still subject to publishGate + approval"
+    },
+    "funding_validation_2026_12_28": {
+      "scope": "15 previously funding-blocked drafts re-checked against official sources; all rows remain status=draft",
+      "result": "12 itemised/scoped Full (incl. Australia Awards official CLE living allowance; tiered Erasmus rows scoped to full tier with lesser tier disclosed in description), 3 downgraded to Partial (DAAD Study Scholarships Masters and Swiss Excellence: tuition explicitly not covered; KAUST VSRP: no tuition component)",
+      "rule": "Full only with itemised tuition + living evidence; competitiveness/selection alone neither earns nor loses Full; label + tuition alone is not Full",
+      "validator": "re-run after edit; see SCHEMA_DRAFTS_SUMMARY.md funding validation section"
     }
   },
   "rows": [
@@ -247,7 +253,7 @@
       "degree_level": "Masters",
       "field_of_study": "Development-related fields",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — EUR 992/month for graduates, EUR 1,400/month for doctoral candidates (from Feb 2026), insurance and travel support",
+      "funding_amount": "Fully funded — Tuition fees are not payable by EPOS scholarship holders (registration/enrolment fees may still apply); EUR 992/month for graduates and EUR 1,400/month for doctoral candidates from Feb 2026, plus insurance and travel allowance",
       "deadline": null,
       "application_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database.pdf?detail=50076777",
       "eligibility_criteria": [
@@ -256,13 +262,16 @@
         "at least 2 years professional experience",
         "limited prior stay in Germany."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: daad-epos-2027-28\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No DAAD application fee stated in source checked; course fees [VERIFY].\nEnglish requirement: Course-specific English/German requirements.\nDocuments: DAAD form, CV, motivation, recommendation, degree/transcripts, work-experience proof, language proof.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "DAAD Development-Related Postgraduate Courses (EPOS) 2027/28 offered by DAAD in Germany. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: daad-epos-2027-28\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No DAAD application fee stated in source checked; course fees [VERIFY].\nEnglish requirement: Course-specific English/German requirements.\nDocuments: DAAD form, CV, motivation, recommendation, degree/transcripts, work-experience proof, language proof.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Itemised Full: official DAAD EPOS FAQ says holders do not pay tuition fees; DAAD call itemises monthly payments, insurance and travel allowance. Evidence: https://static.daad.de/media/daad_de/pdfs_nicht_barrierefrei/in-deutschland-studieren-forschen-lehren/epos_faq_en.pdf\n",
+      "description": "DAAD Development-Related Postgraduate Courses (EPOS) 2027/28 offered by DAAD in Germany. Verify all details on the official page before applying.\nEPOS scholarship holders do not pay tuition fees, although registration or enrolment fees may still apply.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Course-specific deadlines for 2027/28; most closed autumn 2026, some Jan-Mar 2027 course windows reported - verify each course on DAAD/course page before applying. Rolling by course.",
       "benefits": [
-        "Monthly stipend, insurance, travel allowance and course-specific support."
+        "Tuition fees not payable by scholarship holders; registration or enrolment fees may still apply",
+        "Monthly stipend of EUR 992 for graduates or EUR 1,400 for doctoral candidates (from Feb 2026)",
+        "Health, accident and personal liability insurance payments",
+        "Travel allowance and possible rent subsidy/family allowance"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -499,7 +508,7 @@
       "degree_level": "Masters",
       "field_of_study": "Multiple fields",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Course fees in full plus grant for living costs (at least GBP 20,780 in 2025-26 for full-time scholars; 2027-28 amount [VERIFY])",
+      "funding_amount": "Fully funded — Full tuition (course fees in full, Home and Overseas fee status) plus an annual grant for living expenses of at least the UKRI minimum doctoral stipend rate for full-time scholars (at least GBP 20,780 in 2025-26; 2027-28 rate not yet published)",
       "deadline": "2027-01-07",
       "application_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
       "eligibility_criteria": [
@@ -507,13 +516,14 @@
         "no restrictions on nationality, ordinary residence or field",
         "full-time and part-time courses eligible per Clarendon page."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: clarendon-scholarship-oxford-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Oxford graduate application fee may apply [VERIFY].\nEnglish requirement: Oxford graduate English requirements apply.\nDocuments: Oxford graduate application and course documents; no separate Clarendon form.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Clarendon Scholarship, University of Oxford 2027 Entry offered by University of Oxford in United Kingdom. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: clarendon-scholarship-oxford-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Oxford graduate application fee may apply [VERIFY].\nEnglish requirement: Oxford graduate English requirements apply.\nDocuments: Oxford graduate application and course documents; no separate Clarendon form.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Itemised Full: Oxford states course fees in full plus living-expenses grant at least UKRI minimum; removed stale [VERIFY] by dating the published figure and noting 2027-28 rate unpublished. Evidence: https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants\n",
+      "description": "Clarendon Scholarship, University of Oxford 2027 Entry offered by University of Oxford in United Kingdom. Verify all details on the official page before applying.\nPart-time scholars receive a smaller study-support grant instead of the full-time living grant; continuation charges are not covered.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Apply for graduate study by the December or January deadline relevant to the course; some courses specify 12:00 UK time on 7 Jan 2027. Automatic consideration, no separate scholarship application.",
       "benefits": [
-        "Full course fees and living-cost grant for period of fee liability."
+        "Full tuition: course fees covered in full for the period of fee liability",
+        "Annual grant for living expenses for full-time scholars, at least the UKRI minimum doctoral stipend rate"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -530,20 +540,22 @@
       "degree_level": "Masters",
       "field_of_study": "Cybersecurity",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Erasmus Mundus scholarship up to EUR 1,400/month for max 24 months plus participation costs and insurance per European Commission / consortium rules.",
+      "funding_amount": "Fully funded — Full scholarship tier: tuition fees covered, travel costs and insurance covered, plus a monthly allowance for living expenses (EUR 1,400/month Erasmus Mundus rate)",
       "deadline": "2027-01-04",
       "application_url": "https://www.cybersure-master.eu/admission",
       "eligibility_criteria": [
         "Worldwide applicants with relevant bachelor's degree",
         "full and partial scholarships available."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-cybersure-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check consortium application fee policy [VERIFY].\nEnglish requirement: English proof required; results deadline 18 Jan 2027.\nDocuments: Degree, transcripts, CV, motivation, references, English proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Erasmus Mundus CYBERSURE Cybersecurity and Assurance 2027 offered by CYBERSURE Consortium in Multiple countries. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-cybersure-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check consortium application fee policy [VERIFY].\nEnglish requirement: English proof required; results deadline 18 Jan 2027.\nDocuments: Degree, transcripts, CV, motivation, references, English proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Scoped to full tier with disclosure: official admission page states full and partial scholarships exist and Erasmus Mundus scholarships cover tuition, travel and a monthly living allowance. Evidence: https://www.cybersure-master.eu/admission\n",
+      "description": "Erasmus Mundus CYBERSURE Cybersecurity and Assurance 2027 offered by CYBERSURE Consortium in Multiple countries. Verify all details on the official page before applying.\nCYBERSURE also offers partial scholarships; the funding label and amounts here describe the full Erasmus Mundus scholarship tier only, so check the tier in any offer letter.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Deadline 4 Jan 2027 23:59 GMT+1; English results by 18 Jan 2027 per consortium.",
       "benefits": [
-        "EUR 1,400/month scholarship, participation costs and insurance for full scholarship holders."
+        "Full scholarship tier: tuition fees covered",
+        "Monthly allowance for living expenses",
+        "Travel costs and insurance covered"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -560,7 +572,7 @@
       "degree_level": "Masters",
       "field_of_study": "Public Health",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Up to EUR 1,400/month plus full participation fees and insurance",
+      "funding_amount": "Fully funded — Full tuition (full coverage of participation fees) plus a monthly allowance of up to EUR 1,400/month and health and accident insurance",
       "deadline": "2027-01-08",
       "application_url": "https://www.europubhealth.org/application-procedure/",
       "eligibility_criteria": [
@@ -568,13 +580,15 @@
         "worldwide eligibility per consortium",
         "highly competitive."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-europubhealth-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check consortium fee policy [VERIFY].\nEnglish requirement: English proof per consortium; second language may be required by pathway.\nDocuments: Degree, transcripts, CV, motivation, references, language proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Erasmus Mundus Europubhealth+ Public Health 2027 offered by Europubhealth+ Consortium in Multiple countries. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-europubhealth-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check consortium fee policy [VERIFY].\nEnglish requirement: English proof per consortium; second language may be required by pathway.\nDocuments: Degree, transcripts, CV, motivation, references, language proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Itemised Full: official funding page lists monthly allowance up to EUR 1,400, insurance and full coverage of participation fees (tuition). Evidence: https://www.europubhealth.org/funding-opportunities/\n",
+      "description": "Erasmus Mundus Europubhealth+ Public Health 2027 offered by Europubhealth+ Consortium in Multiple countries. Verify all details on the official page before applying.\nThe Erasmus Mundus scholarship is awarded only in the first (January) application campaign; a separate fee-waiver scheme for some self-funded students is not the scholarship described here.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Scholarship deadline 8 Jan 2027 13:00 CET; self-funded deadline 24 Mar 2027.",
       "benefits": [
-        "Monthly allowance, participation fees and insurance."
+        "Full tuition: full coverage of participation fees for scholarship holders",
+        "Monthly allowance of up to EUR 1,400/month",
+        "Health and accident insurance for the duration of studies"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -591,7 +605,7 @@
       "degree_level": "Masters",
       "field_of_study": "Journalism",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Erasmus Mundus scholarship up to EUR 1,400/month for max 24 months plus participation costs and insurance per European Commission / consortium rules.",
+      "funding_amount": "Fully funded — Complete waiver of all tuition fees for both years plus EUR 1,400/month for up to 24 months for living costs, and free health and liability insurance",
       "deadline": "2027-01-10",
       "application_url": "https://mundusjournalism.com/admissions",
       "eligibility_criteria": [
@@ -599,13 +613,15 @@
         "bachelor's degree before programme start",
         "journalism experience and C1 English reported - confirm on official admissions page."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-mundus-journalism-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check consortium fee policy [VERIFY].\nEnglish requirement: C1 English reported [VERIFY exact test scores].\nDocuments: Degree, transcripts, CV, motivation, journalism samples/experience proof, English proof.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Erasmus Mundus Mundus Journalism 2027 offered by Mundus Journalism Consortium in Multiple countries. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-mundus-journalism-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check consortium fee policy [VERIFY].\nEnglish requirement: C1 English reported [VERIFY exact test scores].\nDocuments: Degree, transcripts, CV, motivation, journalism samples/experience proof, English proof.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Itemised Full: consortium states scholarship covers tuition and living costs, complete tuition waiver, EUR 1,400/month, insurance. Evidence: https://mundusjournalism.com/admissions\n",
+      "description": "Erasmus Mundus Mundus Journalism 2027 offered by Mundus Journalism Consortium in Multiple countries. Verify all details on the official page before applying.\nApplicants not awarded an Erasmus Mundus scholarship may instead qualify for a smaller Erasmus+ stipend; the funding label here describes the Erasmus Mundus scholarship.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Deadline 10 Jan 2027 13:00 CET; 10-15 scholarships reported by consortium sources.",
       "benefits": [
-        "Monthly allowance, participation costs and insurance for scholarship holders."
+        "Full tuition: complete waiver of all tuition fees for both years",
+        "EUR 1,400/month for up to 24 months towards housing, food, travel and visas",
+        "Free health and liability insurance"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -622,7 +638,7 @@
       "degree_level": "Masters",
       "field_of_study": "Global Markets, Local Creativities",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Erasmus Mundus scholarship up to EUR 1,400/month for max 24 months plus participation costs and insurance per European Commission / consortium rules.",
+      "funding_amount": "Fully funded — Full tuition fees covered including deposit (scholarship recipients are not liable for tuition fees), full insurance, and a monthly subsistence allowance of EUR 1,400/month for two years (or EUR 1,275/month with three EUR 1,000 travel/installation advances)",
       "deadline": "2027-01-14",
       "application_url": "https://globallocal-erasmusmundus.eu/how-to-apply/",
       "eligibility_criteria": [
@@ -630,13 +646,15 @@
         "must hold Glasgow conditional/unconditional offer",
         "no prior Erasmus Mundus scholarship."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-glocal-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check Glasgow application fee policy [VERIFY].\nEnglish requirement: English proof required by deadline.\nDocuments: Degree, transcripts, CV, personal statement, references, English proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Erasmus Mundus GLOCAL 2027 offered by GLOCAL Consortium (University of Glasgow-led) in Multiple countries. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-glocal-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check Glasgow application fee policy [VERIFY].\nEnglish requirement: English proof required by deadline.\nDocuments: Degree, transcripts, CV, personal statement, references, English proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Itemised Full: official scholarship page states full tuition coverage, recipients not liable for tuition, insurance and monthly subsistence options. Evidence: https://globallocal-erasmusmundus.eu/erasmus-mundus-scholarship/\n",
+      "description": "Erasmus Mundus GLOCAL 2027 offered by GLOCAL Consortium (University of Glasgow-led) in Multiple countries. Verify all details on the official page before applying.\nSelf-funded places are separate; the funding label here describes the Erasmus Mundus scholarship.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Deadline 14 Jan 2027 13:00 UK time; Glasgow offer and all documents required by deadline.",
       "benefits": [
-        "Monthly allowance, participation costs and insurance."
+        "Full tuition fees covered, including deposit",
+        "Monthly subsistence allowance of EUR 1,400/month, or EUR 1,275/month plus travel/installation advances",
+        "Full insurance coverage"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -653,20 +671,21 @@
       "degree_level": "Masters",
       "field_of_study": "Data Engineering and Artificial Intelligence",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Erasmus Mundus scholarship up to EUR 1,400/month for max 24 months plus participation costs and insurance per European Commission / consortium rules.",
+      "funding_amount": "Fully funded — Full DEAI scholarship tier: full tuition fees (participation costs covered 100%, including full insurance) plus a monthly grant of EUR 1,400/month for living expenses for up to 24 months",
       "deadline": "2027-01-18",
       "application_url": "https://deai.ulb.be/home/students/admission/",
       "eligibility_criteria": [
         "Relevant bachelor's degree in computing/data/AI-related field",
         "worldwide applicants per consortium."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-deai-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check consortium fee policy [VERIFY].\nEnglish requirement: English proof per consortium.\nDocuments: Degree, transcripts, CV, motivation, reference letters, English proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Erasmus Mundus DEAI Data Engineering and AI 2027 offered by DEAI Consortium in Multiple countries. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-deai-2027\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check consortium fee policy [VERIFY].\nEnglish requirement: English proof per consortium.\nDocuments: Degree, transcripts, CV, motivation, reference letters, English proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Scoped to full tier with disclosure: official tuition/scholarships page itemises full tier (100% participation costs incl. tuition/insurance + EUR 1,400/month) and the partial tier. Evidence: https://deai.ulb.be/home/students/tuition-fees-scholarships\n",
+      "description": "Erasmus Mundus DEAI Data Engineering and AI 2027 offered by DEAI Consortium in Multiple countries. Verify all details on the official page before applying.\nDEAI also offers a partial scholarship covering participation costs with no monthly allowance; the funding label and amounts here describe the full scholarship tier only.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Grant deadline 18 Jan 2027 11:00 UTC strict per official admission page (older news said 11 Jan - extension/conflict noted); reference letters by 25 Jan 2027.",
       "benefits": [
-        "Monthly allowance, participation costs and insurance."
+        "Full scholarship tier: full tuition fees and participation costs covered, including insurance",
+        "Monthly grant of EUR 1,400/month for living expenses, up to 24 months"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -683,21 +702,22 @@
       "degree_level": "Masters",
       "field_of_study": "Advanced Materials Science and Engineering",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Full and partial Erasmus Mundus scholarships; EUR 1,400/month for full scholarship per programme sources",
+      "funding_amount": "Fully funded — Full Erasmus Mundus scholarship tier: participation costs (tuition fee) fully covered for 4 semesters, EUR 1,400/month monthly allowance for 24 months (EUR 33,600), and basic health insurance in the EU",
       "deadline": "2027-02-15",
       "application_url": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/",
       "eligibility_criteria": [
         "Everyone meeting application requirements may apply",
         "completed applications before deadline automatically considered for full Erasmus Mundus scholarship."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-amase-2027\nCategories: open, publish-ready-editorial\nPublish readiness: publish-ready; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: True\nFee: No application fee - official FAQ states application is completely free of charge.\nEnglish requirement: English proof per application requirements.\nDocuments: Degree/transcripts, CV, motivation, references, English proof, passport.\nReview reasons: none recorded\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Erasmus Mundus AMASE Advanced Materials 2027 offered by AMASE Consortium / EUSMAT, Saarland University in Multiple countries. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-amase-2027\nCategories: open, publish-ready-editorial\nPublish readiness: publish-ready; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: True\nFee: No application fee - official FAQ states application is completely free of charge.\nEnglish requirement: English proof per application requirements.\nDocuments: Degree/transcripts, CV, motivation, references, English proof, passport.\nReview reasons: none recorded\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Scoped to full tier with disclosure: official fees/scholarships page itemises full tier (EUR 1,400x24, participation costs fully covered, insurance) and partial tier (waiver, no allowance). Publish-ready flag retained now that funding evidence is itemised and the partial tier is disclosed. Evidence: https://www.eusmat.net/international-studies/master/amase/application/fees-and-scholarships/\n",
+      "description": "Erasmus Mundus AMASE Advanced Materials 2027 offered by AMASE Consortium / EUSMAT, Saarland University in Multiple countries. Verify all details on the official page before applying.\nAMASE also offers partial Erasmus Mundus scholarships (tuition-fee waiver and insurance, no monthly allowance); the funding label and amounts here describe the full scholarship tier only, so check the tier in any offer letter.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Scholarship deadline 15 Jan 2027 if Lulea (LTU) is entrance university, otherwise 15 Feb 2027; self-financing deadline 31 Mar 2027.",
       "benefits": [
-        "Monthly allowance, participation costs and insurance for full scholarship holders",
-        "partial scholarships also available."
+        "Full scholarship tier: tuition fee (participation costs) fully covered for 4 semesters",
+        "Monthly allowance of EUR 1,400/month for 24 months",
+        "Basic health insurance cover in the EU"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -714,20 +734,21 @@
       "degree_level": "Masters",
       "field_of_study": "Medical Image Analysis and AI",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Erasmus Mundus scholarships for best-ranked applicants; average 17 scholarships per intake for 2027-2029 onward",
+      "funding_amount": "Fully funded — Erasmus Mundus scholarship tier: tuition fees and other mandatory participation costs waived in full, full insurance, and a monthly allowance of EUR 1,400/month for living, travel, visa and installation costs (average 17 scholarships per intake, 2027-2029 onward; confirm amounts in the published call)",
       "deadline": null,
       "application_url": "https://maiamaster.org/maia-is-back-a-new-chapter-in-medical-imaging-and-ai/",
       "eligibility_criteria": [
         "Graduates in computer science, mathematics, robotics or engineering (biomedical, electronic, industrial) with at least B2 English."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-maia-2027\nCategories: upcoming, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check call when published [VERIFY].\nEnglish requirement: At least B2 English.\nDocuments: Degree, transcripts, CV, motivation, references, English proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Erasmus Mundus MAIA Medical Imaging and AI 2027-2029 offered by MAIA Consortium (University of Girona-led) in Multiple countries. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: erasmus-mundus-maia-2027\nCategories: upcoming, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: Check call when published [VERIFY].\nEnglish requirement: At least B2 English.\nDocuments: Degree, transcripts, CV, motivation, references, English proof, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Itemised Full under Erasmus Mundus rules (holders cannot be charged tuition/mandatory participation costs; EUR 1,400/month), with MAIA official FAQ confirming average 17 scholarships/intake and consortium-grant alternative. Kept upcoming/unverified until call publishes. Evidence: https://maiamaster.org/admission/faqs/\n",
+      "description": "Erasmus Mundus MAIA Medical Imaging and AI 2027-2029 offered by MAIA Consortium (University of Girona-led) in Multiple countries. Verify all details on the official page before applying.\nAdmission does not guarantee a scholarship. MAIA also offers 3 consortium grants per intake that reduce total tuition to EUR 500 with no monthly allowance; the funding label here describes the Erasmus Mundus scholarship tier. The call was still to open on the official news page at last check, so confirm amounts and deadline in the published call.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Upcoming: official MAIA news says next cohort begins September 2027 and call for applications will open shortly; exact deadline not yet published as of 2026-12-28. Third-party 19 Feb 2027 date NOT verified officially and not asserted here.",
       "benefits": [
-        "Erasmus Mundus scholarship (monthly allowance, participation costs, insurance) for best-ranked applicants",
-        "admission does not guarantee scholarship."
+        "Full tuition waiver and other mandatory participation costs covered for scholarship holders",
+        "Monthly allowance of EUR 1,400/month under Erasmus Mundus rules",
+        "Full insurance coverage"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -775,20 +796,23 @@
       "degree_level": "All Levels",
       "field_of_study": "Multiple fields",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Tuition, living allowance, airfare, establishment allowance, insurance and academic support per country profile",
+      "funding_amount": "Fully funded — Full tuition fees, Contribution to Living Expenses (CLE) paid fortnightly as a living allowance for basic living expenses, return air travel, one-off establishment allowance, Overseas Student Health Cover and supplementary academic support",
       "deadline": "2026-04-30",
       "application_url": "https://www.dfat.gov.au/sites/default/files/oasis-applicant-user-guide.pdf",
       "eligibility_criteria": [
         "Country-specific eligibility for partner countries",
         "English requirements vary by country (e.g. IELTS 6.5 in some profiles)."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: australia-awards-2027-intake\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No application fee stated in guide checked [VERIFY country profile].\nEnglish requirement: Country-specific; IELTS 6.5 example.\nDocuments: OASIS application, transcripts, English proof, employment proof, passport.\nReview reasons: Closed cycle; do not import as active\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Australia Awards Scholarships 2027 Intake offered by Australian Government Department of Foreign Affairs and Trade in Australia. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: australia-awards-2027-intake\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No application fee stated in guide checked [VERIFY country profile].\nEnglish requirement: Country-specific; IELTS 6.5 example.\nDocuments: OASIS application, transcripts, English proof, employment proof, passport.\nReview reasons: Closed cycle; do not import as active\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Itemised Full: DFAT lists full tuition fees plus fortnightly CLE living allowance, air travel, establishment allowance and OSHC. Official contribution naming retained; it is the living-allowance component, not a tuition shortfall. Evidence: https://www.dfat.gov.au/people-to-people/australia-awards/australia-awards-scholarships\n",
+      "description": "Australia Awards Scholarships 2027 Intake offered by Australian Government Department of Foreign Affairs and Trade in Australia. Verify all details on the official page before applying.\nBenefits generally apply per DFAT and vary by country profile; the living component is officially named Contribution to Living Expenses.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Closed 30 Apr 2026 14:00 AEST for most countries (Nauru Semester 2 2027 closed 30 Sep 2026). Closed for this cycle as of 2026-12-28; listed for next-cycle planning. Do not apply until a new call opens.",
       "benefits": [
-        "Tuition, contribution to living expenses, return airfare, establishment allowance, OSHC and supplementary academic support."
+        "Full tuition fees",
+        "Contribution to Living Expenses (CLE): fortnightly living allowance for basic living expenses",
+        "Return air travel and one-off establishment allowance",
+        "Overseas Student Health Cover (OSHC) and supplementary academic support"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -925,8 +949,8 @@
       "opportunity_type": "Scholarship",
       "degree_level": "PhD",
       "field_of_study": "Multiple fields",
-      "funding_type": "Full",
-      "funding_amount": "Fully funded — Monthly stipend (CHF 2,450/month reported - [VERIFY] on official country call), tuition support and allowances",
+      "funding_type": "Partial",
+      "funding_amount": "Partial funding — CHF 2,450/month to cover basic living expenses of one person, compulsory health insurance premiums for non-EU/EFTA holders, one-time CHF 600 rental-deposit grant and return flight allowance for non-EU/EFTA holders; tuition and semester fees are not covered",
       "deadline": "2026-11-30",
       "application_url": "https://www.schweiz-china.eda.admin.ch/en/2027-2028-swiss-government-excellence-scholarships-applications-open",
       "eligibility_criteria": [
@@ -935,13 +959,16 @@
         "master's degree by 31 Jul 2027",
         "Swiss supervisor letter required for research/PhD."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: swiss-government-excellence-2027-28\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No application fee stated [VERIFY country call].\nEnglish requirement: Language of host institution/research group.\nDocuments: Application forms, CV, research proposal, supervisor letter, transcripts, recommendations, passport.\nReview reasons: Closed cycle; do not import as active; Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Swiss Government Excellence Scholarships 2027-28 offered by Swiss Confederation / SERI in Switzerland. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: swiss-government-excellence-2027-28\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No application fee stated [VERIFY country call].\nEnglish requirement: Language of host institution/research group.\nDocuments: Application forms, CV, research proposal, supervisor letter, transcripts, recommendations, passport.\nReview reasons: Closed cycle; do not import as active; Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Downgraded Full to Partial: official SERI page confirms CHF 2,450/month living payment but explicitly excludes tuition/semester fees. Removed [VERIFY] on amount. Evidence: https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships-at-a-glance\n",
+      "description": "Swiss Government Excellence Scholarships 2027-28 offered by Swiss Confederation / SERI in Switzerland. Verify all details on the official page before applying.\nDowngraded from Full: SERI states the scholarship does not cover tuition or semester fees, which holders must pay themselves.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Country deadlines Oct-30 Nov 2026 (UK 10 Dec 2026); next call advertised from Aug 2027 per sources citing SERI. Closed for this cycle as of 2026-12-28; listed for next-cycle planning. Do not apply until a new call opens.",
       "benefits": [
-        "Monthly stipend, tuition waiver/support, health insurance contribution and allowances per country call."
+        "Monthly payment of CHF 2,450/month for basic living expenses of one person",
+        "Health insurance premiums covered for non-EU/EFTA scholarship holders",
+        "One-time CHF 600 rental-deposit grant, Half-Fare Travelcard and return flight allowance where applicable",
+        "Tuition and semester fees are not covered and must be paid by the scholarship holder (approx. CHF 600-2,000 per semester at some institutions)"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -1020,7 +1047,7 @@
       "degree_level": "Undergraduate",
       "field_of_study": "Multiple fields",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Tuition, books, incidental fees and full residence support for four years per programme terms [VERIFY components on official page]",
+      "funding_amount": "Fully funded — Tuition, books, incidental fees and full residence housing support for four years at the University of Toronto",
       "deadline": "2026-11-06",
       "application_url": "http://future.utoronto.ca/pearson-scholarships?qt-footer_social=0",
       "eligibility_criteria": [
@@ -1028,13 +1055,15 @@
         "start Sep 2027",
         "school nomination required."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: lester-b-pearson-toronto-2027\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: University of Toronto application fee may apply [VERIFY].\nEnglish requirement: University of Toronto English requirements apply.\nDocuments: Nomination, admission application, scholarship application, transcripts, references.\nReview reasons: Closed cycle; do not import as active; Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Lester B. Pearson International Scholarship, University of Toronto 2027 offered by University of Toronto in Canada. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: lester-b-pearson-toronto-2027\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: University of Toronto application fee may apply [VERIFY].\nEnglish requirement: University of Toronto English requirements apply.\nDocuments: Nomination, admission application, scholarship application, transcripts, references.\nReview reasons: Closed cycle; do not import as active; Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Itemised Full: University of Toronto states tuition, books, incidental fees and full residence support for four years (residence = housing component). Removed [VERIFY] on components. Evidence: http://future.utoronto.ca/pearson-scholarships?qt-footer_social=0\n",
+      "description": "Lester B. Pearson International Scholarship, University of Toronto 2027 offered by University of Toronto in Canada. Verify all details on the official page before applying.\nThe published coverage list does not itemise travel, visa or personal expenses; confirm unlisted costs with the university.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "School nomination 9 Oct 2026, admission application 16 Oct 2026, scholarship application 6 Nov 2026. Closed for this cycle as of 2026-12-28; listed for next-cycle planning. Do not apply until a new call opens.",
       "benefits": [
-        "Four-year undergraduate funding package per University of Toronto."
+        "Tuition covered for four years",
+        "Books and incidental fees covered",
+        "Full residence housing support for four years"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -1051,7 +1080,7 @@
       "degree_level": "Masters",
       "field_of_study": "Multiple fields",
       "funding_type": "Full",
-      "funding_amount": "Fully funded — Oxford course fees, living stipend, travel and allowances per constituency terms",
+      "funding_amount": "Fully funded — Full tuition (Oxford University course and college fees) plus an annual stipend for living expenses including accommodation (GBP 21,060 in 2026-27, paid in monthly instalments), Oxford application fee, student visa and Immigration Health Surcharge fees, two economy flights and a settling-in allowance",
       "deadline": null,
       "application_url": "https://www.rhodeshouse.ox.ac.uk/media/vnzjoyzt/pakistan-information-for-candidates-document-2027-final.pdf",
       "eligibility_criteria": [
@@ -1059,13 +1088,16 @@
         "age and degree rules vary by constituency",
         "academic excellence and leadership criteria."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: rhodes-scholarship-2027-entry\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No Rhodes application fee; Oxford application may apply [VERIFY constituency].\nEnglish requirement: Oxford English requirements apply.\nDocuments: Application, personal statement, references, transcripts, passport, constituency documents.\nReview reasons: Closed cycle; do not import as active\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "Rhodes Scholarship 2027 Entry offered by Rhodes Trust / University of Oxford in United Kingdom. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: rhodes-scholarship-2027-entry\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No Rhodes application fee; Oxford application may apply [VERIFY constituency].\nEnglish requirement: Oxford English requirements apply.\nDocuments: Application, personal statement, references, transcripts, passport, constituency documents.\nReview reasons: Closed cycle; do not import as active\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Itemised Full: Rhodes Trust FAQ states course fees covered plus annual stipend for living expenses including accommodation, visa/IHS and flights. Evidence: https://www.rhodeshouse.ox.ac.uk/scholarships/faqs/\n",
+      "description": "Rhodes Scholarship 2027 Entry offered by Rhodes Trust / University of Oxford in United Kingdom. Verify all details on the official page before applying.\nStipend figure is the published 2026-27 rate and is not sufficient to cover partners or dependents.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Constituency deadlines Aug-Oct 2026 (examples: Pakistan 5 Aug 2026, Canada 24 Sep 2026, USA 7 Oct 2026); age/degree rules vary by constituency. Closed for this cycle as of 2026-12-28; listed for next-cycle planning. Do not apply until a new call opens.",
       "benefits": [
-        "University and college fees, living stipend, travel to/from Oxford and allowances."
+        "Full tuition: Oxford University course and college fees covered",
+        "Annual stipend for living expenses including accommodation (GBP 21,060 in 2026-27)",
+        "Oxford application fee, visa and Immigration Health Surcharge fees covered",
+        "Two economy flights to/from the UK and settling-in allowance"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -1081,21 +1113,25 @@
       "opportunity_type": "Scholarship",
       "degree_level": "Masters",
       "field_of_study": "All disciplines",
-      "funding_type": "Full",
-      "funding_amount": "Fully funded — EUR 992/month, EUR 460/year study allowance, insurance and travel support",
+      "funding_type": "Partial",
+      "funding_amount": "Partial funding — EUR 992/month scholarship payments, payments towards health, accident and personal liability insurance, travel allowance on application and EUR 460/year study allowance; DAAD does not cover tuition fees",
       "deadline": null,
       "application_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=50026200",
       "eligibility_criteria": [
         "Well-qualified graduates from eligible countries",
         "degree timing and language rules in DAAD database entry."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: daad-study-scholarships-masters-2027\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No DAAD application fee stated [VERIFY].\nEnglish requirement: German/English proof depending on programme.\nDocuments: DAAD form, CV, motivation, admission letter, transcripts, language proof, recommendations.\nReview reasons: Closed cycle; do not import as active; Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "DAAD Study Scholarships - Master's Studies for All Disciplines 2027 offered by DAAD in Germany. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: daad-study-scholarships-masters-2027\nCategories: closed, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No DAAD application fee stated [VERIFY].\nEnglish requirement: German/English proof depending on programme.\nDocuments: DAAD form, CV, motivation, admission letter, transcripts, language proof, recommendations.\nReview reasons: Closed cycle; do not import as active; Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Downgraded Full to Partial: official DAAD call itemises EUR 992/month etc. and states DAAD does not cover tuition fees. Evidence: https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=50026200\n",
+      "description": "DAAD Study Scholarships - Master's Studies for All Disciplines 2027 offered by DAAD in Germany. Verify all details on the official page before applying.\nDowngraded from Full: DAAD explicitly states it does not cover tuition fees, so choose a tuition-free programme or budget tuition separately.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Country deadlines included 31 Aug, 30 Oct and 30 Nov 2026 examples; funding from Oct 2027. Deadline depends on country of application. Closed for this cycle as of 2026-12-28; listed for next-cycle planning. Do not apply until a new call opens.",
       "benefits": [
-        "Monthly stipend, study allowance, insurance, travel allowance and rent subsidy/family allowances where applicable."
+        "Monthly scholarship payments of EUR 992/month",
+        "Payments towards health, accident and personal liability insurance",
+        "Travel allowance on application and EUR 460/year study allowance",
+        "Possible monthly rent subsidy and family allowance after funding starts",
+        "Tuition fees are not covered by DAAD"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -1358,21 +1394,24 @@
       "opportunity_type": "Internship",
       "degree_level": "Undergraduate",
       "field_of_study": "STEM",
-      "funding_type": "Full",
-      "funding_amount": "Fully funded — USD 1,000/month stipend, private bedroom/bathroom housing, airfare to KAUST and back, visa support per project listing",
+      "funding_type": "Partial",
+      "funding_amount": "Partial funding — USD 1,000/month stipend, private bedroom/bathroom housing, airfare to KAUST and back, social and cultural activities and access to core laboratories and facilities; no tuition component (research internship, not a degree programme)",
       "deadline": null,
       "application_url": "https://admissions.kaust.edu.sa/study/internships",
       "eligibility_criteria": [
         "Highly qualified international STEM students finishing bachelor's or master's",
         "project-specific criteria."
       ],
-      "raw_notes": "Editorial draft import 2026-12-28. Source slug: kaust-vsrp-internship\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No application fee stated [VERIFY project page].\nEnglish requirement: English proficiency for research placement [VERIFY].\nDocuments: CV, transcripts, statement, recommendations, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).",
-      "description": "KAUST Visiting Student Research Program (VSRP) Internship offered by King Abdullah University of Science and Technology (KAUST) in Saudi Arabia. Verify all details on the official page before applying.\n\nReviewed 2026-12-28",
+      "raw_notes": "Editorial draft import 2026-12-28. Source slug: kaust-vsrp-internship\nCategories: open, unverified\nPublish readiness: needs-review; verification: verified_official_source; source checked: 2026-12-28; reverified: 2026-12-28\nPakistan eligible: verify\nFee: No application fee stated [VERIFY project page].\nEnglish requirement: English proficiency for research placement [VERIFY].\nDocuments: CV, transcripts, statement, recommendations, passport.\nReview reasons: Material [VERIFY] items remain (fee/deadline/funding)\nScrub this raw_notes field before publishing (anon can read published-row columns via REST unless column privileges restrict it).\nFunding validation 2026-12-28: Relabelled Full to Partial under tuition+living rule: official KAUST page confirms stipend/housing/airfare and calls it fully funded, but there is no tuition component to itemise. Code recommendation: add an internship full-coverage class instead of forcing Partial (documented, not implemented here). Evidence: https://admissions.kaust.edu.sa/study/internships\n",
+      "description": "KAUST Visiting Student Research Program (VSRP) Internship offered by King Abdullah University of Science and Technology (KAUST) in Saudi Arabia. Verify all details on the official page before applying.\nKAUST describes VSRP as a fully funded internship programme (stipend, housing and airfare). It has no tuition component because it is a research internship rather than a degree, so it is not classified with fully funded degree scholarships here.\n\nReviewed 2026-12-28",
       "is_featured": false,
       "status": "draft",
       "deadline_note": "Rolling project-based applications; 3-6 months; check current projects on official internships page.",
       "benefits": [
-        "Monthly stipend, free housing, airfare and visa fees per VSRP terms."
+        "Monthly stipend of USD 1,000/month",
+        "Private bedroom/bathroom housing",
+        "Airfare to KAUST and back",
+        "Access to core laboratories and major research and community facilities"
       ],
       "application_steps": [
         "Apply via the official link",
@@ -2278,12 +2317,18 @@
       "pakistan_eligible": "verify",
       "has_verify_marker": true,
       "review_reasons": [
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "No DAAD application fee stated in source checked; course fees [VERIFY].",
       "english_requirement": "Course-specific English/German requirements.",
       "documents": "DAAD form, CV, motivation, recommendation, degree/transcripts, work-experience proof, language proof.",
-      "official_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database.pdf?detail=50076777"
+      "official_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database.pdf?detail=50076777",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Itemised Full: official DAAD EPOS FAQ says holders do not pay tuition fees; DAAD call itemises monthly payments, insurance and travel allowance.",
+        "evidence_url": "https://static.daad.de/media/daad_de/pdfs_nicht_barrierefrei/in-deutschland-studieren-forschen-lehren/epos_faq_en.pdf",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "4f7a467f-91cf-5eb0-8074-29144596dc57",
@@ -2447,12 +2492,18 @@
       "pakistan_eligible": "verify",
       "has_verify_marker": true,
       "review_reasons": [
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "Oxford graduate application fee may apply [VERIFY].",
       "english_requirement": "Oxford graduate English requirements apply.",
       "documents": "Oxford graduate application and course documents; no separate Clarendon form.",
-      "official_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon"
+      "official_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Itemised Full: Oxford states course fees in full plus living-expenses grant at least UKRI minimum; removed stale [VERIFY] by dating the published figure and noting 2027-28 rate unpublished.",
+        "evidence_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "0eb0786a-156f-56eb-9dbb-a2f00afe7bf2",
@@ -2468,12 +2519,18 @@
       "pakistan_eligible": "verify",
       "has_verify_marker": true,
       "review_reasons": [
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "Check consortium application fee policy [VERIFY].",
       "english_requirement": "English proof required; results deadline 18 Jan 2027.",
       "documents": "Degree, transcripts, CV, motivation, references, English proof, passport.",
-      "official_url": "https://www.cybersure-master.eu/admission"
+      "official_url": "https://www.cybersure-master.eu/admission",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Scoped to full tier with disclosure: official admission page states full and partial scholarships exist and Erasmus Mundus scholarships cover tuition, travel and a monthly living allowance.",
+        "evidence_url": "https://www.cybersure-master.eu/admission",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "2f95d26b-0cfd-5c19-9832-d688a3a9b460",
@@ -2489,12 +2546,18 @@
       "pakistan_eligible": "verify",
       "has_verify_marker": true,
       "review_reasons": [
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "Check consortium fee policy [VERIFY].",
       "english_requirement": "English proof per consortium; second language may be required by pathway.",
       "documents": "Degree, transcripts, CV, motivation, references, language proof, passport.",
-      "official_url": "https://www.europubhealth.org/application-procedure/"
+      "official_url": "https://www.europubhealth.org/application-procedure/",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Itemised Full: official funding page lists monthly allowance up to EUR 1,400, insurance and full coverage of participation fees (tuition).",
+        "evidence_url": "https://www.europubhealth.org/funding-opportunities/",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "ad588650-b636-5681-8ff9-a0dc75a85b0d",
@@ -2510,12 +2573,18 @@
       "pakistan_eligible": "verify",
       "has_verify_marker": true,
       "review_reasons": [
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "Check consortium fee policy [VERIFY].",
       "english_requirement": "C1 English reported [VERIFY exact test scores].",
       "documents": "Degree, transcripts, CV, motivation, journalism samples/experience proof, English proof.",
-      "official_url": "https://mundusjournalism.com/admissions"
+      "official_url": "https://mundusjournalism.com/admissions",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Itemised Full: consortium states scholarship covers tuition and living costs, complete tuition waiver, EUR 1,400/month, insurance.",
+        "evidence_url": "https://mundusjournalism.com/admissions",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "7fbcb4f1-6669-5f1a-9cc7-bb47e58d5c07",
@@ -2531,12 +2600,18 @@
       "pakistan_eligible": "verify",
       "has_verify_marker": true,
       "review_reasons": [
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "Check Glasgow application fee policy [VERIFY].",
       "english_requirement": "English proof required by deadline.",
       "documents": "Degree, transcripts, CV, personal statement, references, English proof, passport.",
-      "official_url": "https://globallocal-erasmusmundus.eu/how-to-apply/"
+      "official_url": "https://globallocal-erasmusmundus.eu/how-to-apply/",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Itemised Full: official scholarship page states full tuition coverage, recipients not liable for tuition, insurance and monthly subsistence options.",
+        "evidence_url": "https://globallocal-erasmusmundus.eu/erasmus-mundus-scholarship/",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "8e976cdb-7493-5564-adee-b5195d3249dd",
@@ -2552,12 +2627,18 @@
       "pakistan_eligible": "verify",
       "has_verify_marker": true,
       "review_reasons": [
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "Check consortium fee policy [VERIFY].",
       "english_requirement": "English proof per consortium.",
       "documents": "Degree, transcripts, CV, motivation, reference letters, English proof, passport.",
-      "official_url": "https://deai.ulb.be/home/students/admission/"
+      "official_url": "https://deai.ulb.be/home/students/admission/",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Scoped to full tier with disclosure: official tuition/scholarships page itemises full tier (100% participation costs incl. tuition/insurance + EUR 1,400/month) and the partial tier.",
+        "evidence_url": "https://deai.ulb.be/home/students/tuition-fees-scholarships",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "4f6b0ebf-9050-5aaf-bfaa-6fc8f12f00b4",
@@ -2576,7 +2657,13 @@
       "fee": "No application fee - official FAQ states application is completely free of charge.",
       "english_requirement": "English proof per application requirements.",
       "documents": "Degree/transcripts, CV, motivation, references, English proof, passport.",
-      "official_url": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/"
+      "official_url": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Scoped to full tier with disclosure: official fees/scholarships page itemises full tier (EUR 1,400x24, participation costs fully covered, insurance) and partial tier (waiver, no allowance). Publish-ready flag retained now that funding evidence is itemised and the partial tier is disclosed.",
+        "evidence_url": "https://www.eusmat.net/international-studies/master/amase/application/fees-and-scholarships/",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "63f34fd2-c489-58bf-bfb4-7cdd9359df0f",
@@ -2592,12 +2679,18 @@
       "pakistan_eligible": "verify",
       "has_verify_marker": true,
       "review_reasons": [
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "Check call when published [VERIFY].",
       "english_requirement": "At least B2 English.",
       "documents": "Degree, transcripts, CV, motivation, references, English proof, passport.",
-      "official_url": "https://maiamaster.org/maia-is-back-a-new-chapter-in-medical-imaging-and-ai/"
+      "official_url": "https://maiamaster.org/maia-is-back-a-new-chapter-in-medical-imaging-and-ai/",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Itemised Full under Erasmus Mundus rules (holders cannot be charged tuition/mandatory participation costs; EUR 1,400/month), with MAIA official FAQ confirming average 17 scholarships/intake and consortium-grant alternative. Kept upcoming/unverified until call publishes.",
+        "evidence_url": "https://maiamaster.org/admission/faqs/",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "e96a19ac-aaab-59a8-a55b-56a3c355fcfc",
@@ -2639,7 +2732,13 @@
       "fee": "No application fee stated in guide checked [VERIFY country profile].",
       "english_requirement": "Country-specific; IELTS 6.5 example.",
       "documents": "OASIS application, transcripts, English proof, employment proof, passport.",
-      "official_url": "https://www.dfat.gov.au/sites/default/files/oasis-applicant-user-guide.pdf"
+      "official_url": "https://www.dfat.gov.au/sites/default/files/oasis-applicant-user-guide.pdf",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Itemised Full: DFAT lists full tuition fees plus fortnightly CLE living allowance, air travel, establishment allowance and OSHC. Official contribution naming retained; it is the living-allowance component, not a tuition shortfall.",
+        "evidence_url": "https://www.dfat.gov.au/people-to-people/australia-awards/australia-awards-scholarships",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "293f13ed-12bd-54fa-8e3e-0fdb04e6b7b6",
@@ -2741,12 +2840,18 @@
       "has_verify_marker": true,
       "review_reasons": [
         "Closed cycle; do not import as active",
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "No application fee stated [VERIFY country call].",
       "english_requirement": "Language of host institution/research group.",
       "documents": "Application forms, CV, research proposal, supervisor letter, transcripts, recommendations, passport.",
-      "official_url": "https://www.schweiz-china.eda.admin.ch/en/2027-2028-swiss-government-excellence-scholarships-applications-open"
+      "official_url": "https://www.schweiz-china.eda.admin.ch/en/2027-2028-swiss-government-excellence-scholarships-applications-open",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Downgraded Full to Partial: official SERI page confirms CHF 2,450/month living payment but explicitly excludes tuition/semester fees. Removed [VERIFY] on amount.",
+        "evidence_url": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships-at-a-glance",
+        "funding_type": "Partial"
+      }
     },
     {
       "id": "6f1b6253-9cde-525a-a62d-3091866a12e6",
@@ -2807,12 +2912,18 @@
       "has_verify_marker": true,
       "review_reasons": [
         "Closed cycle; do not import as active",
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "University of Toronto application fee may apply [VERIFY].",
       "english_requirement": "University of Toronto English requirements apply.",
       "documents": "Nomination, admission application, scholarship application, transcripts, references.",
-      "official_url": "http://future.utoronto.ca/pearson-scholarships?qt-footer_social=0"
+      "official_url": "http://future.utoronto.ca/pearson-scholarships?qt-footer_social=0",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Itemised Full: University of Toronto states tuition, books, incidental fees and full residence support for four years (residence = housing component). Removed [VERIFY] on components.",
+        "evidence_url": "http://future.utoronto.ca/pearson-scholarships?qt-footer_social=0",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "4a8f2054-52cd-541c-8e8c-5bd570467b1b",
@@ -2833,7 +2944,13 @@
       "fee": "No Rhodes application fee; Oxford application may apply [VERIFY constituency].",
       "english_requirement": "Oxford English requirements apply.",
       "documents": "Application, personal statement, references, transcripts, passport, constituency documents.",
-      "official_url": "https://www.rhodeshouse.ox.ac.uk/media/vnzjoyzt/pakistan-information-for-candidates-document-2027-final.pdf"
+      "official_url": "https://www.rhodeshouse.ox.ac.uk/media/vnzjoyzt/pakistan-information-for-candidates-document-2027-final.pdf",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Itemised Full: Rhodes Trust FAQ states course fees covered plus annual stipend for living expenses including accommodation, visa/IHS and flights.",
+        "evidence_url": "https://www.rhodeshouse.ox.ac.uk/scholarships/faqs/",
+        "funding_type": "Full"
+      }
     },
     {
       "id": "27472dc3-8420-5db5-a5b0-bcbd1f71aab2",
@@ -2850,12 +2967,18 @@
       "has_verify_marker": true,
       "review_reasons": [
         "Closed cycle; do not import as active",
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "No DAAD application fee stated [VERIFY].",
       "english_requirement": "German/English proof depending on programme.",
       "documents": "DAAD form, CV, motivation, admission letter, transcripts, language proof, recommendations.",
-      "official_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=50026200"
+      "official_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=50026200",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Downgraded Full to Partial: official DAAD call itemises EUR 992/month etc. and states DAAD does not cover tuition fees.",
+        "evidence_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=50026200",
+        "funding_type": "Partial"
+      }
     },
     {
       "id": "26d97059-c478-5875-9c9d-971e0b3b5805",
@@ -3040,12 +3163,18 @@
       "pakistan_eligible": "verify",
       "has_verify_marker": true,
       "review_reasons": [
-        "Material [VERIFY] items remain (fee/deadline/funding)"
+        "Material [VERIFY] items remain (fee/deadline; funding resolved 2026-12-28)"
       ],
       "fee": "No application fee stated [VERIFY project page].",
       "english_requirement": "English proficiency for research placement [VERIFY].",
       "documents": "CV, transcripts, statement, recommendations, passport.",
-      "official_url": "https://admissions.kaust.edu.sa/study/internships"
+      "official_url": "https://admissions.kaust.edu.sa/study/internships",
+      "funding_resolution": {
+        "date": "2026-12-28",
+        "result": "Relabelled Full to Partial under tuition+living rule: official KAUST page confirms stipend/housing/airfare and calls it fully funded, but there is no tuition component to itemise. Code recommendation: add an internship full-coverage class instead of forcing Partial (documented, not implemented here).",
+        "evidence_url": "https://admissions.kaust.edu.sa/study/internships",
+        "funding_type": "Partial"
+      }
     },
     {
       "id": "50e490b5-8977-5413-94d9-18cd145b06ca",

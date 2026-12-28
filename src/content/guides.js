@@ -3,6 +3,9 @@ export const guides = [
   {
     slug: 'pakistan',
     category: 'Country · Pakistan',
+    seoTitle: "Fully Funded Scholarships for Pakistani Students 2027",
+    metaDescription: "Fully funded scholarships for Pakistani students in 2027: HEC nomination routes, deadlines in PKT, no-fee/without-IELTS options.",
+    links: [{ slug: 'hungary', label: 'Stipendium Hungaricum deadline for Pakistanis' }, { slug: 'turkiye', label: 'Türkiye Burslari 2027 guide' }, { slug: 'without-ielts', label: 'Scholarships without IELTS — the three English rules' }, { slug: 'gpa-calculator', label: 'Percentage to GPA calculator' }],
     title: 'International scholarships for Pakistani students',
     intro:
       'Find international scholarships for Pakistani students, including fully funded options. Check HSSC eligibility, national nomination, fees and language requirements before paying for tests.',
@@ -33,6 +36,9 @@ export const guides = [
   {
     slug: 'fulbright-pakistan',
     category: 'Pakistan · United States',
+    seoTitle: "Fulbright Pakistan: Master’s & PhD Requirements",
+    metaDescription: "Fulbright Pakistan for master’s and PhD study: USEFP eligibility, GRE preparation, funding and return obligations.",
+    links: [{ slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'gpa-calculator', label: 'GPA and CGPA calculator' }, { slug: 'full-funding', label: 'What fully funded covers' }, { slug: 'scholarship-cost-calculator', label: 'Estimate your remaining cost' }],
     title: 'Fulbright Pakistan scholarships for master’s and PhD study',
     intro: 'Check USEFP education requirements, GRE preparation, funding and return obligations for Pakistani applicants. Find official videos and updates.',
     steps: [
@@ -58,6 +64,9 @@ export const guides = [
   {
     slug: 'indonesia',
     category: 'Destination · Indonesia',
+    seoTitle: "Indonesia Scholarships 2027: Costs, Language, Renewal",
+    metaDescription: "Indonesia scholarships compared: funded track, teaching language, first-month costs and renewal conditions.",
+    links: [{ slug: 'nusa-putra', label: 'Nusa Putra University awards' }, { slug: 'full-funding', label: 'What fully funded covers' }, { slug: 'scholarship-cost-calculator', label: 'Estimate your remaining cost' }, { slug: 'undergraduate', label: 'Undergraduate scholarships 2027' }],
     title: 'Choosing a scholarship in Indonesia',
     intro:
       'Compare the actual costs of two Indonesian offers, including the language of instruction and the conditions for renewal.',
@@ -87,6 +96,9 @@ export const guides = [
   {
     slug: 'nusa-putra',
     category: 'University · Indonesia',
+    seoTitle: "Nusa Putra University Scholarships Compared",
+    metaDescription: "Nusa Putra University awards distinguished by scheme, intake, selection stages and coverage.",
+    links: [{ slug: 'indonesia', label: 'Choosing a scholarship in Indonesia' }, { slug: 'scholarship-cost-calculator', label: 'Estimate your remaining cost' }, { slug: 'full-funding', label: 'What fully funded covers' }, { slug: 'undergraduate', label: 'Undergraduate scholarships 2027' }],
     title: 'Comparing Nusa Putra University awards',
     intro:
       'Use the university’s intake notice to distinguish different scholarships that share one admissions portal.',
@@ -117,6 +129,9 @@ export const guides = [
   {
     slug: 'full-funding',
     category: 'Funding · Budget',
+    seoTitle: "What Does Fully Funded Cover? Stipend, Housing, Airfare",
+    metaDescription: "What 'fully funded' really covers: tuition, monthly stipend, housing, insurance and airfare compared by programme.",
+    links: [{ slug: 'scholarship-cost-calculator', label: 'Scholarship cost calculator' }, { slug: 'hungary', label: 'Stipendium Hungaricum funding in Hungary' }, { slug: 'turkiye', label: 'Türkiye Burslari funding package' }, { slug: 'no-application-fee', label: 'Scholarships with no application fee' }],
     title: 'How much does a full scholarship cover?',
     intro:
       'Separate a tuition waiver from a living allowance and work out what you would still need to pay.',
@@ -146,6 +161,9 @@ export const guides = [
   {
     slug: 'undergraduate',
     category: 'Degree · Bachelor’s',
+    seoTitle: "Fully Funded Undergraduate Scholarships 2027",
+    metaDescription: "Fully funded undergraduate scholarships for international students in 2027: eligibility, fees, English rules and deadlines.",
+    links: [{ slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'without-ielts', label: 'Undergraduate routes without IELTS' }, { slug: 'no-application-fee', label: 'No application fee scholarships' }, { slug: 'hungary', label: 'Stipendium Hungaricum 2027' }],
     title: 'International undergraduate scholarships: 2027 application guide',
     intro:
       'Compare fully funded, full-tuition and need-based undergraduate scholarships for international students. Build your 2027 application plan around eligibility, costs and deadlines.',
@@ -175,6 +193,9 @@ export const guides = [
   {
     slug: 'computing',
     category: 'Subject · STEM',
+    seoTitle: "Fully Funded AI & Computer Science Scholarships 2027",
+    metaDescription: "Fully funded AI, computer science and engineering scholarships for 2027: eligible curricula, portfolio evidence and specialist awards.",
+    links: [{ slug: 'south-korea', label: 'KAIST and GKS in South Korea' }, { slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'undergraduate', label: 'Undergraduate scholarships 2027' }, { slug: 'gpa-calculator', label: 'GPA calculator' }],
     title: 'Funding AI, computer science and engineering degrees',
     intro:
       'Find eligible programs beyond the AI label and show evidence of how you solve technical problems.',
@@ -205,6 +226,9 @@ export const guides = [
   {
     slug: 'no-application-fee',
     category: 'Funding · Application costs',
+    seoTitle: "Scholarships With No Application Fee 2027 | FullyFundedHub",
+    metaDescription: "Fully funded scholarships with no application fee in 2027: free routes vs conditional waivers and remaining costs.",
+    links: [{ slug: 'without-ielts', label: 'Without IELTS and no fee — honestly checked' }, { slug: 'hungary', label: 'Stipendium Hungaricum: free to apply' }, { slug: 'turkiye', label: 'Türkiye Burslari application route' }, { slug: 'scholarship-cost-calculator', label: 'Estimate remaining costs' }],
     title: 'Scholarships with no application fee: 2027 application guide',
     intro:
       'Find international scholarship routes without an application charge, compare conditional fee waivers and check every cost before applying. Free submission is not the same as full funding.',
@@ -248,16 +272,19 @@ export const guides = [
   {
     slug: 'hungary',
     category: 'Destination · Hungary',
+    seoTitle: "Stipendium Hungaricum 2027: HEC Deadline for Pakistanis",
+    metaDescription: "Stipendium Hungaricum 2027/28: Tempus deadline extended to 1 Feb 2027, HEC portal time for Pakistanis, funding and documents.",
+    links: [{ slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'scholarship-cost-calculator', label: 'Estimate your remaining cost in Hungary' }, { slug: 'without-ielts', label: 'English rules without IELTS' }, { slug: 'no-application-fee', label: 'Scholarships with no application fee' }],
     title: 'Hungary scholarships 2027: Stipendium Hungaricum application guide',
-    intro: 'Applying for a funded degree in Hungary? Check the 2027/28 Stipendium Hungaricum deadline, Pakistani nomination route, program requirements and the cost of living before submitting.',
+    intro: 'Applying for a funded degree in Hungary? The Tempus portal deadline for 2027/28 is extended to 1 February 2027; Pakistani applicants must also meet the earlier HEC portal time. Check both before submitting.',
     steps: [
       [
-        'When is the Stipendium Hungaricum 2027 deadline?',
-        'The Hungarian provider announced 15 January 2027 at 14:00 CET (18:00 Pakistan time) for its 2027/28 cycle. This is the international portal deadline, not a promise that the national portal closes at the same hour. Check the current sending-partner notice and submit before the earlier deadline. The 2027/28 call is open as of 26 December 2026.',
+        'Stipendium Hungaricum deadline 2027 — Hungarian portal vs HEC portal',
+        'What changed: the Hungarian (Tempus Public Foundation) portal deadline was extended from 15 January to 1 February 2027 at 14:00 CET (18:00 Pakistan time), per the Tempus extension notice checked 28 December 2026. The main stipendiumhungaricum.hu website is unavailable 23 December 2026 to 4 January 2027, but the application portal at apply.stipendiumhungaricum.hu stays open. HEC (Pakistan sending partner) separately announced an extension of its portal deadline to 1 February 2027 at 16:00 Pakistan time through official HEC channels; however, the HEC programme web pages checked on 28 December 2026 still showed the previous cycle, so that HEC time is announced but not yet confirmed on the HEC website — confirm it on scholarship.hec.gov.pk or the current HEC notice, and submit on both portals by the earlier time (16:00 Pakistan time). The 2027/28 call is open as of 28 December 2026.',
       ],
       [
         'How Pakistani students apply',
-        'Check the current HEC scholarship call and the Hungarian sending-partner instructions. Pakistani applicants must complete both application routes where required; do not assume that a successful upload on one portal transfers your application to the other. Check whether a national test, nomination or qualification condition applies, and save the confirmation from each portal. Do not reuse the previous intake’s HEC deadline.',
+        'Check the current HEC scholarship call and the Hungarian sending-partner instructions. Pakistani applicants must submit on both the HEC portal (scholarship.hec.gov.pk) and the Tempus portal; do not assume that a successful upload on one portal transfers your application to the other. Check whether a national test, nomination or qualification condition applies, and save the confirmation from each portal. Do not reuse the previous intake’s HEC deadline.',
       ],
       [
         'What funding actually covers',
@@ -272,20 +299,25 @@ export const guides = [
         'Record your degree choice, academic transcript, school certificate, language evidence, identity document, motivation statement and any national selection requirements. Check the current call for permitted later submissions and separate university assessments. Do not leave document uploads until the final hour.',
       ],
     ],
-    source: 'https://apply.stipendiumhungaricum.hu/news/new/141-stipendium-hungaricum-application-system-open',
-    label: 'Official 2027/28 call announcement',
+    source: 'https://en.tka.hu/application-deadline-extended-to-1-february-2027-important-updates-for-applicants',
+    label: 'Tempus Public Foundation — deadline extended to 1 February 2027 (checked 2026-12-28)',
     additionalSources: [
       { label: 'Hungarian application portal', url: 'https://apply.stipendiumhungaricum.hu/' },
       { label: 'Official 2027/28 degree call PDF', url: 'https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/BA_MA_OTM_Call_for_Applications_2027_28.pdf' },
-      { label: 'HEC scholarship directory — confirm the current national notice', url: 'https://www.hec.gov.pk/english/scholarshipsgrants/Pages/default.aspx' },
+      { label: 'HEC Stipendium Hungaricum programme page — confirm the current national notice', url: 'https://www.hec.gov.pk/english/scholarshipsgrants/lao/SHSP/Pages/default.aspx' },
+      { label: 'HEC official announcement of extended deadline (Facebook)', url: 'https://www.facebook.com/HECPakistan2002/posts/pfbid0c3JwvMFCm3pY38Dh7FTa8DqHNvZ81b15dDedLKzD9sxSLnE48WwimWAhVuTsbjkNl' },
+      { label: 'University of Debrecen — extended deadline 1 February 2027, 14:00 CET', url: 'https://edu.unideb.hu/p/stipendium-hungaricum-scholarship-20272028' },
     ],
-    checked: '2026-12-26',
+    checked: '2026-12-28',
     filter: 'country=Hungary',
     related: 'pakistan',
   },
   {
     slug: 'turkiye',
     category: 'Destination · Türkiye',
+    seoTitle: "Türkiye Burslari 2027: Deadline, Eligibility, IELTS Rules",
+    metaDescription: "Türkiye Burslari 2027: application window, undergraduate eligibility (70%, under 21), funding package, programme-language/IELTS rules.",
+    links: [{ slug: 'without-ielts', label: 'Scholarships without IELTS — the three English rules' }, { slug: 'no-application-fee', label: 'No application fee scholarships' }, { slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'full-funding', label: 'What fully funded covers' }],
     title: 'Türkiye Scholarships 2027: Turkey government scholarship application guide',
     intro: 'Prepare for Türkiye Scholarships by checking degree-level eligibility, the annual application calendar, language conditions and the difference between the general and joint scholarship routes.',
     steps: [
@@ -325,6 +357,9 @@ export const guides = [
   {
     slug: 'germany',
     category: 'Destination · Germany',
+    seoTitle: "Germany Scholarships 2027: DAAD, Tuition & HSSC Route",
+    metaDescription: "Germany scholarships 2027: tuition exceptions, DAAD funding by degree level, HSSC routes and living costs.",
+    links: [{ slug: 'full-funding', label: 'What fully funded covers' }, { slug: 'scholarship-cost-calculator', label: 'Estimate your remaining cost in Germany' }, { slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'no-application-fee', label: 'Scholarships with no application fee' }],
     title: 'Germany scholarships 2027: tuition, DAAD and undergraduate funding',
     intro: 'Plan a funded degree in Germany by checking your entrance qualification, tuition exceptions, university scholarships and the budget you would need even without tuition fees.',
     steps: [
@@ -353,6 +388,9 @@ export const guides = [
   {
     slug: 'japan',
     category: 'Destination · Japan',
+    seoTitle: "Japan MEXT Scholarship 2027: Pakistan Embassy Route",
+    metaDescription: "Japan MEXT undergraduate scholarship for Pakistani students: 2027 embassy round closed, funding, documents, exams, next call.",
+    links: [{ slug: 'undergraduate', label: 'Undergraduate scholarships 2027' }, { slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'without-ielts', label: 'English and language-year rules' }, { slug: 'full-funding', label: 'What fully funded covers' }],
     title: 'Japan MEXT scholarships: 2027 undergraduate results and next application planning',
     intro: 'Understand the MEXT embassy route, funding and document requirements. The 2027 undergraduate application in Pakistan closed in June 2026; use this guide to prepare for future notices rather than treating an old deadline as open.',
     steps: [
@@ -383,6 +421,9 @@ export const guides = [
   {
     slug: 'south-korea',
     category: 'Destination · South Korea',
+    seoTitle: "KAIST & GKS Scholarships 2027: Deadlines and Funding",
+    metaDescription: "KAIST undergraduate scholarship 2027 (deadline, application fee, funding) vs GKS government route for Pakistani students.",
+    links: [{ slug: 'computing', label: 'AI and computer science scholarships' }, { slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'scholarship-cost-calculator', label: 'Estimate your remaining cost' }, { slug: 'undergraduate', label: 'Undergraduate scholarships 2027' }],
     title: 'South Korea scholarships 2027: Global Korea Scholarship and KAIST',
     intro: 'Compare the GKS undergraduate government route with KAIST international undergraduate admissions. The 2027 Pakistani GKS embassy window is closed, while KAIST’s regular fall intake is accepting applications as of 26 December 2026.',
     steps: [
@@ -412,12 +453,16 @@ export const guides = [
   {
     slug: 'scholarship-cost-calculator',
     category: 'Free student tool',
+    seoTitle: "Scholarship Cost Calculator: Remaining Cost in PKR",
+    metaDescription: "Scholarship cost calculator: estimate remaining first-year cost after tuition waivers and stipends, with PKR budgeting method.",
+    links: [{ slug: 'full-funding', label: 'What fully funded covers' }, { slug: 'hungary', label: 'Stipendium Hungaricum living-cost gap' }, { slug: 'germany', label: 'Studying in Germany without tuition' }, { slug: 'no-application-fee', label: 'Scholarships with no application fee' }],
     title: 'Scholarship cost calculator: estimate your study abroad budget',
     intro: 'Calculate first-year costs after tuition scholarships, living stipends and cash grants. Compare the amount you still need in your chosen currency, without an account.',
     steps: [
       ['Start with the official tuition fee', 'Enter the published yearly tuition before funding and the confirmed percentage waived. A 100% tuition scholarship does not automatically cover accommodation or living costs.'],
       ['Budget for the entire first year', 'Enter monthly housing, food and transport costs, the number of months you need support, and one-time travel, visa, insurance and application charges. Convert all amounts to the same currency before entering them.'],
       ['Count only guaranteed funding', 'Enter the cash stipend and number of payments stated in your award letter. Do not count accommodation provided in kind as cash, or add the same grant twice. Use the remaining cost as an estimate, not an eligibility or visa decision.'],
+      ['Budgeting the remaining cost in PKR', 'To see the gap in rupees, convert every figure to PKR first using one dated exchange rate you record next to the calculation, then enter the PKR amounts — the calculator works in any single currency. Count only guaranteed funding: a tuition waiver does not pay rent, and a stipend contribution (for example Hungary’s HUF 43,700 a month) rarely covers full living costs. Re-run the numbers with a weaker rupee rate before committing, because a multi-year degree is exposed to exchange-rate movement in a way a first-year estimate is not.'],
       ['Plan for upfront payments', 'Even when an annual budget balances, deposits and travel may be due before the first stipend. Confirm payment timing and restricted awards with your university.'],
     ],
     source: 'https://www.turkiyeburslari.gov.tr/whyturkiyescholarships',
@@ -428,10 +473,14 @@ export const guides = [
   {
     slug: 'gpa-calculator',
     category: 'Free student tool',
+    seoTitle: "Percentage to GPA Calculator (Pakistan FSc) + CGPA Tool",
+    metaDescription: "Percentage to GPA calculator for Pakistani FSc students plus credit-weighted GPA/CGPA tool. Providers set official conversions.",
+    links: [{ slug: 'pakistan', label: 'Scholarships for Pakistani students' }, { slug: 'undergraduate', label: 'Undergraduate scholarships 2027' }, { slug: 'full-funding', label: 'What fully funded covers' }, { slug: 'scholarship-cost-calculator', label: 'Scholarship cost calculator' }],
     title: 'GPA and CGPA calculator: calculate weighted grades for scholarships',
     intro: 'Calculate semester GPA, cumulative GPA (CGPA), and compare grade scales mathematically. Use your own credits and grade points without an account or uploading your transcript.',
     steps: [
       ['Use your institution’s grade points', 'Find the grade points assigned to your course grades in your university’s grading policy. Enter only GPA-eligible credits. A letter grade or percentage can have different meaning across institutions.'],
+      ['Percentage to GPA for Pakistani FSc students — read this first', 'There is no universal percentage-to-GPA conversion for Pakistani FSc/HSSC marks: each scholarship provider and university sets its own equivalence, and some assess the percentage directly (for example, Türkiye Burslari states a 70 percent minimum for bachelor’s candidates rather than a GPA). Do not convert a percentage into a GPA with an online table and present it as official. Enter your actual percentage where the form asks for percentage, use this calculator only for credit-weighted university GPA/CGPA, and follow the provider’s country-specific grade rules when they exist.'],
       ['Weight grades by credit hours', 'Multiply each course’s grade points by its GPA credits, add the products, then divide by the total GPA credits. A zero grade still counts when the course is GPA-eligible.'],
       ['Combine semesters for CGPA', 'Weight each semester by its GPA credits, not a simple average of semester GPAs. If you have official total quality points, use those for the most accurate result. University rounding and repeat rules may change the transcript total.'],
       ['Check scholarship grade requirements', 'Do not treat a proportional comparison between two grade scales as a credential evaluation. Follow the scholarship provider’s country-specific grade rules and submit the original transcript if required.'],
@@ -445,6 +494,9 @@ export const guides = [
   {
     slug: 'without-ielts',
     category: 'Funding · English requirements',
+    seoTitle: "Scholarships Without IELTS & No Application Fee 2027",
+    metaDescription: "Scholarships without IELTS and no application fee in 2027 — honestly checked: scholarship vs university vs visa English rules, MOI reality.",
+    links: [{ slug: 'turkiye', label: 'Türkiye Burslari language rules' }, { slug: 'hungary', label: 'Stipendium Hungaricum programme English rules' }, { slug: 'no-application-fee', label: 'Scholarships with no application fee' }, { slug: 'pakistan', label: 'Scholarships for Pakistani students' }],
     title: 'Scholarships without IELTS and no application fee: 2027 guide',
     intro: 'Very few scholarships are honestly both no-IELTS and no-fee for every programme. This guide separates the scholarship rule, the university rule and the visa rule, using official sources checked 27 December 2026.',
     steps: [
@@ -455,6 +507,10 @@ export const guides = [
       [
         'Separate the three English rules',
         'The scholarship rule is what the funder asks. The university or programme rule governs language of instruction for your exact programme — the usual trap in "without IELTS" posts, because a Turkish-taught programme and an English-taught programme are different routes. The visa or residence rule is set by the destination country. A Medium of Instruction (MOI) certificate only helps where the receiver accepts it; acceptance varies by programme and it should be registrar-issued on letterhead.',
+      ],
+      [
+        'Medium of Instruction (MOI) certificate: format and acceptance',
+        'Where a programme accepts it, an MOI (English proficiency) certificate should be issued by your school or university registrar on official letterhead, state your full name and programme, confirm English was the medium of instruction and examination for the whole qualification, give the study years, and carry a signature, stamp and a verifiable contact. Acceptance is decided by the receiver, not the issuer: some universities accept MOI for admission but the scholarship or visa authority may still require a test, and many competitive programmes accept no substitute at all. Ask the exact programme in writing before relying on an MOI letter, and never buy one from an agent — a certificate your institution did not issue can end an application.',
       ],
       [
         'Check all three fees, not one',
@@ -488,11 +544,23 @@ export const homeSearchMetadata = {
   description: 'Find international scholarships and internships, compare full funding, tuition waivers and living support, and plan your application deadlines.',
 };
 
-export const featuredGuides = guides.filter(g =>
-  ['undergraduate', 'full-funding', 'pakistan'].includes(g.slug)
-);
+// P1 pillars first (keyword spec cluster 20): deadline-live Hungary plus
+// the without-IELTS / no-fee / Pakistan owners.
+export const featuredGuides = ['without-ielts', 'no-application-fee', 'pakistan', 'hungary']
+  .flatMap(slug => guides.filter(g => g.slug === slug));
 
-/** @param {{country?: string, degree_level?: string, field_of_study?: string, organization?: string, title?: string, application_url?: string}} row */
+/** @type {[string, string[]][]} */
+const guideGroupSlugs = [
+  ['Start here', ['without-ielts', 'no-application-fee', 'pakistan', 'undergraduate']],
+  ['Country programmes', ['hungary', 'turkiye', 'south-korea', 'japan', 'germany', 'fulbright-pakistan', 'indonesia', 'nusa-putra']],
+  ['Funding and subjects', ['full-funding', 'computing']],
+  ['Calculators', ['gpa-calculator', 'scholarship-cost-calculator']],
+];
+/** @type {[string, typeof guides][]} */
+export const guideGroups = guideGroupSlugs.map(([heading, slugs]) =>
+  [heading, slugs.flatMap(slug => guides.filter(g => g.slug === slug))]);
+
+/** @param {{country?: string, degree_level?: string, field_of_study?: string, organization?: string, title?: string, application_url?: string, description?: string}} row */
 export function guidesForOpportunity(row) {
   const matches = [];
   if (/^(www\.)?usefp\.org$/i.test((row.application_url || '').split('/')[2] || '') && /fulbright/i.test(row.title || '')) matches.push('fulbright-pakistan');
@@ -505,8 +573,15 @@ export function guidesForOpportunity(row) {
   if (/^south korea$/i.test(row.country || '')) matches.push('south-korea');
   if (/undergraduate|bachelor/i.test(row.degree_level || '')) matches.push('undergraduate');
   if (/computer|computing|artificial intelligence|\bAI\b|engineering|cybersecurity|information technology|robotics|STEM/i.test(row.field_of_study || '')) matches.push('computing');
-  matches.push('full-funding');
-  return matches.slice(0, 3).flatMap(slug => guides.filter(g => g.slug === slug));
+  // Constraint pillars only on explicit row evidence — never inferred
+  // from funding_type alone (full funding does not imply no fee/IELTS).
+  const text = `${row.title || ''} ${row.description || ''}`;
+  if (/hec\.gov\.pk/i.test(row.application_url || '')) matches.push('pakistan');
+  if (/\bno application fee\b|\bfree to apply\b/i.test(text)) matches.push('no-application-fee');
+  if (/\bwithout ielts\b|\bno ielts\b|ielts (?:is )?not required|medium of instruction/i.test(text)) matches.push('without-ielts');
+  const specific = [...new Set(matches)];
+  if (specific.length < 3) specific.push('full-funding');
+  return specific.slice(0, 4).flatMap(slug => guides.filter(g => g.slug === slug));
 }
 
 export const pakistanLinks = [

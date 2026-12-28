@@ -50,7 +50,7 @@ try {
     if (width < 1280) await page.getByRole('button', {name: 'Open menu'}).click();
     await page.getByRole('navigation', {name: 'Main'}).getByRole('link', {name: 'Guides', exact: true}).click();
     await page.waitForURL(base + '/guides');
-    await page.getByRole('heading', {name: /Scholarship field guides/i}).waitFor();
+    await page.getByRole('heading', {name: /Scholarship guides: deadlines, fees and funding checks/i}).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'horizontal overflow at ' + width);
     await page.getByRole('link', {name: /International undergraduate scholarships: 2027 application guide/i}).click();
     await page.waitForURL(base + '/guides/undergraduate');

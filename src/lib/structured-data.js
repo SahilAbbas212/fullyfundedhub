@@ -19,12 +19,15 @@ export function breadcrumbList(items) {
   };
 }
 
-export function webPage({ name, path, description }) {
+/** @param {{name: string, path: string, description?: string, dateModified?: string}} page */
+export function webPage({ name, path, description, dateModified }) {
   return {
     '@type': 'WebPage',
     name: String(name),
     url: abs(path),
     ...(description ? { description: String(description) } : {}),
+    ...(dateModified ? { dateModified: String(dateModified) } : {}),
+    inLanguage: 'en',
     isPartOf: { '@type': 'WebSite', name: 'FullyFundedHub', url: SITE_ORIGIN + '/' },
   };
 }

@@ -11,6 +11,8 @@ import SEO from '@/components/SEO';
 import { Calendar, User, ArrowLeft, ArrowRight } from 'lucide-react';
 import { blogPath, isUuid, isMissingSlugColumn } from '@/lib/slug';
 import { seoTitle } from '@/lib/metadata';
+import { BLOG_PUBLIC_COLUMNS } from '@/lib/public-columns';
+import { queryWithOptionalColumns } from '@/lib/optional-columns';
 import { article as articleSchema, breadcrumbList, graph } from '@/lib/structured-data';
 
 export default function BlogPostDetail() {
@@ -18,12 +20,20 @@ export default function BlogPostDetail() {
   const {data:post, isPending:loading, isError, refetch} = useQuery({
     queryKey: ['public-article',id], staleTime:60000,
     queryFn: async ({signal}) => {
-      const load = () => supabase.from('blog_posts').select('*')
-        .eq('published',true).eq(isUuid(id) ? 'id' : 'slug',id).abortSignal(signal).maybeSingle();
-      const {data,error} = await load();
-      // Slug column not migrated yet: a slug URL cannot exist (404 state),
-      // a UUID URL keeps working because select('*') needs no slug column.
-      if(isMissingSlugColumn(error)) return null;
+      // Explicit public columns only (never select('*')); slug is optional
+      // until its migration lands — a slug URL then resolves to null (404
+      // state) while UUID URLs keep working.
+      const {data,error} = await queryWithOptionalColumns({
+        columns: BLOG_PUBLIC_COLUMNS,
+        optional: ['slug'],
+        attempt: (columns, present) => {
+          if (!isUuid(id) && !present.includes('slug')) {
+            return Promise.resolve({ data: null, error: null });
+          }
+          return supabase.from('blog_posts').select(columns)
+            .eq('published',true).eq(isUuid(id) ? 'id' : 'slug',id).abortSignal(signal).maybeSingle();
+        },
+      });
       if(error) throw error;
       return data;
     }

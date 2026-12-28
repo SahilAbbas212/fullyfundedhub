@@ -177,6 +177,61 @@ export function validateCatalog(rows, now = new Date()) {
   return byIndex;
 }
 
+const titleTokens = (v) => new Set(normalizeKey(v).split(' ').filter((t) => t.length > 2));
+const jaccard = (a, b) => {
+  if (!a.size || !b.size) return 0;
+  const inter = [...a].filter((t) => b.has(t)).length;
+  return inter / (a.size + b.size - inter);
+};
+
+/**
+ * Duplicate detection of import candidates against the EXISTING catalog
+ * (validateCatalog only compares rows within a batch — re-importing an
+ * already-listed award previously passed cleanly). Exact normalised
+ * title+organization or slug match is a blocking error; same official
+ * URL or a near-identical title from the same organization is a
+ * review warning (distinct awards can share a portal or similar names
+ * across intakes). A candidate matching its own id is ignored, so
+ * re-validating stored rows does not self-flag.
+ * Returns Map candidateIndex -> issues.
+ */
+export function duplicatesAgainstExisting(candidates, existing) {
+  const byIndex = new Map(candidates.map((_, i) => [i, []]));
+  const stored = (existing || []).map((row) => ({
+    row,
+    titleOrg: normalizeKey(row?.title) ? normalizeKey(row.title) + '|' + normalizeKey(row.organization) : '',
+    url: normalizeOfficialUrl(row?.application_url),
+    slug: isValidSlug(row?.slug) ? row.slug : '',
+    org: normalizeKey(row?.organization),
+    tokens: titleTokens(row?.title),
+  }));
+  candidates.forEach((candidate, i) => {
+    const titleOrg = normalizeKey(candidate?.title)
+      ? normalizeKey(candidate.title) + '|' + normalizeKey(candidate.organization) : '';
+    const url = normalizeOfficialUrl(candidate?.application_url);
+    const slug = isValidSlug(candidate?.slug) ? candidate.slug : '';
+    const org = normalizeKey(candidate?.organization);
+    const tokens = titleTokens(candidate?.title);
+    for (const entry of stored) {
+      if (candidate?.id && entry.row?.id === candidate.id) continue;
+      const label = entry.row?.title ? ` "${entry.row.title}"` : '';
+      if ((titleOrg && titleOrg === entry.titleOrg) || (slug && slug === entry.slug)) {
+        byIndex.get(i).push(issue('duplicate_existing', 'error',
+          `Already in the catalog as${label}; update that row instead of importing a copy.`));
+        break;
+      }
+      if (url && url === entry.url) {
+        byIndex.get(i).push(issue('duplicate_existing_url', 'warning',
+          `Same official URL as existing row${label}; confirm this is a distinct award sharing a portal.`));
+      } else if (org && org === entry.org && jaccard(tokens, entry.tokens) >= 0.8) {
+        byIndex.get(i).push(issue('duplicate_existing_similar', 'warning',
+          `Near-identical title to existing row${label} from the same organization; confirm it is a distinct intake/award.`));
+      }
+    }
+  });
+  return byIndex;
+}
+
 export const publishBlockers = (row, now) =>
   validateOpportunity(row, now).filter((i) => i.severity === 'error');
 

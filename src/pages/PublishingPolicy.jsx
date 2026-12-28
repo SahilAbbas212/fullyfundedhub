@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { staticPageMetadata } from '@/content/static-pages';
 import LegalPage from '@/components/LegalPage';
 import { Preferences } from '@/components/Preferences';
 
@@ -7,7 +8,7 @@ export default function PublishingPolicy() {
   return ad ? (
     <LegalPage
       title="Advertising and partnerships"
-      description="How FullyFundedHub separates editorial decisions from paid placements and handles optional measurement."
+      description={staticPageMetadata['/advertising'].description}
     >
       <h2>Free access</h2>
       <p>
@@ -40,7 +41,7 @@ export default function PublishingPolicy() {
   ) : (
     <LegalPage
       title="Editorial policy"
-      description="How scholarship leads are checked, what review dates mean and how to request a correction."
+      description={staticPageMetadata['/editorial-policy'].description}
     >
       <h2>From discovery to publication</h2>
       <p>

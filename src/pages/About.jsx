@@ -1,4 +1,5 @@
 import { ShieldCheck, Globe2, Heart, Eye, BadgeCheck, ArrowRight } from 'lucide-react';
+import { staticPageMetadata } from '@/content/static-pages';
 import { Link } from 'react-router-dom';
 import SEO from '@/components/SEO';
 
@@ -29,7 +30,7 @@ export default function About() {
 
   return (
     <div>
-      <SEO title="About FullyFundedHub — Our review process" description="FullyFundedHub started as a personal spreadsheet after one too many dead links and expired deadlines. See how editorial review works." />
+      <SEO {...staticPageMetadata['/about']} />
 
       {/* Hero */}
       <section className="relative border-b border-white/5 bg-surface-1 overflow-hidden">

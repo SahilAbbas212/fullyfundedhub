@@ -146,7 +146,7 @@ export default function Home() {
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <h2 className="font-heading text-2xl sm:text-3xl font-bold mb-5">Scholarship application guides</h2>
-        <div className="grid sm:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {featuredGuides.map(guide => (
             <Link key={guide.slug} to={guidePath(guide.slug)} className="glass-card glass-card-hover rounded-2xl p-5">
               <h3 className="font-semibold">{guide.title}</h3>

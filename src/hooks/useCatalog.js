@@ -3,9 +3,11 @@ import { supabase } from '@/api/supabaseClient';
 import { readPages } from '@/lib/catalog';
 import { isUuid } from '@/lib/slug';
 import { queryWithOptionalColumns } from '@/lib/optional-columns';
+import { OPPORTUNITY_CARD_COLUMNS, OPPORTUNITY_DETAIL_COLUMNS } from '@/lib/public-columns';
 
-const cards = 'funding_amount,id,title,organization,country,country_code,degree_level,field_of_study,opportunity_type,funding_type,deadline,deadline_note,is_featured,created_at';
-const detailFields = 'id,title,organization,country,country_code,degree_level,field_of_study,opportunity_type,funding_type,deadline,deadline_note,is_featured,created_at,description,application_url,eligibility_criteria,funding_amount';
+// Explicit public columns only — never raw_notes (see public-columns.js).
+const cards = OPPORTUNITY_CARD_COLUMNS;
+const detailFields = OPPORTUNITY_DETAIL_COLUMNS;
 /** @param {string} columns @param {{count: 'exact'}} [options] */
 const published = (columns, options) => supabase.from('opportunities').select(columns, options).eq('status', 'published');
 const request = signal => typeof AbortSignal.any === 'function'

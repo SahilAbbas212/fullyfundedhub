@@ -7,6 +7,7 @@ import { reader } from '../scripts/reader.js';
 import { documentHtml, escapeHtml as esc, seoTitle } from '../scripts/document.js';
 import { isUuid, isValidSlug, recordPath, detailRedirect } from '../src/lib/slug.js';
 import { queryWithOptionalColumns } from '../src/lib/optional-columns.js';
+import { OPPORTUNITY_DOCUMENT_COLUMNS } from '../src/lib/public-columns.js';
 import { article as articleSchema, breadcrumbList, graph as graphOf, webPage } from '../src/lib/structured-data.js';
 
 // Detail documents for /opportunities/<id-or-slug> and /blog/<id-or-slug>.
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
     const table = article ? 'blog_posts' : 'opportunities';
     const columns = article
       ? 'id,title,excerpt,content,cover_image_url,created_at,updated_at,author'
-      : 'id,title,country,organization,degree_level,field_of_study,funding_type,funding_amount,deadline,deadline_note,description,eligibility_criteria,application_url';
+      : OPPORTUNITY_DOCUMENT_COLUMNS; // explicit public columns, never raw_notes
     const client = reader(process.env);
     // Slug and the optional detail lists may each be unmigrated, in any
     // combination; strip whichever the schema actually lacks. Before the

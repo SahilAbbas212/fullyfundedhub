@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
+import { staticPageMetadata } from '@/content/static-pages';
 import SEO from '@/components/SEO';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
@@ -44,8 +45,7 @@ export default function FAQ() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <SEO
-        title="FAQ — Is FullyFundedHub Free? How Verification Works"
-        description="Is FullyFundedHub really free? How do you verify listings? Can I submit an opportunity? Answers to the questions students ask most."
+        {...staticPageMetadata['/faq']}
         jsonLd={faqJsonLd}
       />
       <div

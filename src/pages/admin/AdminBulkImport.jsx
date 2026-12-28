@@ -1,9 +1,11 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { parseBulkText } from '@/lib/bulkImportParser';
 import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
 import { bulkImportGate } from '@/lib/publishing';
+import { duplicatesAgainstExisting } from '@/lib/data-quality';
+import { queryWithOptionalColumns } from '@/lib/optional-columns';
 import { ArrowLeft, Wand2, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 
 export default function AdminBulkImport() {
@@ -42,6 +44,29 @@ export default function AdminBulkImport() {
     // unverified or conflicting funding classification and duplicates)
     // must be fixed or deselected; importable rows are forced drafts.
     const { blocked, importable: toInsert } = bulkImportGate(selected);
+    // Cross-check against the existing catalog too: batch-internal
+    // duplicate detection cannot see awards already listed.
+    setSaving(true);
+    const { data: existing, error: existingError } = await queryWithOptionalColumns({
+      columns: 'id,title,organization,application_url',
+      optional: ['slug'],
+      attempt: (columns) => supabase.from('opportunities').select(columns).limit(1000),
+    });
+    setSaving(false);
+    if (existingError) {
+      setError('Could not check the existing catalog for duplicates; import paused. Try again.');
+      return;
+    }
+    const existingDupes = duplicatesAgainstExisting(selected, existing || []);
+    const dupeBlocked = selected
+      .map((row, i) => ({ row, blockers: (existingDupes.get(i) || []).filter((x) => x.severity === 'error') }))
+      .filter((g) => g.blockers.length);
+    if (dupeBlocked.length) {
+      setError(`Import blocked: ${dupeBlocked.length} row(s) already exist in the catalog: `
+        + dupeBlocked.map((g) => `"${g.row.title}"`).join('; ')
+        + '. Update the existing row or deselect the copy, then import again.');
+      return;
+    }
     if (blocked.length) {
       setError(`Import blocked for ${blocked.length} row(s) with data-quality errors: `
         + blocked.map((g) => `"${g.row.title}" (${g.blockers.map((b) => b.code).join(', ')})`).join('; ')

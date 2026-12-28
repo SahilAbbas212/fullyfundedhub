@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { documentHtml, escapeHtml as esc } from './document.js';
 import { pages } from './pages.js';
-import { pakistanLinks, guides, guidePath, featuredGuides } from '../src/content/guides.js';
+import { pakistanLinks, guides, guidePath, featuredGuides, guideGroups } from '../src/content/guides.js';
 import { renderTutorial } from './render-tutorial.js';
 import { hungaryTutorial } from '../src/content/tutorials.js';
 import { homeHeading, homeIntro, homeSearchResources } from '../src/content/home-search.js';
@@ -72,7 +72,7 @@ const HEADINGS = {
   '/cookie-policy': 'Cookie Policy',
   '/advertising': 'Advertising and partnerships',
   '/editorial-policy': 'Editorial policy',
-  '/guides': 'Scholarship field guides',
+  '/guides': 'Scholarship guides: deadlines, fees and funding checks',
 };
 const listings = await listingLinks();
 {
@@ -95,24 +95,20 @@ for (const [path, title, description] of pages) {
       esc(guide.source) +
       '">' +
       esc(guide.label) +
-      '</a>' + (guide.additionalSources || []).map(source => '<p><a href="' + esc(source.url) + '">' + esc(source.label) + '</a></p>').join('') + (guide.checked ? '<p>Source notes checked ' + esc(guide.checked) + '.</p>' : '') + '<p><a href="/opportunities?' + esc(guide.filter) + '">Browse relevant scholarships</a> · <a href="' + guidePath(guide.related) + '">Read ' + esc(guides.find(g => g.slug === guide.related).title) + '</a></p>'
+      '</a>' + (guide.additionalSources || []).map(source => '<p><a href="' + esc(source.url) + '">' + esc(source.label) + '</a></p>').join('') + (guide.checked ? '<p>Source notes checked ' + esc(guide.checked) + '.</p>' : '') + '<h2>Related guides</h2><ul>' + (guide.links || []).map(link => '<li><a href="' + guidePath(link.slug) + '">' + esc(link.label) + '</a></li>').join('') + '</ul><p><a href="/opportunities?' + esc(guide.filter) + '">Browse relevant scholarships</a> · <a href="/opportunities">All opportunities</a> · <a href="/planner">Plan applications</a></p>'
     : path === '/guides'
-      ? guides
-          .map(
-            (g) =>
-              '<p><a href="' +
-              guidePath(g.slug) +
-              '">' +
-              esc(g.title) +
-              '</a></p>',
-          )
+      ? guideGroups
+          .map(([heading, group]) =>
+            '<h2>' + esc(heading) + '</h2>' + group
+              .map((g) => '<p><a href="' + guidePath(g.slug) + '">' + esc(g.title) + '</a></p>')
+              .join(''))
           .join('')
       : path === '/' ? '<p>' + esc(homeIntro) + '</p><p><a href="/opportunities?funding_type=Full">Browse fully funded opportunities</a></p><h2>How it works</h2><p>Discover opportunities, confirm eligibility and closing dates with the official provider, and plan your applications.</p><h2>Scholarship application guides</h2><ul>' + featuredGuides.map(g => '<li><a href="' + guidePath(g.slug) + '">' + esc(g.title) + '</a></li>').join('') + '</ul>' + renderHomeResources(homeSearchResources)
       : path === '/opportunities' ? '<h2>Explore the funding directory</h2><p>Search scholarships and internships by country, degree level and field of study. Compare tuition and living support, and check each provider’s requirements and closing time before applying.</p><p><a href="/guides">Explore scholarship guides</a> for help comparing funding and eligibility.</p>' + listings.opportunities
       : path === '/blog' ? '<p>Practical advice on scholarships, application essays, interviews, funding and visas.</p>' + listings.blog + '<p><a href="/guides">Explore scholarship guides</a></p>'
       : trustBody(path);
   const pageGraph = graph(
-    webPage({ name: guide ? guide.title : title, path, description }),
+    webPage({ name: guide ? guide.title : title, path, description, dateModified: guide?.checked }),
     guide
       ? breadcrumbList([['Home', '/'], ['Field guides', '/guides'], [guide.title, path]])
       : null,

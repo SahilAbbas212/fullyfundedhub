@@ -23,7 +23,7 @@ export const homeSearchResources = [
   {
     title: 'Undergraduate scholarships for 2027',
     detail: 'Start with your degree, citizenship and intake. Check the official notice for eligibility, application fees, language requirements and deadlines.',
-    href: '/blog/36db9fe6-ee4f-4229-8fc1-b09d672307f8',
+    href: '/guides/undergraduate',
     label: 'Read the 2027 undergraduate scholarship guide',
   },
   {
@@ -47,7 +47,7 @@ export const homeSearchResources = [
   {
     title: 'Scholarships without IELTS in 2027',
     detail: 'Compare English-proficiency alternatives, degree-specific rules and verified examples of when a language exam may not be required.',
-    href: '/blog/3e763917-b717-40b2-8983-a68d21f7e0be',
+    href: '/guides/without-ielts',
     label: 'Read the scholarships without IELTS guide',
   },
   {
