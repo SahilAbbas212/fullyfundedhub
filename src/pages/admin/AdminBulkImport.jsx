@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { parseBulkText } from '@/lib/bulkImportParser';
 import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
-import { validateCatalog } from '@/lib/data-quality';
+import { bulkImportGate } from '@/lib/publishing';
 import { ArrowLeft, Wand2, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 
 export default function AdminBulkImport() {
@@ -36,8 +36,18 @@ export default function AdminBulkImport() {
   };
 
   const handleImport = async () => {
-    const toInsert = parsed.filter((_, i) => included[i]).map(({ deadlineRawText, ...rest }) => rest);
-    if (toInsert.length === 0) return;
+    const selected = parsed.filter((_, i) => included[i]).map(({ deadlineRawText, ...rest }) => rest);
+    if (selected.length === 0) return;
+    // Quality/funding gate: rows with error-severity issues (including
+    // unverified or conflicting funding classification and duplicates)
+    // must be fixed or deselected; importable rows are forced drafts.
+    const { blocked, importable: toInsert } = bulkImportGate(selected);
+    if (blocked.length) {
+      setError(`Import blocked for ${blocked.length} row(s) with data-quality errors: `
+        + blocked.map((g) => `"${g.row.title}" (${g.blockers.map((b) => b.code).join(', ')})`).join('; ')
+        + '. Fix or deselect them, then import again.');
+      return;
+    }
     setSaving(true);
     try {
       // Drafts only (parser sets status), with slug-at-creation when the
@@ -61,7 +71,7 @@ export default function AdminBulkImport() {
   };
 
   const includedCount = Object.values(included).filter(Boolean).length;
-  const rowIssues = validateCatalog(parsed);
+  const rowIssues = new Map(bulkImportGate(parsed).gated.map((g, i) => [i, g.issues]));
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -148,6 +158,10 @@ export default function AdminBulkImport() {
                       {!opp.deadline && opp.deadlineRawText && (
                         <p className="text-xs text-amber-400 mt-1">From text: "{opp.deadlineRawText}"</p>
                       )}
+                    </div>
+                    <div className="sm:col-span-2 lg:col-span-4">
+                      <label className="block text-xs text-muted-foreground mb-1">Funding amount / coverage (itemise tuition + living support)</label>
+                      <input className="input-base" value={opp.funding_amount} onChange={(e) => updateField(i, 'funding_amount', e.target.value)} />
                     </div>
                     <div className="sm:col-span-2 lg:col-span-4">
                       <label className="block text-xs text-muted-foreground mb-1">Application URL</label>

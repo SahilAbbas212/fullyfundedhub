@@ -24,7 +24,7 @@ test('overviewFacts includes only present fields with honest funding label', () 
   const facts = overviewFacts(opp);
   assert.ok(facts.some((f) => f.label === 'Funding' && f.value === 'Fully funded'));
   assert.ok(facts.some((f) => f.label === 'Country' && f.value === 'Germany'));
-  const sparse = overviewFacts({ funding_type: 'Partial' });
+  const sparse = overviewFacts({ funding_type: 'Partial', funding_amount: 'Partial funding — contribution towards fees' });
   assert.deepEqual(sparse, [{ label: 'Funding', value: 'Partial funding' }]);
   // Conditional coverage is never upgraded to Fully funded in the overview.
   const conditional = overviewFacts({ funding_type: 'Full', funding_amount: 'Competitive contribution' });

@@ -4,7 +4,10 @@
 // line (a title) is immediately followed by a label line like
 // "Country: ..." — this works regardless of exact blank-line spacing.
 // Extra fields with no dedicated column are folded into `description`
-// so no pasted data is lost.
+// so no pasted data is lost. Funding coverage text is preserved in
+// `funding_amount` as classification evidence (see catalog.js).
+
+import { fundingClass } from './catalog.js';
 
 const LABEL_PATTERN = /^([A-Za-z][A-Za-z /'\-()]{1,60}):\s*(.*)$/;
 
@@ -70,6 +73,8 @@ const MAPPED_KEYS = new Set([
   'official scholarship page', 'official program page',
   'seo-friendly summary', 'short seo-friendly summary',
   'degree level',
+  'funding type', 'funding', 'coverage', 'benefits', 'scholarship benefits',
+  'monthly stipend', 'stipend', 'living allowance', 'tuition',
 ]);
 
 function parseBlock(rawBlock, index) {
@@ -119,14 +124,21 @@ function parseBlock(rawBlock, index) {
   const degreeLevelRaw = get('degree level');
 
   const isInternship = /internship/i.test(title) || /internship/i.test(get('internship type'));
-  // QA guardrail: never default to 'Full'. Only an explicit full-funding
-  // statement with no conditional/partial signals earns it; anything else
-  // imports as Partial draft for editorial review.
-  const fundingText = (get('funding type') || '').toLowerCase();
-  const fundingType = /fully funded|full funding/.test(fundingText) &&
-    !/partial|conditional|competitive|need[- ]based|contribution|tuition[- ]only|up to/.test(fundingText)
+  // QA guardrail: classify by itemised coverage components, not by
+  // competitiveness. Competitive + full tuition + living support earns
+  // 'Full'; competitive tuition-only does not; a bare "fully funded" claim
+  // with no components stays unverified/needs-review. The full evidence
+  // text is kept in funding_amount so the gate can re-derive the class.
+  const monthlyStipend = get('monthly stipend', 'stipend');
+  const fundingAmount = [
+    get('funding type', 'funding', 'coverage'),
+    get('benefits', 'scholarship benefits'),
+    get('tuition') ? `Tuition: ${get('tuition')}` : '',
+    monthlyStipend ? `Monthly stipend: ${monthlyStipend}` : '',
+    get('living allowance') ? `Living allowance: ${get('living allowance')}` : '',
+  ].filter(Boolean).join('; ');
+  const fundingType = fundingClass({ funding_amount: fundingAmount }) === 'Full'
     ? 'Full' : 'Partial';
-  const monthlyStipend = get('monthly stipend');
 
   const eligibility = eligibilityRaw
     ? eligibilityRaw.split(/\.\s+(?=[A-Z])/).map((s) => s.trim().replace(/\.$/, '')).filter(Boolean).map((s) => s + '.')
@@ -144,7 +156,7 @@ function parseBlock(rawBlock, index) {
     degree_level: guessDegreeLevel(degreeLevelRaw),
     field_of_study: fieldOfStudy,
     funding_type: fundingType,
-    funding_amount: monthlyStipend,
+    funding_amount: fundingAmount,
     deadline,
     application_url: applicationUrl,
     eligibility_criteria: eligibility,

@@ -44,7 +44,13 @@
       "english_requirement": "Programme-dependent; check host institution language requirements.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "taiwanicdf-scholarship-2027",
@@ -76,7 +82,14 @@
       "english_requirement": "English-taught programmes; university-specific English proof may apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": false,
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Pakistan-ineligible per official eligibility list",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "si-pioneering-women-in-stem-2027",
@@ -108,7 +121,13 @@
       "english_requirement": "English-taught programme; University Admissions English requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": false,
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Pakistan-ineligible per official eligibility list"
+      ]
     },
     {
       "id": "si-scholarship-global-professionals-2027",
@@ -140,7 +159,14 @@
       "english_requirement": "English-taught programme requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": false,
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Pakistan-ineligible per official eligibility list",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "nl-scholarship-2027-28",
@@ -172,7 +198,13 @@
       "english_requirement": "Institution/programme English requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "daad-epos-2027-28",
@@ -204,7 +236,13 @@
       "english_requirement": "Course-specific English/German requirements.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "global-korea-scholarship-graduate-2027",
@@ -236,7 +274,13 @@
       "english_requirement": "English/Korean proof per track; TOPIK may give advantage.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "jj-wbgsp-2027",
@@ -268,7 +312,13 @@
       "english_requirement": "Programme English requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "adb-japan-scholarship-program",
@@ -300,7 +350,13 @@
       "english_requirement": "English proficiency required by institution; test scores may be required.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "mbzuai-graduate-scholarships-fall-2027",
@@ -332,7 +388,13 @@
       "english_requirement": "English proficiency proof per admissions requirements [VERIFY score].",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "hbku-graduate-scholarships-2027",
@@ -364,7 +426,13 @@
       "english_requirement": "Programme English requirements apply [VERIFY].",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "publish-ready",
+      "pakistan_eligible": true,
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "schwarzman-scholars-2028-29",
@@ -380,8 +448,8 @@
       "funding_type": "Full",
       "funding_amount": "Fully funded master's programme (components per official admissions page)",
       "funding_components": "Tuition, room and board, travel, stipend and programme activities per Schwarzman Scholars terms.",
-      "deadline": "2027-09-30",
-      "deadline_note": "Upcoming Class 2028-29: US/Global application Apr-Sep 2027 (exact closing date to confirm when portal opens); programme begins Aug 2028.",
+      "deadline": null,
+      "deadline_note": "Exact closing date unconfirmed; confirm when portal opens. Deadline set to null 2026-12-28.",
       "deadline_status": "upcoming",
       "is_featured": false,
       "description": "Schwarzman Scholars 2028-29 offered by Schwarzman Scholars / Tsinghua University in China. Verify all details on the official page before applying.",
@@ -396,7 +464,13 @@
       "english_requirement": "IELTS 7, TOEFL 100, Duolingo 130 or Cambridge 185; waiver conditions apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "knight-hennessy-scholars-2028",
@@ -428,7 +502,13 @@
       "english_requirement": "Stanford programme English requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "clarendon-scholarship-oxford-2027",
@@ -460,7 +540,13 @@
       "english_requirement": "Oxford graduate English requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "erasmus-mundus-cybersure-2027",
@@ -492,7 +578,13 @@
       "english_requirement": "English proof required; results deadline 18 Jan 2027.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "erasmus-mundus-europubhealth-2027",
@@ -524,7 +616,13 @@
       "english_requirement": "English proof per consortium; second language may be required by pathway.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "erasmus-mundus-mundus-journalism-2027",
@@ -556,7 +654,13 @@
       "english_requirement": "C1 English reported [VERIFY exact test scores].",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "erasmus-mundus-glocal-2027",
@@ -588,7 +692,13 @@
       "english_requirement": "English proof required by deadline.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "erasmus-mundus-deai-2027",
@@ -620,7 +730,13 @@
       "english_requirement": "English proof per consortium.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "erasmus-mundus-amase-2027",
@@ -652,7 +768,11 @@
       "english_requirement": "English proof per application requirements.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "publish-ready",
+      "pakistan_eligible": true,
+      "reverified_date": "2026-12-28",
+      "review_reasons": []
     },
     {
       "id": "erasmus-mundus-maia-2027",
@@ -684,7 +804,13 @@
       "english_requirement": "At least B2 English.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "chevening-scholarship-2027-28",
@@ -716,7 +842,13 @@
       "english_requirement": "Chevening English requirement removed in recent cycles; university English requirements apply [VERIFY for next cycle].",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active"
+      ]
     },
     {
       "id": "australia-awards-2027-intake",
@@ -748,7 +880,13 @@
       "english_requirement": "Country-specific; IELTS 6.5 example.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active"
+      ]
     },
     {
       "id": "global-korea-scholarship-undergraduate-2027",
@@ -780,7 +918,14 @@
       "english_requirement": "English/Korean proof per track.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "mext-research-students-2027",
@@ -812,7 +957,13 @@
       "english_requirement": "English/Japanese requirements by university/field.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active"
+      ]
     },
     {
       "id": "mext-undergraduate-2027",
@@ -844,7 +995,13 @@
       "english_requirement": "Japanese/English examinations by embassy selection.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active"
+      ]
     },
     {
       "id": "commonwealth-shared-scholarships-2027-28",
@@ -876,7 +1033,13 @@
       "english_requirement": "University English requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active"
+      ]
     },
     {
       "id": "swiss-government-excellence-2027-28",
@@ -908,7 +1071,14 @@
       "english_requirement": "Language of host institution/research group.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "eth-zurich-esop-2027",
@@ -940,7 +1110,14 @@
       "english_requirement": "ETH master's English/German requirements by programme.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "epfl-master-excellence-fellowship-2027",
@@ -972,7 +1149,14 @@
       "english_requirement": "EPFL programme language requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "lester-b-pearson-toronto-2027",
@@ -1004,7 +1188,14 @@
       "english_requirement": "University of Toronto English requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "rhodes-scholarship-2027-entry",
@@ -1036,7 +1227,13 @@
       "english_requirement": "Oxford English requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active"
+      ]
     },
     {
       "id": "daad-study-scholarships-masters-2027",
@@ -1068,7 +1265,14 @@
       "english_requirement": "German/English proof depending on programme.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "fulbright-foreign-student-program",
@@ -1100,7 +1304,14 @@
       "english_requirement": "English test usually required; country-specific scores.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "knb-scholarship-indonesia-2026",
@@ -1132,7 +1343,14 @@
       "english_requirement": "TOEFL iBT 53 / IELTS 5.5 or equivalent reported.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "romanian-government-mfa-scholarships-2026-27",
@@ -1164,7 +1382,13 @@
       "english_requirement": "Romanian preparatory year for bachelor's/master's; English/French options for PhD per MFA.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active"
+      ]
     },
     {
       "id": "ubc-international-scholars-program-2027",
@@ -1196,7 +1420,14 @@
       "english_requirement": "UBC English Language Admission Standard by 31 Jan 2027 for this cycle.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "mccall-macbain-scholarship-2027",
@@ -1228,7 +1459,14 @@
       "english_requirement": "McGill programme English/French requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Closed cycle; do not import as active",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     }
   ],
   "unverified_excluded": [

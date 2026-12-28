@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { Save, Send, Sparkles, ArrowLeft } from 'lucide-react';
 import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
-import { validateOpportunity } from '@/lib/data-quality';
+import { publishGate } from '@/lib/data-quality';
 
 const emptyForm = {
   title: '', organization: '', country: '', country_code: '',
@@ -53,11 +53,12 @@ export default function AdminOpportunityForm() {
   };
 
   const handleSave = async (publish = false) => {
-    if (publish) {
-      const issues = validateOpportunity({ ...form, eligibility_criteria: eligibilityText.split('\n').filter(Boolean) });
-      setQualityIssues(issues);
-      if (issues.some((i) => i.severity === 'error')) return;
-    }
+    // Every save runs the quality/funding gate. Drafts may be saved with
+    // flagged issues (that is where they get fixed); publishing is blocked
+    // while any error-severity issue remains.
+    const gate = publishGate({ ...form, eligibility_criteria: eligibilityText.split('\n').filter(Boolean) });
+    setQualityIssues(gate.issues);
+    if (publish && !gate.allowed) return;
     setLoading(true);
     const criteriaArray = eligibilityText.split('\n').map((s) => s.trim()).filter(Boolean);
     const { id: _id, created_at, updated_at, ...rest } = form;

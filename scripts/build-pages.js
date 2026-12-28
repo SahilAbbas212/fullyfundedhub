@@ -7,7 +7,6 @@ import { homeHeading, homeIntro, homeSearchResources } from '../src/content/home
 import { renderHomeResources } from './render-home-resources.js';
 import { adSetup } from '../src/lib/commerce.js';
 import { trustBody } from './prerender-trust.js';
-import { recordPath } from '../src/lib/slug.js';
 import { breadcrumbList, graph, itemList, webPage } from '../src/lib/structured-data.js';
 import { loadEnv } from 'vite';
 const dir = resolve(process.argv[2] || 'dist');
@@ -34,29 +33,28 @@ function emit(file, options) {
   writeFileSync(target, documentHtml(shell, options));
 }
 // Crawler-visible listing links for /opportunities and /blog initial HTML
-// (orphan fix: previously zero listing links without JS). Best-effort at
-// build time: without Supabase env the pages still emit with guide links.
+// (orphan fix: previously zero listing links without JS). Pages still emit
+// without Supabase env, but retrieval failure is LOUD: build-log errors,
+// per-section counts in dist/build-status.json, and a failing build when
+// BUILD_REQUIRE_LISTING_LINKS=1. Retrieval uses the anon publishable key
+// (VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY via public-client)
+// and assumes anon RLS allows SELECT on published rows only.
 async function listingLinks() {
-  try {
-    const { publicClient } = await import('./public-client.js');
-    const { publishedPagesMaybeSlug } = await import('./reader.js');
-    const client = publicClient();
-    const [opps, posts] = await Promise.all([
-      publishedPagesMaybeSlug(client, 'opportunities', 'id,title,country,degree_level,deadline'),
-      publishedPagesMaybeSlug(client, 'blog_posts', 'id,title'),
-    ]);
-    const item = (section, row, extra) =>
-      '<li><a href="' + recordPath(section, row) + '">' + esc(row.title) + '</a>' + (extra ? ' — ' + esc(extra) : '') + '</li>';
-    return {
-      opportunities: '<h2>Current opportunities</h2><ul>' +
-        opps.map((o) => item('opportunities', o, [o.country, o.degree_level, o.deadline ? 'deadline ' + String(o.deadline).slice(0, 10) : ''].filter(Boolean).join(' · '))).join('') + '</ul>',
-      blog: '<h2>Latest articles</h2><ul>' + posts.map((b) => item('blog', b)).join('') + '</ul>',
-      opportunityItems: opps.map((o) => [o.title, recordPath('opportunities', o)]),
-      blogItems: posts.map((b) => [b.title, recordPath('blog', b)]),
-    };
-  } catch {
-    return { opportunities: '', blog: '', opportunityItems: [], blogItems: [] };
-  }
+  const { collectListingLinks } = await import('./listing-links.js');
+  let clientPromise;
+  const load = (table, columns) => async () => {
+    clientPromise ??= (async () => {
+      const { publicClient } = await import('./public-client.js');
+      const { publishedPagesMaybeSlug } = await import('./reader.js');
+      return { client: publicClient(), publishedPagesMaybeSlug };
+    })();
+    const { client, publishedPagesMaybeSlug } = await clientPromise;
+    return publishedPagesMaybeSlug(client, table, columns);
+  };
+  return collectListingLinks({
+    loadOpportunities: load('opportunities', 'id,title,country,degree_level,deadline'),
+    loadPosts: load('blog_posts', 'id,title'),
+  });
 }
 // Prerendered H1 must match the React H1, not the SEO <title>.
 const HEADINGS = {
@@ -75,6 +73,13 @@ const HEADINGS = {
   '/guides': 'Scholarship field guides',
 };
 const listings = await listingLinks();
+{
+  const { buildStatusArtifact } = await import('./listing-links.js');
+  writeFileSync(
+    resolve(dir, 'build-status.json'),
+    JSON.stringify(buildStatusArtifact(listings.status, env), null, 2) + '\n',
+  );
+}
 for (const [path, title, description] of pages) {
   const guide = guides.find((g) => guidePath(g.slug) === path);
   const body = guide
@@ -131,3 +136,11 @@ emit('404.html', {
   title: 'Page not found — FullyFundedHub',
   description: 'This page is unavailable.',
 });
+
+if (process.env.BUILD_REQUIRE_LISTING_LINKS === '1'
+  && (!listings.status.ok || listings.status.opportunityLinks === 0)) {
+  console.error('[build-pages] ERROR: BUILD_REQUIRE_LISTING_LINKS=1 but listing retrieval '
+    + `did not emit opportunity links (opportunities=${listings.status.opportunityLinks} `
+    + `blog=${listings.status.blogLinks}); see dist/build-status.json.`);
+  process.exitCode = 1;
+}

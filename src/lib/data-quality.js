@@ -2,7 +2,7 @@
 // it never fetches official URLs (liveness is a separate, scheduled check);
 // it flags structural problems an editor must fix before publishing.
 // severity 'error' blocks publish in the admin form; 'warning' is review-only.
-import { daysUntil, fundingClass, fundingIssues, reviewedDate } from './catalog.js';
+import { daysUntil, fundingAssessment, fundingClass, fundingIssues, reviewedDate } from './catalog.js';
 export { reviewedDate };
 import { applicationLink } from './deadlines.js';
 import { isValidSlug } from './slug.js';
@@ -52,11 +52,15 @@ export function validateOpportunity(row, now = new Date()) {
     issues.push(issue('missing_deadline', 'warning', 'No deadline or deadline note (rolling/unspecified must be explicit).'));
   }
 
+  // Funding classification conflicts and unverified funding evidence block
+  // publishing on every pathway (see publishGate): a row may sit in draft
+  // flagged needs-review, but must not go live mislabelled or unitemised.
   for (const message of fundingIssues(row || {})) {
-    issues.push(issue('funding_label', 'warning', message));
+    issues.push(issue('funding_label', 'error', message));
   }
-  // A "fully funded" claim in the title must agree with the derived label:
-  // conditional/competitive/contribution coverage is never Fully funded.
+  // A "fully funded" claim in the title must agree with the derived label,
+  // which follows itemised coverage components (competitiveness alone
+  // neither earns nor loses the Fully funded label).
   if (/\bfully funded\b/i.test(text(row?.title)) && fundingClass(row || {}) !== 'Full') {
     issues.push(issue('funding_claim_mismatch', 'error', 'Title claims "fully funded" but coverage is not itemised full funding.'));
   }
@@ -150,20 +154,23 @@ export function normalizeOfficialUrl(raw) {
  *  normalised title+organization, or same slug. Returns Map index -> issues. */
 export function validateCatalog(rows, now = new Date()) {
   const byIndex = new Map(rows.map((row, i) => [i, validateOpportunity(row, now)]));
-  /** @type {[string, (r: any) => string, string][]} */
+  // A shared official URL alone is review-only: distinct awards from one
+  // institution legitimately share an application portal. Same
+  // title+organization or same slug is a blocking duplicate.
+  /** @type {[string, (r: any) => string, string, string][]} */
   const groups = [
-    ['duplicate_official_url', (r) => normalizeOfficialUrl(r?.application_url), 'Same official URL as another row.'],
-    ['duplicate_title', (r) => (normalizeKey(r?.title) ? normalizeKey(r.title) + '|' + normalizeKey(r.organization) : ''), 'Same title and organization as another row.'],
-    ['duplicate_slug', (r) => (isValidSlug(r?.slug) ? r.slug : ''), 'Same slug as another row.'],
+    ['duplicate_official_url', (r) => normalizeOfficialUrl(r?.application_url), 'Same official URL as another row; confirm distinct awards sharing a portal.', 'warning'],
+    ['duplicate_title', (r) => (normalizeKey(r?.title) ? normalizeKey(r.title) + '|' + normalizeKey(r.organization) : ''), 'Same title and organization as another row.', 'error'],
+    ['duplicate_slug', (r) => (isValidSlug(r?.slug) ? r.slug : ''), 'Same slug as another row.', 'error'],
   ];
-  for (const [code, keyOf, message] of groups) {
+  for (const [code, keyOf, message, severity] of groups) {
     const seen = new Map();
     rows.forEach((row, i) => {
       const key = keyOf(row);
       if (!key) return;
       if (seen.has(key)) {
-        byIndex.get(i).push(issue(code, 'error', message));
-        byIndex.get(seen.get(key)).push(issue(code, 'error', message));
+        byIndex.get(i).push(issue(code, severity, message));
+        byIndex.get(seen.get(key)).push(issue(code, severity, message));
       } else seen.set(key, i);
     });
   }
@@ -172,6 +179,60 @@ export function validateCatalog(rows, now = new Date()) {
 
 export const publishBlockers = (row, now) =>
   validateOpportunity(row, now).filter((i) => i.severity === 'error');
+
+/**
+ * The single quality gate every publishing pathway must pass before a row
+ * can go live: admin create/edit publish, submission approval, bulk
+ * import, automated publisher and editorial ingest. `allowed` is false
+ * while any error-severity issue (including funding classification
+ * conflicts / unverified funding evidence) remains.
+ */
+export function publishGate(row, now = new Date()) {
+  const issues = validateOpportunity(row, now);
+  const blockers = issues.filter((i) => i.severity === 'error');
+  return {
+    allowed: blockers.length === 0,
+    blockers,
+    warnings: issues.filter((i) => i.severity === 'warning'),
+    issues,
+    funding: fundingAssessment(row || {}),
+  };
+}
+
+/**
+ * Gate for draft-creating pathways (bulk import, submission approval,
+ * editorial draft generation): status is forced to 'draft' whatever the
+ * input claims, issues are surfaced for the editor, and `publishable`
+ * reports whether the row could pass publishGate as-is. Draft creation
+ * itself is not blocked — drafts are where flagged rows get fixed — but
+ * nothing reaches 'published' through a draft pathway.
+ */
+export function draftGate(row, now = new Date()) {
+  const gate = publishGate(row, now);
+  return {
+    row: { ...row, status: 'draft' },
+    issues: gate.issues,
+    blockers: gate.blockers,
+    publishable: gate.allowed,
+    funding: gate.funding,
+  };
+}
+
+/** draftGate for a batch, with cross-row duplicate detection. */
+export function batchDraftGate(rows, now = new Date()) {
+  const byIndex = validateCatalog(rows, now);
+  return rows.map((row, i) => {
+    const issues = byIndex.get(i) || [];
+    const blockers = issues.filter((item) => item.severity === 'error');
+    return {
+      row: { ...row, status: 'draft' },
+      issues,
+      blockers,
+      publishable: blockers.length === 0,
+      funding: fundingAssessment(row || {}),
+    };
+  });
+}
 
 /** Deterministic 0–100 editorial quality score. Errors cost most, then
  *  warnings, then missing completeness signals. Advisory only: the publish

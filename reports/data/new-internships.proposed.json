@@ -27,8 +27,8 @@
       "funding_type": "Partial",
       "funding_amount": "94 CHF per calendar day net subsistence allowance, health insurance, travel expenses depending on circumstances, accommodation assistance",
       "funding_components": "Daily subsistence allowance, health insurance, travel support, lecture programme, accommodation assistance.",
-      "deadline": null,
-      "deadline_note": "Open positions listed for SUMM-2027 (Member and Non-Member State) as of 2026-12-28; exact closing date not shown on fetched job page - check portal before applying. Ideal start 14 Jun 2027, 2 months, fully onsite.",
+      "deadline": "2027-01-21",
+      "deadline_note": "Confirmed 21 Jan 2027 23:59 Geneva time (official CERN). URL slug contains 2026 but official page is SUMM-2027 cycle; stale slug only.",
       "deadline_status": "open",
       "is_featured": false,
       "description": "CERN Summer Student Programme 2027 offered by CERN in Switzerland. Verify all details on the official page before applying.",
@@ -43,7 +43,11 @@
       "english_requirement": "Good knowledge of English; CV in English or French.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "publish-ready",
+      "pakistan_eligible": true,
+      "reverified_date": "2026-12-28",
+      "review_reasons": []
     },
     {
       "id": "cern-openlab-summer-student-2027",
@@ -59,8 +63,8 @@
       "funding_type": "Partial",
       "funding_amount": "CERN summer student benefits; see official job page for allowance details",
       "funding_components": "Subsistence allowance, insurance and travel support per CERN terms.",
-      "deadline": null,
-      "deadline_note": "Open position SUM-OPENLAB-2027 listed as of 2026-12-28; ideal start 21 Jun 2027, 2 months; exact closing date check portal.",
+      "deadline": "2027-01-21",
+      "deadline_note": "Confirmed 21 Jan 2027 23:59 Geneva time (official CERN). URL slug contains 2026 but official page is SUMM-2027 cycle; stale slug only.",
       "deadline_status": "open",
       "is_featured": false,
       "description": "CERN OPENLAB Summer Student Programme 2027 offered by CERN openlab in Switzerland. Verify all details on the official page before applying.",
@@ -75,7 +79,11 @@
       "english_requirement": "English/French working languages; good English required.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "publish-ready",
+      "pakistan_eligible": true,
+      "reverified_date": "2026-12-28",
+      "review_reasons": []
     },
     {
       "id": "cern-technical-studentship-2027-2",
@@ -107,7 +115,13 @@
       "english_requirement": "Good English or French.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": false,
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Pakistan-ineligible per official eligibility list"
+      ]
     },
     {
       "id": "kaust-vsrp-internship",
@@ -139,7 +153,13 @@
       "english_requirement": "English proficiency for research placement [VERIFY].",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "oist-research-internship-fall-2027",
@@ -171,7 +191,11 @@
       "english_requirement": "English for research placement; see application page.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "publish-ready",
+      "pakistan_eligible": true,
+      "reverified_date": "2026-12-28",
+      "review_reasons": []
     },
     {
       "id": "mbzuai-mgrip-2027",
@@ -203,7 +227,13 @@
       "english_requirement": "English for research placement.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "psi-summer-student-programme-2027",
@@ -235,7 +265,13 @@
       "english_requirement": "English for research placement.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "riken-cbs-summer-program-2027",
@@ -267,7 +303,11 @@
       "english_requirement": "English programme communication.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "publish-ready",
+      "pakistan_eligible": true,
+      "reverified_date": "2026-12-28",
+      "review_reasons": []
     },
     {
       "id": "riken-rccs-hpc-internship-2027",
@@ -299,7 +339,13 @@
       "english_requirement": "English for research placement.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "esa-student-internships-2027",
@@ -331,7 +377,14 @@
       "english_requirement": "English; additional ESA language may be asset.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": false,
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Pakistan-ineligible per official eligibility list",
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "desy-summer-student-programme-2027",
@@ -348,8 +401,8 @@
       "funding_amount": "Subsistence support/lump sum per programme terms (amount [VERIFY] for 2027)",
       "funding_components": "Research project, lectures, subsistence support per DESY terms.",
       "deadline": "2027-01-31",
-      "deadline_note": "Upcoming/expected: official DESY pages state application deadline is always in January, online application early December-31 January in 2026 timeline; 2027 exact dates not confirmed on fetched pages, so treat 31 Jan as expected pattern only, not a confirmed deadline.",
-      "deadline_status": "upcoming",
+      "deadline_note": "Confirmed open 10 Dec 2026-31 Jan 2027; referee deadline 16 Feb 2027.",
+      "deadline_status": "open",
       "is_featured": false,
       "description": "DESY Summer Student Programme 2027 offered by DESY in Germany. Verify all details on the official page before applying.",
       "application_url": "https://summerstudents.desy.de/conditions/",
@@ -363,7 +416,13 @@
       "english_requirement": "Good working knowledge of English.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "publish-ready",
+      "pakistan_eligible": true,
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "microsoft-explore-global-internships-2027",
@@ -379,8 +438,8 @@
       "funding_type": "Partial",
       "funding_amount": "Paid internship; example Explore Business Finance USD 22.10-40.66/hour; pay varies by role/location",
       "funding_components": "Paid salary, mentorship, learning programme; relocation support by eligibility/location.",
-      "deadline": "2027-04-30",
-      "deadline_note": "Rolling: Microsoft accepts applications Sep-Apr academic calendar, open minimum 5 days until filled; Explore is 12 weeks US / 8 weeks India for first/second-year students. Deadline shown is end of stated Sep-Apr window, not a single posting deadline - check live postings. Work authorization required for location.",
+      "deadline": null,
+      "deadline_note": "Sep-Apr window end is not a posting deadline. Deadline set to null 2026-12-28.",
       "deadline_status": "open",
       "is_featured": false,
       "description": "Microsoft Explore and Global University Internships Summer 2027 offered by Microsoft in Multiple countries. Verify all details on the official page before applying.",
@@ -395,7 +454,13 @@
       "english_requirement": "English working proficiency.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "microsoft-research-intern-cambridge-2027",
@@ -411,8 +476,8 @@
       "funding_type": "Partial",
       "funding_amount": "Base pay GBP 4,853/month in Dec 2026 Cambridge research/applied scientist intern postings",
       "funding_components": "Monthly pay, 12-week research placement, professional development.",
-      "deadline": "2027-06-01",
-      "deadline_note": "Rolling postings published Dec 2026 for 12-week internships starting Apr-Jun 2027; applications accepted until filled. Date shown is example start, check live posting closing status.",
+      "deadline": null,
+      "deadline_note": "Example start date / rolling until filled, not a deadline. Deadline set to null 2026-12-28.",
       "deadline_status": "open",
       "is_featured": false,
       "description": "Microsoft Research Internships Cambridge UK 2027 offered by Microsoft Research in United Kingdom. Verify all details on the official page before applying.",
@@ -427,7 +492,13 @@
       "english_requirement": "English working proficiency.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "nvidia-internships-2027",
@@ -459,7 +530,13 @@
       "english_requirement": "English working proficiency.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "ibm-internships-2027",
@@ -491,7 +568,13 @@
       "english_requirement": "English working proficiency.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "unicef-internship-programme",
@@ -523,7 +606,13 @@
       "english_requirement": "Proficiency in English; vacancy language requirements apply.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "undp-internship-programme",
@@ -555,7 +644,13 @@
       "english_requirement": "Fluency in English for listed vacancies; other UN languages by duty station.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "unesco-internship-programme",
@@ -587,7 +682,13 @@
       "english_requirement": "Excellent written/spoken English or French.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "oecd-internship-programme",
@@ -619,7 +720,13 @@
       "english_requirement": "English/French working languages; team-specific.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": false,
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Pakistan-ineligible per official eligibility list"
+      ]
     },
     {
       "id": "who-internship-programme",
@@ -651,7 +758,13 @@
       "english_requirement": "Fluent in at least one working language of office of assignment.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "ilo-internship-programme",
@@ -683,7 +796,13 @@
       "english_requirement": "Working language requirements by roster profile/department.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "fao-internship-programme-rap-2026",
@@ -715,7 +834,11 @@
       "english_requirement": "Working knowledge of Arabic, Chinese, English, French, Russian or Spanish.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "publish-ready",
+      "pakistan_eligible": true,
+      "reverified_date": "2026-12-28",
+      "review_reasons": []
     },
     {
       "id": "world-bank-wbg-pioneers",
@@ -747,7 +870,13 @@
       "english_requirement": "English working proficiency; additional languages by position.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "astar-arap-research-attachment",
@@ -779,7 +908,13 @@
       "english_requirement": "English research communication.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "mpidr-summer-incubator-2027",
@@ -811,7 +946,11 @@
       "english_requirement": "Applications must be in English.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "publish-ready",
+      "pakistan_eligible": true,
+      "reverified_date": "2026-12-28",
+      "review_reasons": []
     },
     {
       "id": "eth-ssrf-2028-expected",
@@ -843,7 +982,13 @@
       "english_requirement": "English research communication.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Needs editorial review before publish (see data-reverification-67.md)"
+      ]
     },
     {
       "id": "epfl-e3-2028-expected",
@@ -875,7 +1020,13 @@
       "english_requirement": "English research communication.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     },
     {
       "id": "daad-rise-germany-next-cycle",
@@ -907,7 +1058,13 @@
       "english_requirement": "English; German not generally required for research placement [VERIFY project].",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": false,
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Pakistan-ineligible per official eligibility list"
+      ]
     },
     {
       "id": "mitacs-globalink-research-internship-next-cycle",
@@ -939,7 +1096,13 @@
       "english_requirement": "Language proficiency proof to home institution by deadline.",
       "status": "draft",
       "verification_status": "verified_official_source",
-      "source_checked_date": "2026-12-28"
+      "source_checked_date": "2026-12-28",
+      "publish_readiness": "needs-review",
+      "pakistan_eligible": "verify",
+      "reverified_date": "2026-12-28",
+      "review_reasons": [
+        "Material [VERIFY] items remain (fee/deadline/funding)"
+      ]
     }
   ],
   "unverified_excluded": [

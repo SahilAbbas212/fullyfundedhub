@@ -43,16 +43,17 @@ export function publishedPages(client, table, columns) {
   );
 }
 
-import { isMissingSlugColumn } from '../src/lib/slug.js';
-// Select slug when the column exists; transparently retry without it while
-// the slug migration is unapplied.
-export async function publishedPagesMaybeSlug(client, table, columns) {
-  try {
-    return await publishedPages(client, table, columns + ',slug');
-  } catch (error) {
-    if (isMissingSlugColumn(error) || isMissingSlugColumn(error?.cause)) {
-      return publishedPages(client, table, columns);
-    }
-    throw error;
-  }
+import { queryWithOptionalColumns } from '../src/lib/optional-columns.js';
+// Select optional columns (slug by default) when they exist; progressively
+// strip whichever the schema lacks while migrations are unapplied —
+// including when slug and optional detail columns are both missing.
+export async function publishedPagesOptional(client, table, columns, optional = ['slug']) {
+  const { data } = await queryWithOptionalColumns({
+    columns,
+    optional,
+    attempt: async (cols) => ({ data: await publishedPages(client, table, cols) }),
+  });
+  return data;
 }
+export const publishedPagesMaybeSlug = (client, table, columns) =>
+  publishedPagesOptional(client, table, columns, ['slug']);

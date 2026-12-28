@@ -5,7 +5,8 @@ import { renderOpportunity } from '../scripts/render-opportunity.js';
 import { readFile } from 'node:fs/promises';
 import { reader } from '../scripts/reader.js';
 import { documentHtml, escapeHtml as esc, seoTitle } from '../scripts/document.js';
-import { isUuid, isValidSlug, isMissingSlugColumn, recordPath, detailRedirect } from '../src/lib/slug.js';
+import { isUuid, isValidSlug, recordPath, detailRedirect } from '../src/lib/slug.js';
+import { queryWithOptionalColumns } from '../src/lib/optional-columns.js';
 import { article as articleSchema, breadcrumbList, graph as graphOf, webPage } from '../src/lib/structured-data.js';
 
 // Detail documents for /opportunities/<id-or-slug> and /blog/<id-or-slug>.
@@ -35,26 +36,31 @@ export default async function handler(req, res) {
     const table = article ? 'blog_posts' : 'opportunities';
     const columns = article
       ? 'id,title,excerpt,content,cover_image_url,created_at,updated_at,author'
-      : 'id,title,country,organization,degree_level,field_of_study,funding_type,funding_amount,deadline,deadline_note,description,benefits,eligibility_criteria,application_steps,application_url';
+      : 'id,title,country,organization,degree_level,field_of_study,funding_type,funding_amount,deadline,deadline_note,description,eligibility_criteria,application_url';
     const client = reader(process.env);
-    const query = (withSlug) =>
-      client
-        .from(table)
-        .select(withSlug ? columns + ',slug' : columns)
-        .eq(isUuid(id) ? 'id' : 'slug', id)
-        .eq(article ? 'published' : 'status', article ? true : 'published')
-        .maybeSingle();
-    const [shell, first] = await Promise.all([
+    // Slug and the optional detail lists may each be unmigrated, in any
+    // combination; strip whichever the schema actually lacks. Before the
+    // slug column exists UUID URLs serve as before and a slug URL cannot
+    // exist yet, so it is a plain 404 (data null below).
+    const query = () => queryWithOptionalColumns({
+      columns,
+      optional: article ? ['slug'] : ['benefits', 'application_steps', 'slug'],
+      attempt: (cols, present) => {
+        if (!isUuid(id) && !present.includes('slug')) {
+          return Promise.resolve({ data: null, error: null });
+        }
+        return client
+          .from(table)
+          .select(cols)
+          .eq(isUuid(id) ? 'id' : 'slug', id)
+          .eq(article ? 'published' : 'status', article ? true : 'published')
+          .maybeSingle();
+      },
+    });
+    const [shell, { data, error }] = await Promise.all([
       readFile('dist/route-shell.html', 'utf8'),
-      query(true),
+      query(),
     ]);
-    let { data, error } = first;
-    if (isMissingSlugColumn(error)) {
-      // Slug migration not applied yet: UUID URLs serve as before; a slug
-      // URL cannot exist yet, so it is a plain 404.
-      if (!isUuid(id)) return await missing();
-      ({ data, error } = await query(false));
-    }
     if (error) throw error;
     if (!data) return await missing();
     const path = recordPath(section, data);
