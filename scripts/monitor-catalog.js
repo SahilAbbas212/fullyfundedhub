@@ -18,7 +18,7 @@ const [rows, posts, xml, robots, home] = await Promise.all([
   publishedPages(
     client,
     'opportunities',
-    'id,title,organization,deadline,application_url',
+    'id,title,organization,country,deadline,application_url,funding_type,funding_amount',
   ),
   publishedPages(client, 'blog_posts', 'id'),
   page('sitemap.xml'),

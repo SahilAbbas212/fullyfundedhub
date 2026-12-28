@@ -29,6 +29,18 @@ export default function Opportunities() {
     return [...new Set(opportunities.map((o) => o.country).filter(Boolean))].sort();
   }, [opportunities]);
 
+  // Active (non-expired) counts per type, so the Scholarship/Internship
+  // filter shows real inventory instead of a bare label.
+  const typeCounts = useMemo(() => {
+    const counts = {};
+    for (const row of opportunities) {
+      if (row.opportunity_type && !(daysUntil(row.deadline) < 0)) {
+        counts[row.opportunity_type] = (counts[row.opportunity_type] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [opportunities]);
+
   const fields = useMemo(() => {
     return [...new Set(opportunities.map((o) => o.field_of_study).filter(Boolean))].sort();
   }, [opportunities]);
@@ -56,7 +68,7 @@ export default function Opportunities() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <SEO {...directorySearchMetadata} />
+      <SEO {...directorySearchMetadata} canonicalPath="/opportunities" noindexFollow={searchParams.size > 0} />
 
       <div className="mb-8">
         <p className="eyebrow mb-3">Funding directory</p><h1 className="font-heading text-4xl font-bold">All Opportunities</h1>
@@ -132,7 +144,7 @@ export default function Opportunities() {
         <aside className={`${showFilters ? 'block' : 'hidden'} sm:block w-full sm:w-64 flex-shrink-0`}>
           <div className="glass-card rounded-2xl p-5 sm:sticky sm:top-20">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-sm">Filters</h3>
+              <h2 className="font-semibold text-sm">Filters</h2>
               {hasActiveFilters && (
                 <button onClick={clearFilters} className="text-xs text-primary hover:underline flex items-center gap-1">
                   <X className="w-3 h-3" /> Clear
@@ -141,7 +153,7 @@ export default function Opportunities() {
             </div>
 
             <FilterGroup label="Type">
-              <PillSelect options={OPP_TYPES} value={filters.opportunity_type} onChange={(v) => updateFilter('opportunity_type', v)} />
+              <PillSelect options={OPP_TYPES} counts={typeCounts} value={filters.opportunity_type} onChange={(v) => updateFilter('opportunity_type', v)} />
             </FilterGroup>
             <FilterGroup label="Degree Level">
               <PillSelect options={DEGREE_LEVELS} value={filters.degree_level} onChange={(v) => updateFilter('degree_level', v)} />
@@ -224,7 +236,7 @@ function FilterGroup({ label, children }) {
   );
 }
 
-function PillSelect({ options, value, onChange }) {
+function PillSelect({ options, value, onChange, counts = undefined }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       <button
@@ -236,10 +248,11 @@ function PillSelect({ options, value, onChange }) {
       {options.map((opt) => (
         <button
           key={opt} aria-pressed={value === opt}
+          aria-label={counts ? `${opt} (${counts[opt] || 0} active)` : opt}
           onClick={() => onChange(opt === value ? '' : opt)}
           className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${value === opt ? 'bg-primary text-primary-foreground' : 'bg-background/40 text-muted-foreground hover:text-foreground border border-white/10'}`}
         >
-          {opt}
+          {opt}{counts ? <span aria-hidden="true" className="opacity-70"> ({counts[opt] || 0})</span> : null}
         </button>
       ))}
     </div>

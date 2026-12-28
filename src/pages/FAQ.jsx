@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
+import { staticPageMetadata } from '@/content/static-pages';
 import SEO from '@/components/SEO';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
@@ -44,8 +45,7 @@ export default function FAQ() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <SEO
-        title="FAQ — Is FullyFundedHub Free? How Verification Works"
-        description="Is FullyFundedHub really free? How do you verify listings? Can I submit an opportunity? Answers to the questions students ask most."
+        {...staticPageMetadata['/faq']}
         jsonLd={faqJsonLd}
       />
       <div
@@ -62,13 +62,16 @@ export default function FAQ() {
             className="glass-card rounded-2xl overflow-hidden"
           >
             <button
+              type="button"
+              aria-expanded={open === i}
+              aria-controls={`faq-panel-${i}`}
               onClick={() => setOpen(open === i ? -1 : i)}
               className="w-full flex items-center justify-between gap-4 p-5 text-left"
             >
               <span className="font-semibold text-foreground">{faq.q}</span>
               <ChevronDown className={`w-5 h-5 text-muted-foreground flex-shrink-0 transition-transform ${open === i ? 'rotate-180' : ''}`} />
             </button>
-            <div className={`grid transition-all duration-300 ${open === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+            <div id={`faq-panel-${i}`} role="region" aria-hidden={open !== i} className={`grid transition-all duration-300 ${open === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
               <div className="overflow-hidden">
                 <p className="px-5 pb-5 text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
               </div>

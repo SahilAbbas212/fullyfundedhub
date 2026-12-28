@@ -1,9 +1,10 @@
 import LegalPage from '@/components/LegalPage';
+import { staticPageMetadata } from '@/content/static-pages';
 import { Link } from 'react-router-dom';
 
 export default function Terms() {
   return (
-    <LegalPage title="Terms & Conditions" description="The terms governing your use of FullyFundedHub.">
+    <LegalPage title="Terms & Conditions" description={staticPageMetadata['/terms'].description}>
       <p className="text-muted-foreground">Policy revision · December 2026</p>
 
       <p>By accessing and using FullyFundedHub, you agree to the following terms and conditions.</p>

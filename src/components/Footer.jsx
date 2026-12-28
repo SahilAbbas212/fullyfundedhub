@@ -64,7 +64,7 @@ export default function Footer() {
         >
           <div className="md:col-span-2">
             <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <img src="/mark.svg" alt="FullyFundedHub logo" className="w-9 h-9 rounded-lg object-cover object-left" />
+              <img src="/mark.svg" alt="FullyFundedHub logo" width="36" height="36" loading="lazy" className="w-9 h-9 rounded-lg object-cover object-left" />
               <span className="font-heading text-xl font-bold">
                 FullyFunded<span className="gradient-text">Hub</span>
               </span>
@@ -95,6 +95,7 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li><Link to="/opportunities" className="hover:text-primary transition-colors">Opportunities</Link></li>
               <li><Link to="/guides" className="hover:text-primary">Scholarship guides</Link></li>
+              <li><Link to="/guides/deadline-calendar" className="hover:text-primary">Deadline calendar 2027</Link></li>
               <li><Link to="/blog"  className="hover:text-primary transition-colors">Blog</Link></li>
               <li><Link to="/about" className="hover:text-primary transition-colors">About</Link></li>
               <li><Link to="/contact" className="hover:text-primary transition-colors">Contact</Link></li>

@@ -9,14 +9,31 @@ import { supabase } from '@/api/supabaseClient';
 import ReactMarkdown from 'react-markdown';
 import SEO from '@/components/SEO';
 import { Calendar, User, ArrowLeft, ArrowRight } from 'lucide-react';
+import { blogPath, isUuid, isMissingSlugColumn } from '@/lib/slug';
+import { seoTitle } from '@/lib/metadata';
+import { BLOG_PUBLIC_COLUMNS } from '@/lib/public-columns';
+import { queryWithOptionalColumns } from '@/lib/optional-columns';
+import { article as articleSchema, breadcrumbList, graph } from '@/lib/structured-data';
 
 export default function BlogPostDetail() {
   const { id } = useParams();
   const {data:post, isPending:loading, isError, refetch} = useQuery({
     queryKey: ['public-article',id], staleTime:60000,
     queryFn: async ({signal}) => {
-      const {data,error} = await supabase.from('blog_posts').select('*')
-        .eq('published',true).eq('id',id).abortSignal(signal).maybeSingle();
+      // Explicit public columns only (never select('*')); slug is optional
+      // until its migration lands — a slug URL then resolves to null (404
+      // state) while UUID URLs keep working.
+      const {data,error} = await queryWithOptionalColumns({
+        columns: BLOG_PUBLIC_COLUMNS,
+        optional: ['slug'],
+        attempt: (columns, present) => {
+          if (!isUuid(id) && !present.includes('slug')) {
+            return Promise.resolve({ data: null, error: null });
+          }
+          return supabase.from('blog_posts').select(columns)
+            .eq('published',true).eq(isUuid(id) ? 'id' : 'slug',id).abortSignal(signal).maybeSingle();
+        },
+      });
       if(error) throw error;
       return data;
     }
@@ -24,11 +41,13 @@ export default function BlogPostDetail() {
   const {data:related=[]} = useQuery({
     queryKey: ['other-articles',id,post?.category], enabled:Boolean(post?.category), staleTime:60000,
     queryFn:async ({signal})=>{
-      const {data,error}=await supabase.from('blog_posts').select('id,title,cover_image_url')
-        .eq('published',true).eq('category',post.category).neq('id',id)
+      const load=(columns)=>supabase.from('blog_posts').select(columns)
+        .eq('published',true).eq('category',post.category).neq('id',post.id)
         .order('created_at',{ascending:false}).limit(3).abortSignal(signal);
+      let {data,error}=await load('id,title,cover_image_url,slug');
+      if(isMissingSlugColumn(error)) ({data,error}=await load('id,title,cover_image_url'));
       if(error) throw error;
-      return data || [];
+      return /** @type {any[]} */ (data || []);
     }
   });
   if(isError) return <CatalogError label="this article" retry={refetch}/>;
@@ -52,47 +71,29 @@ export default function BlogPostDetail() {
   }
 
   const tip=articleReading(post.id, tips);
-  const pageUrl = `https://fullyfundedhub.com/blog/${post.id}`;
 
-  const articleJsonLd = {
-    '@type': 'Article',
-    headline: post.title,
-    description: post.excerpt || undefined,
-    image: post.cover_image_url || undefined,
-    datePublished: post.created_at || undefined,
-    dateModified: post.updated_at || post.created_at || undefined,
-    author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'FullyFundedHub' },
-    publisher: {
-      '@type': 'Organization',
-      name: 'FullyFundedHub',
-      logo: { '@type': 'ImageObject', url: 'https://fullyfundedhub.com/logo.jpg' },
-    },
-    mainEntityOfPage: pageUrl,
-  };
-
-  const breadcrumbJsonLd = {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fullyfundedhub.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://fullyfundedhub.com/blog' },
-      { '@type': 'ListItem', position: 3, name: post.title, item: pageUrl },
-    ],
-  };
-
-  const jsonLd = { '@context': 'https://schema.org', '@graph': [articleJsonLd, breadcrumbJsonLd] };
+  const jsonLd = graph(
+    articleSchema({
+      headline: post.title, path: blogPath(post), description: post.excerpt || undefined,
+      image: post.cover_image_url, datePublished: post.created_at || undefined,
+      dateModified: post.updated_at || post.created_at || undefined, author: post.author,
+    }),
+    breadcrumbList([['Home', '/'], ['Blog', '/blog'], [post.title, blogPath(post)]]),
+  );
 
   return (
     <article>
       <SEO
-        title={`${post.title} — FullyFundedHub Blog`}
+        title={seoTitle(post.title, ' — FullyFundedHub Blog')}
         description={post.excerpt || `Read "${post.title}" on the FullyFundedHub blog.`}
         image={post.cover_image_url}
         type="article"
+        canonicalPath={blogPath(post)}
         jsonLd={jsonLd}
       />
       {post.cover_image_url && (
         <div className="relative h-[40vh] min-h-[280px] overflow-hidden">
-          <img src={post.cover_image_url} alt={post.title} className="w-full h-full object-cover" />
+          <img src={post.cover_image_url} alt={post.title} decoding="async" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
         </div>
       )}
@@ -144,10 +145,10 @@ export default function BlogPostDetail() {
           <h2 className="font-heading text-2xl font-bold mb-6">More in {post.category}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {related.map((r) => (
-              <Link key={r.id} to={`/blog/${r.id}`} className="group glass-card glass-card-hover rounded-2xl overflow-hidden">
+              <Link key={r.id} to={blogPath(r)} className="group glass-card glass-card-hover rounded-2xl overflow-hidden">
                 {r.cover_image_url && (
                   <div className="aspect-video overflow-hidden">
-                    <img loading="lazy" decoding="async" src={r.cover_image_url} alt={r.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img loading="lazy" decoding="async" src={r.cover_image_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   </div>
                 )}
                 <div className="p-5">

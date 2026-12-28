@@ -1,9 +1,10 @@
-﻿import LegalPage from '@/components/LegalPage';
+import LegalPage from '@/components/LegalPage';
+import { staticPageMetadata } from '@/content/static-pages';
 import { Link } from 'react-router-dom';
 
 export default function Disclaimer() {
   return (
-    <LegalPage title="Disclaimer" description="Important information about the accuracy of opportunity listings on FullyFundedHub.">
+    <LegalPage title="Disclaimer" description={staticPageMetadata['/disclaimer'].description}>
       <p className="text-muted-foreground">Policy revision · December 2026</p>
 
       <h2>Manual verification — but details may change</h2>

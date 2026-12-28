@@ -23,8 +23,8 @@ test('date-only deadlines use local calendar days, including daylight saving cha
 test('shortcut labels match filter values without requiring a title or description', () => {
   for (const [label, [key, value]] of Object.entries(shortcuts)) {
     assert(filterKeys.includes(key));
-    assert(matches({ [key]: value }, {}, label));
-    assert(matches({ [key]: value }, { [key]: value.toLowerCase() }, ' '));
+    assert(matches({ [key]: value, funding_amount: 'Full tuition and monthly stipend' }, {}, label));
+    assert(matches({ [key]: value, funding_amount: 'Full tuition and monthly stipend' }, { [key]: value.toLowerCase() }, ' '));
     assert(!matches({}, { [key]: value }, ''));
   }
 });
@@ -45,7 +45,7 @@ test('natural scholarship queries recognize aliases and enforce actual funding a
     field_of_study: 'Computer Science, Artificial Intelligence',
     opportunity_type: 'Scholarship',
     degree_level: 'Undergraduate',
-    funding_type: 'Full',
+    funding_type: 'Full', funding_amount: 'Full tuition, monthly stipend and accommodation',
   };
   assert(matches(award, {}, 'fully-funded bachelor’s scholarships in Hong Kong'));
   assert(matches(award, {}, 'HKUST CS scholorship 2027'));
@@ -54,7 +54,7 @@ test('natural scholarship queries recognize aliases and enforce actual funding a
   assert(!matches(award, {}, 'masters scholarship'));
   assert(!matches({...award, funding_amount: 'Full tuition — tuition only'}, {}, 'fully funded'));
   assert(matches({...award, funding_amount: 'Full tuition — tuition only'}, {}, '100% tuition'));
-  assert(!matches({...award, funding_type: 'Partial', description: 'Not fully funded'}, {}, 'full funded'));
+  assert(!matches({...award, funding_type: 'Partial', funding_amount: 'Partial funding — contribution towards fees', description: 'Not fully funded'}, {}, 'full funded'));
   assert(!matches(award, {country: 'Canada'}, 'HKUST'));
 });
 test('search normalizes country names and does not match short acronyms inside unrelated words', () => {
@@ -75,11 +75,11 @@ test('directory metadata is shared with initial HTML', () => {
 });
 
 test('search accepts common scholarship degree wording and UAE alias without weakening classification', () => {
-  const award = {title:'International scholarship', country:'United Arab Emirates', field_of_study:'Computer Science', degree_level:'Undergraduate', funding_type:'Full', opportunity_type:'Scholarship'};
+  const award = {title:'International scholarship', country:'United Arab Emirates', field_of_study:'Computer Science', degree_level:'Undergraduate', funding_type:'Full', funding_amount:'Full tuition and monthly stipend', opportunity_type:'Scholarship'};
   assert(matches(award, {}, 'fully funded bachelor degree scholarships in UAE'));
   assert(matches(award, {}, 'computer sciences undergraduate degree'));
   assert(!matches({...award,degree_level:'Masters'}, {}, 'bachelor degree scholarship'));
-  assert(!matches({...award,funding_type:'Partial'}, {}, 'fully funded bachelor degree scholarships in UAE'));
+  assert(!matches({...award,funding_type:'Partial',funding_amount:'Partial funding — contribution towards fees'}, {}, 'fully funded bachelor degree scholarships in UAE'));
   assert(matches({degree_level:'Masters'}, {}, 'master degree'));
   assert(matches({degree_level:'PhD'}, {}, 'doctoral degree'));
 });

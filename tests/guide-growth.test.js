@@ -6,7 +6,7 @@ import { renderOpportunity } from '../scripts/render-opportunity.js';
 
 test('home metadata uses the same copy as static routes', () => {
   assert.deepEqual(pages.find(([path]) => path === '/').slice(1), [homeSearchMetadata.title, homeSearchMetadata.description]);
-  assert.ok(featuredGuides.length === 3);
+  assert.ok(featuredGuides.length === 4);
 });
 test('guide links resolve to distinct existing routes and filters', () => {
   const paths = new Set(pages.map(([path]) => path));

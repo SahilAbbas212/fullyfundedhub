@@ -1,7 +1,11 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { parseBulkText } from '@/lib/bulkImportParser';
+import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
+import { bulkImportGate } from '@/lib/publishing';
+import { duplicatesAgainstExisting } from '@/lib/data-quality';
+import { queryWithOptionalColumns } from '@/lib/optional-columns';
 import { ArrowLeft, Wand2, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 
 export default function AdminBulkImport() {
@@ -34,11 +38,54 @@ export default function AdminBulkImport() {
   };
 
   const handleImport = async () => {
-    const toInsert = parsed.filter((_, i) => included[i]).map(({ deadlineRawText, ...rest }) => rest);
-    if (toInsert.length === 0) return;
+    const selected = parsed.filter((_, i) => included[i]).map(({ deadlineRawText, ...rest }) => rest);
+    if (selected.length === 0) return;
+    // Quality/funding gate: rows with error-severity issues (including
+    // unverified or conflicting funding classification and duplicates)
+    // must be fixed or deselected; importable rows are forced drafts.
+    const { blocked, importable: toInsert } = bulkImportGate(selected);
+    // Cross-check against the existing catalog too: batch-internal
+    // duplicate detection cannot see awards already listed.
+    setSaving(true);
+    const { data: existing, error: existingError } = await queryWithOptionalColumns({
+      columns: 'id,title,organization,application_url',
+      optional: ['slug'],
+      attempt: (columns) => supabase.from('opportunities').select(columns).limit(1000),
+    });
+    setSaving(false);
+    if (existingError) {
+      setError('Could not check the existing catalog for duplicates; import paused. Try again.');
+      return;
+    }
+    const existingDupes = duplicatesAgainstExisting(selected, existing || []);
+    const dupeBlocked = selected
+      .map((row, i) => ({ row, blockers: (existingDupes.get(i) || []).filter((x) => x.severity === 'error') }))
+      .filter((g) => g.blockers.length);
+    if (dupeBlocked.length) {
+      setError(`Import blocked: ${dupeBlocked.length} row(s) already exist in the catalog: `
+        + dupeBlocked.map((g) => `"${g.row.title}"`).join('; ')
+        + '. Update the existing row or deselect the copy, then import again.');
+      return;
+    }
+    if (blocked.length) {
+      setError(`Import blocked for ${blocked.length} row(s) with data-quality errors: `
+        + blocked.map((g) => `"${g.row.title}" (${g.blockers.map((b) => b.code).join(', ')})`).join('; ')
+        + '. Fix or deselect them, then import again.');
+      return;
+    }
     setSaving(true);
     try {
-      const { error: insertError } = await supabase.from('opportunities').insert(toInsert);
+      // Drafts only (parser sets status), with slug-at-creation when the
+      // slug column exists. A slug collision fails the batch for editorial
+      // review rather than silently suffixing.
+      const withSlugs = toInsert.map((row) => {
+        const slug = slugifyTitle(row.title);
+        return isValidSlug(slug) ? { ...row, slug } : row;
+      });
+      let { error: insertError } = await supabase.from('opportunities').insert(withSlugs);
+      if (isMissingSlugColumn(insertError)) {
+        ({ error: insertError } = await supabase.from('opportunities').insert(toInsert));
+      }
       if (insertError) throw insertError;
       navigate('/admin/opportunities');
     } catch (err) {
@@ -49,6 +96,7 @@ export default function AdminBulkImport() {
   };
 
   const includedCount = Object.values(included).filter(Boolean).length;
+  const rowIssues = new Map(bulkImportGate(parsed).gated.map((g, i) => [i, g.issues]));
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -137,9 +185,22 @@ export default function AdminBulkImport() {
                       )}
                     </div>
                     <div className="sm:col-span-2 lg:col-span-4">
+                      <label className="block text-xs text-muted-foreground mb-1">Funding amount / coverage (itemise tuition + living support)</label>
+                      <input className="input-base" value={opp.funding_amount} onChange={(e) => updateField(i, 'funding_amount', e.target.value)} />
+                    </div>
+                    <div className="sm:col-span-2 lg:col-span-4">
                       <label className="block text-xs text-muted-foreground mb-1">Application URL</label>
                       <input className="input-base" value={opp.application_url} onChange={(e) => updateField(i, 'application_url', e.target.value)} />
                     </div>
+                    {(rowIssues.get(i) || []).length > 0 && (
+                      <ul className="sm:col-span-2 lg:col-span-4 space-y-1" aria-label="Data quality issues">
+                        {rowIssues.get(i).map((issue) => (
+                          <li key={issue.code + issue.message} className={`text-xs ${issue.severity === 'error' ? 'text-destructive' : 'text-amber-400'}`}>
+                            {issue.severity === 'error' ? 'Fix before publishing: ' : 'Review: '}{issue.message}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <div className="sm:col-span-2 lg:col-span-4">
                       <label className="block text-xs text-muted-foreground mb-1">Description</label>
                       <textarea rows={4} className="input-base resize-none text-xs" value={opp.description} onChange={(e) => updateField(i, 'description', e.target.value)} />

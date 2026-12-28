@@ -1,4 +1,5 @@
 import { useState, useId } from 'react';
+import { staticPageMetadata } from '@/content/static-pages';
 import { supabase } from '@/api/supabaseClient';
 import SEO from '@/components/SEO';
 import { MessageSquare, Send, Lightbulb, CheckCircle2, Loader2 } from 'lucide-react';
@@ -8,7 +9,7 @@ export default function Contact() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <SEO title="Contact Us — FullyFundedHub" description="Have a question, found an error, or know about a scholarship we're missing? Reach out or submit an opportunity for our team to verify." />
+      <SEO {...staticPageMetadata['/contact']} />
       <div className="text-center mb-10">
         <h1 className="font-heading text-4xl font-bold">Get in touch</h1>
         <p className="text-muted-foreground mt-2">Have a question or an opportunity to share? We'd love to hear from you.</p>

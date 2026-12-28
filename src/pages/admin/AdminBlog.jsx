@@ -1,6 +1,7 @@
 ﻿import { useState, useRef, useEffect } from 'react';
 import { supabase } from '@/api/supabaseClient';
 import { Plus, Pencil, Trash2, X, Loader2, Eye, ImagePlus } from 'lucide-react';
+import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
 
 const emptyPost = { title: '', excerpt: '', content: '', cover_image_url: '', author: '', category: '', published: false };
 
@@ -231,7 +232,12 @@ function BlogEditor({ post, onClose, onSaved }) {
         const { error } = await supabase.from('blog_posts').update(payload).eq('id', post.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from('blog_posts').insert(payload);
+        const slug = slugifyTitle(payload.title);
+        let { error } = await supabase.from('blog_posts')
+          .insert(isValidSlug(slug) ? { ...payload, slug } : payload);
+        if (isMissingSlugColumn(error)) {
+          ({ error } = await supabase.from('blog_posts').insert(payload));
+        }
         if (error) throw error;
       }
       onSaved();

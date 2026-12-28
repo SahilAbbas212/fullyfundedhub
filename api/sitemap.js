@@ -1,4 +1,4 @@
-import { reader, publishedPages } from '../scripts/reader.js';
+import { reader, publishedPagesMaybeSlug } from '../scripts/reader.js';
 import { renderSitemap } from '../scripts/sitemap.js';
 
 export default async function sitemap(req, res) {
@@ -7,7 +7,7 @@ export default async function sitemap(req, res) {
     const client = reader(process.env);
     const [rows, posts] = await Promise.all(
       ['opportunities', 'blog_posts'].map((table) =>
-        publishedPages(client, table, 'id,updated_at,created_at'),
+        publishedPagesMaybeSlug(client, table, 'id,updated_at,created_at'),
       ),
     );
     const xml = renderSitemap(rows, posts);

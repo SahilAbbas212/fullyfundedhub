@@ -18,12 +18,13 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   const location = useLocation();
-  const isActive = (path) => location.pathname.startsWith(path);
+  const isActive = (path) => location.pathname === '/guides/pakistan' ? path === location.pathname : location.pathname.startsWith(path);
 
   const isAdmin = user?.role === 'admin';
 
   const navLinks = [
     { label: 'Opportunities', to: '/opportunities' },
+    { label: 'Pakistan', to: '/guides/pakistan' },
     { label: 'Planner', to: '/planner' },
     { label: 'Guides', to: '/guides' },
     { label: 'Blog', to: '/blog' },
@@ -41,6 +42,13 @@ export default function Navbar() {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
   const handleLogout = async () => {
     await logout();
     window.location.href = '/';
@@ -60,6 +68,7 @@ export default function Navbar() {
             <img
               src="/mark.svg"
               alt=""
+              width="36" height="36"
               className="w-9 h-9 rounded-lg object-cover object-left shadow-lg group-hover:scale-105 transition-transform duration-300"
             />
             <span className="font-heading text-xl font-bold tracking-tight">
@@ -75,7 +84,7 @@ export default function Navbar() {
                 <Link
                   key={link.to} aria-current={isActive(link.to) ? 'page' : undefined}
                   to={link.to} onPointerEnter={() => warmRoute(link.to)} onFocus={() => warmRoute(link.to)}
-                  className={`relative px-3 lg:px-4 py-2 text-sm font-medium transition-colors duration-300 rounded-full ${
+                  className={`relative px-2 py-2 text-sm font-medium transition-colors duration-300 rounded-full ${
                     active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -138,7 +147,7 @@ export default function Navbar() {
           <button
             className="xl:hidden p-2 text-foreground"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-expanded={mobileOpen} aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen} aria-controls="mobile-menu" aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -147,6 +156,7 @@ export default function Navbar() {
         {/* Mobile Navigation Dropdown */}
           {mobileOpen && (
             <div
+              id="mobile-menu"
               className="xl:hidden max-h-[80dvh] overflow-y-auto border-t border-white/5"
             >
               <div className="flex flex-col gap-1 py-4">

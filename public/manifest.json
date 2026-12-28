@@ -1,21 +1,17 @@
 {
-    "name": "FullyFundedHub",
-    "short_name": "FullyFundedHub",
-    "description": "Curated, fully funded scholarships and internships for students who want to study and work abroad.",
-    "start_url": "/",
-    "display": "standalone",
-    "background_color": "#0a0a0a",
-    "theme_color": "#0a0a0a",
-    "icons": [
-      {
-        "src": "/logo.jpg",
-        "sizes": "192x192",
-        "type": "image/jpeg"
-      },
-      {
-        "src": "/logo.jpg",
-        "sizes": "512x512",
-        "type": "image/jpeg"
-      }
-    ]
-  }
+  "name": "FullyFundedHub",
+  "short_name": "FullyFundedHub",
+  "description": "Curated, fully funded scholarships and internships for students who want to study and work abroad.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "/mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

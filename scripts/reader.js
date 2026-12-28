@@ -42,3 +42,18 @@ export function publishedPages(client, table, columns) {
       .range(from, to),
   );
 }
+
+import { queryWithOptionalColumns } from '../src/lib/optional-columns.js';
+// Select optional columns (slug by default) when they exist; progressively
+// strip whichever the schema lacks while migrations are unapplied —
+// including when slug and optional detail columns are both missing.
+export async function publishedPagesOptional(client, table, columns, optional = ['slug']) {
+  const { data } = await queryWithOptionalColumns({
+    columns,
+    optional,
+    attempt: async (cols) => ({ data: await publishedPages(client, table, cols) }),
+  });
+  return data;
+}
+export const publishedPagesMaybeSlug = (client, table, columns) =>
+  publishedPagesOptional(client, table, columns, ['slug']);

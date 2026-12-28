@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+import { batchDraftGate } from '../src/lib/data-quality.js';
 
 const raw = readFileSync(new URL('../editorial/awards.json', import.meta.url));
 export const digest = createHash('sha256').update(raw).digest('hex');
@@ -26,7 +27,7 @@ export function drafts(day = today()) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(a);
   }
-  return [...groups.values()].map(group => {
+  const rows = [...groups.values()].map(group => {
     const a = group[0];
     const multi = group.length > 1;
     const title = a.provider + ' — ' + (multi ? 'Think Big Undergraduate Scholarships' : a.award) + ' 2027';
@@ -36,12 +37,21 @@ export function drafts(day = today()) {
       status:'draft', is_featured:false, opportunity_type:'Scholarship',
       degree_level:a.degree, field_of_study:multi ? 'Multiple undergraduate disciplines' : a.programs,
       funding_type:a.funding==='Fully funded' ? 'Full' : 'Partial',
-      funding_amount:a.funding+' — '+a.coverage.tuition,
+      funding_amount:a.funding+' — '+Object.values(a.coverage).join('; '), // itemise tuition AND living support; label+tuition alone is not Full
       application_url:a.application_url, deadline:a.deadline, deadline_note:a.deadline_note,
       eligibility_criteria:[a.eligibility,a.pakistan,a.fees],
       description:[...detail,'Reviewed '+a.verified_on,...new Set(group.flatMap(x=>x.sources))].join('\n')
     };
   });
+  // Editorial ingest gate: generated drafts must pass the same
+  // data-quality/funding gate as every other pathway. Status stays
+  // 'draft'; error-severity issues fail loudly instead of emitting
+  // drafts that could later be published mislabelled.
+  const gated = batchDraftGate(rows, new Date(day + 'T00:00:00Z'));
+  const blocked = gated.filter(g => g.blockers.length);
+  assert(!blocked.length, 'Draft gate blocked: ' + blocked.map(g =>
+    g.row.title + ' (' + g.blockers.map(b => b.code).join(', ') + ')').join('; '));
+  return gated.map(g => g.row);
 }
 
 // Same institution and award in the same cycle. Shared portals are not identities.

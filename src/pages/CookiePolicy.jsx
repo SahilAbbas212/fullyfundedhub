@@ -1,9 +1,10 @@
 import LegalPage from '@/components/LegalPage';
+import { staticPageMetadata } from '@/content/static-pages';
 import { Link } from 'react-router-dom';
 
 export default function CookiePolicy() {
   return (
-    <LegalPage title="Cookie Policy" description="How FullyFundedHub uses cookies and similar technologies.">
+    <LegalPage title="Cookie Policy" description={staticPageMetadata['/cookie-policy'].description}>
       <p className="text-muted-foreground">Policy revision · December 2026</p>
       <h2>What are cookies?</h2>
       <p>Cookies are small text files stored on your device when you visit a website. They help the site function properly and can improve your browsing experience.</p>

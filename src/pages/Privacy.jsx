@@ -1,8 +1,9 @@
 import LegalPage from '@/components/LegalPage';
+import { staticPageMetadata } from '@/content/static-pages';
 import { Link } from 'react-router-dom';
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" description="How FullyFundedHub collects, uses, and protects your data.">
+    <LegalPage title="Privacy Policy" description={staticPageMetadata['/privacy'].description}>
       <p className="text-muted-foreground">Policy revision · December 2026</p>
       <p>At FullyFundedHub, we take your privacy seriously. This policy explains what data we collect, why we collect it, and your rights regarding that data.</p>
       <h2>Data we collect</h2>

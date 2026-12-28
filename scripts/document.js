@@ -1,3 +1,5 @@
+import { metaDescription, seoTitle } from '../src/lib/metadata.js';
+export { seoTitle };
 const host = 'https://fullyfundedhub.com';
 export function escapeHtml(value) {
   return String(value ?? '').replace(
@@ -31,10 +33,11 @@ export function documentHtml(
   const tags = path
     ? '<link rel="canonical" href="' + escapeHtml(canonical) + '" />'
     : '<meta name="robots" content="noindex, nofollow" />';
+  const headDescription = metaDescription(description);
   const props = {
-    description,
-    'og:description': description,
-    'twitter:description': description,
+    description: headDescription,
+    'og:description': headDescription,
+    'twitter:description': headDescription,
     'og:title': title,
     'twitter:title': title,
     'og:url': canonical,
@@ -50,7 +53,9 @@ export function documentHtml(
     .replace(
       /<meta (name|property)="([^"]+)" content="[^"]*"\s*\/>/g,
       (original, attr, key) =>
-        Object.hasOwn(props, key)
+        key === 'og:url' && !canonical
+          ? ''
+          : Object.hasOwn(props, key)
           ? '<meta ' +
             attr +
             '="' +
@@ -69,6 +74,8 @@ export function documentHtml(
         escapeHtml(description) +
         '</p>' +
         body +
-        '<p><a href="/">Home</a> · <a href="/opportunities">Opportunities</a> · <a href="/guides">Guides</a> · <a href="/blog">Articles</a></p></main></div>',
+        '<nav aria-label="Site"><p><a href="/">Home</a> · <a href="/opportunities">Opportunities</a> · <a href="/guides">Guides</a> · <a href="/blog">Articles</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/faq">FAQ</a></p>' +
+        '<p><a href="/editorial-policy">Editorial policy</a> · <a href="/advertising">Advertising</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a> · <a href="/cookie-policy">Cookie policy</a></p></nav></main></div>',
     );
 }
+

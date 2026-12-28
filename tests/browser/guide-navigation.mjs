@@ -33,7 +33,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'fee guide horizontal overflow at ' + width);
     await page.goto(base + '/', {waitUntil: 'domcontentloaded'});
     await page.getByRole('heading', {level: 1, name: /Fully funded\s*scholarships\./i}).waitFor();
-    const guideLink = page.getByRole('link', {name: /International undergraduate scholarships: 2027 application guide/i});
+    const guideLink = page.getByRole('link', {name: 'Read the 2027 undergraduate scholarship guide'});
     assert.equal(await guideLink.getAttribute('href'), '/guides/undergraduate');
     const channel = page.getByRole('link', {name: 'Join our WhatsApp channel'});
     await channel.waitFor({state: 'visible'});
@@ -50,7 +50,7 @@ try {
     if (width < 1280) await page.getByRole('button', {name: 'Open menu'}).click();
     await page.getByRole('navigation', {name: 'Main'}).getByRole('link', {name: 'Guides', exact: true}).click();
     await page.waitForURL(base + '/guides');
-    await page.getByRole('heading', {name: /Scholarship field guides/i}).waitFor();
+    await page.getByRole('heading', {name: /Scholarship guides: deadlines, fees and funding checks/i}).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'horizontal overflow at ' + width);
     await page.getByRole('link', {name: /International undergraduate scholarships: 2027 application guide/i}).click();
     await page.waitForURL(base + '/guides/undergraduate');

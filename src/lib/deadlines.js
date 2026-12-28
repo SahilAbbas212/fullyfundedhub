@@ -38,7 +38,7 @@ function fold(line) {
   return output;
 }
 
-function eventBlock({ id, title, deadline }, now) {
+function eventBlock({ id, title, deadline, url }, now) {
   const day = deadline?.slice(0, 10);
   if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || daysUntil(day, now) === null ||
       daysUntil(day, now) < 0 || new Date(day).toISOString().slice(0, 10) !== day) return null;
@@ -49,7 +49,12 @@ function eventBlock({ id, title, deadline }, now) {
     'DTSTAMP:' + now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'),
     'DTSTART;VALUE=DATE:' + day.replaceAll('-', ''),
     'SUMMARY:Application deadline — ' + summary,
-    'URL:https://fullyfundedhub.com/opportunities/' + safeId,
+    // Callers may point the event at a guide instead of a listing; only a
+    // clean https URL on our own origin is honoured, anything else falls
+    // back to the listing URL.
+    'URL:' + (/^https:\/\/fullyfundedhub\.com\/[^\s]*$/.test(url || '')
+      ? url
+      : 'https://fullyfundedhub.com/opportunities/' + safeId),
     'DESCRIPTION:Confirm the exact closing time with the official provider.',
     ...(daysUntil(day, now) > 1 ? ['BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Application deadline tomorrow','END:VALARM'] : []),
     'END:VEVENT',

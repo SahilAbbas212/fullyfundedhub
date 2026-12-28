@@ -1,4 +1,5 @@
 import { ShieldCheck, Globe2, Heart, Eye, BadgeCheck, ArrowRight } from 'lucide-react';
+import { staticPageMetadata } from '@/content/static-pages';
 import { Link } from 'react-router-dom';
 import SEO from '@/components/SEO';
 
@@ -29,7 +30,7 @@ export default function About() {
 
   return (
     <div>
-      <SEO title="About FullyFundedHub — Our review process" description="FullyFundedHub started as a personal spreadsheet after one too many dead links and expired deadlines. See how editorial review works." />
+      <SEO {...staticPageMetadata['/about']} />
 
       {/* Hero */}
       <section className="relative border-b border-white/5 bg-surface-1 overflow-hidden">
@@ -58,7 +59,7 @@ export default function About() {
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${v.accent === 'accent' ? 'bg-accent/10' : 'bg-primary/10'}`}>
                   <v.icon className={`w-6 h-6 ${v.accent === 'accent' ? 'text-accent' : 'text-primary'}`} />
                 </div>
-                <h3 className="font-heading text-lg font-bold mb-2">{v.title}</h3>
+                <h2 className="font-heading text-lg font-bold mb-2">{v.title}</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">{v.desc}</p>
               </div>
             </Reveal>
