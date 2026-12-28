@@ -10,14 +10,20 @@ import ReactMarkdown from 'react-markdown';
 import SEO from '@/components/SEO';
 import { Calendar, User, ArrowLeft, ArrowRight } from 'lucide-react';
 import { blogPath, isUuid, isMissingSlugColumn } from '@/lib/slug';
+import { seoTitle } from '@/lib/metadata';
+import { article as articleSchema, breadcrumbList, graph } from '@/lib/structured-data';
 
 export default function BlogPostDetail() {
   const { id } = useParams();
   const {data:post, isPending:loading, isError, refetch} = useQuery({
     queryKey: ['public-article',id], staleTime:60000,
     queryFn: async ({signal}) => {
-      const {data,error} = await supabase.from('blog_posts').select('*')
+      const load = () => supabase.from('blog_posts').select('*')
         .eq('published',true).eq(isUuid(id) ? 'id' : 'slug',id).abortSignal(signal).maybeSingle();
+      const {data,error} = await load();
+      // Slug column not migrated yet: a slug URL cannot exist (404 state),
+      // a UUID URL keeps working because select('*') needs no slug column.
+      if(isMissingSlugColumn(error)) return null;
       if(error) throw error;
       return data;
     }
@@ -55,47 +61,29 @@ export default function BlogPostDetail() {
   }
 
   const tip=articleReading(post.id, tips);
-  const pageUrl = `https://fullyfundedhub.com${blogPath(post)}`;
 
-  const articleJsonLd = {
-    '@type': 'Article',
-    headline: post.title,
-    description: post.excerpt || undefined,
-    image: post.cover_image_url || undefined,
-    datePublished: post.created_at || undefined,
-    dateModified: post.updated_at || post.created_at || undefined,
-    author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'FullyFundedHub' },
-    publisher: {
-      '@type': 'Organization',
-      name: 'FullyFundedHub',
-      logo: { '@type': 'ImageObject', url: 'https://fullyfundedhub.com/logo.jpg' },
-    },
-    mainEntityOfPage: pageUrl,
-  };
-
-  const breadcrumbJsonLd = {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fullyfundedhub.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://fullyfundedhub.com/blog' },
-      { '@type': 'ListItem', position: 3, name: post.title, item: pageUrl },
-    ],
-  };
-
-  const jsonLd = { '@context': 'https://schema.org', '@graph': [articleJsonLd, breadcrumbJsonLd] };
+  const jsonLd = graph(
+    articleSchema({
+      headline: post.title, path: blogPath(post), description: post.excerpt || undefined,
+      image: post.cover_image_url, datePublished: post.created_at || undefined,
+      dateModified: post.updated_at || post.created_at || undefined, author: post.author,
+    }),
+    breadcrumbList([['Home', '/'], ['Blog', '/blog'], [post.title, blogPath(post)]]),
+  );
 
   return (
     <article>
       <SEO
-        title={`${post.title} — FullyFundedHub Blog`}
+        title={seoTitle(post.title, ' — FullyFundedHub Blog')}
         description={post.excerpt || `Read "${post.title}" on the FullyFundedHub blog.`}
         image={post.cover_image_url}
         type="article"
+        canonicalPath={blogPath(post)}
         jsonLd={jsonLd}
       />
       {post.cover_image_url && (
         <div className="relative h-[40vh] min-h-[280px] overflow-hidden">
-          <img src={post.cover_image_url} alt={post.title} className="w-full h-full object-cover" />
+          <img src={post.cover_image_url} alt={post.title} decoding="async" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
         </div>
       )}
@@ -150,7 +138,7 @@ export default function BlogPostDetail() {
               <Link key={r.id} to={blogPath(r)} className="group glass-card glass-card-hover rounded-2xl overflow-hidden">
                 {r.cover_image_url && (
                   <div className="aspect-video overflow-hidden">
-                    <img loading="lazy" decoding="async" src={r.cover_image_url} alt={r.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img loading="lazy" decoding="async" src={r.cover_image_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   </div>
                 )}
                 <div className="p-5">

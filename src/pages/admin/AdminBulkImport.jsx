@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { parseBulkText } from '@/lib/bulkImportParser';
 import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
+import { validateCatalog } from '@/lib/data-quality';
 import { ArrowLeft, Wand2, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 
 export default function AdminBulkImport() {
@@ -60,6 +61,7 @@ export default function AdminBulkImport() {
   };
 
   const includedCount = Object.values(included).filter(Boolean).length;
+  const rowIssues = validateCatalog(parsed);
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -151,6 +153,15 @@ export default function AdminBulkImport() {
                       <label className="block text-xs text-muted-foreground mb-1">Application URL</label>
                       <input className="input-base" value={opp.application_url} onChange={(e) => updateField(i, 'application_url', e.target.value)} />
                     </div>
+                    {(rowIssues.get(i) || []).length > 0 && (
+                      <ul className="sm:col-span-2 lg:col-span-4 space-y-1" aria-label="Data quality issues">
+                        {rowIssues.get(i).map((issue) => (
+                          <li key={issue.code + issue.message} className={`text-xs ${issue.severity === 'error' ? 'text-destructive' : 'text-amber-400'}`}>
+                            {issue.severity === 'error' ? 'Fix before publishing: ' : 'Review: '}{issue.message}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <div className="sm:col-span-2 lg:col-span-4">
                       <label className="block text-xs text-muted-foreground mb-1">Description</label>
                       <textarea rows={4} className="input-base resize-none text-xs" value={opp.description} onChange={(e) => updateField(i, 'description', e.target.value)} />

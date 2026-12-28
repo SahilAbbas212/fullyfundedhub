@@ -32,7 +32,7 @@ export default function Blog() {
         <Link className="inline-block mt-3 text-primary underline" to="/guides">Explore funding and eligibility guides →</Link>
       </div>
       {isError ? <CatalogError label="articles" retry={refetch}/> : loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="status" aria-label="Loading articles">
           {[...Array(6)].map((_, i) => <div key={i} className="h-80 rounded-2xl glass-card animate-pulse" />)}
         </div>
       ) : posts.length > 0 ? (
@@ -49,7 +49,7 @@ export default function Blog() {
                   {post.cover_image_url ? (
                     <img
                       src={post.cover_image_url}
-                      alt={post.title}
+                      alt=""
                       loading="lazy" decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
@@ -67,7 +67,7 @@ export default function Blog() {
                   )}
                 </div>
                 <div className="p-5 flex flex-col flex-1">
-                  <h3 className="font-heading text-lg font-bold leading-snug group-hover:text-primary transition-colors line-clamp-2">{post.title}</h3>
+                  <h2 className="font-heading text-lg font-bold leading-snug group-hover:text-primary transition-colors line-clamp-2">{post.title}</h2>
                   {post.excerpt && <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{post.excerpt}</p>}
                   <div className="mt-auto pt-4 flex items-center gap-4 text-xs text-muted-foreground">
                     {post.author && <span className="flex items-center gap-1.5"><User className="w-3 h-3" /> {post.author}</span>}

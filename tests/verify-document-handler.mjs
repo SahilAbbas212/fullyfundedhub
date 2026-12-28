@@ -10,6 +10,7 @@ globalThis.fetch = async (input) => {
   seen.push(url);
   assert.equal(url.hostname, 'example.invalid');
   if (reply === 'opportunity') return new Response(JSON.stringify({
+    id: '11111111-1111-1111-1111-111111111111',
     title: 'Fixture scholarship', country: 'Example', organization: 'Example university',
     deadline: '2027-08-15', funding_type: 'Full', funding_amount: 'Full tuition — fees only',
     description: 'Published opportunity overview.', eligibility_criteria: ['Eligible applicants'],
@@ -19,6 +20,8 @@ globalThis.fetch = async (input) => {
   if (reply === 'failure') return new Response('server error', {status: 500});
   if (reply === 'missing') return new Response('null', {status: 200, headers: {'content-type': 'application/json'}});
   return new Response(JSON.stringify({
+    id: '11111111-1111-1111-1111-111111111111',
+    ...(reply === 'slugged' ? {slug: 'fixture-article'} : {}),
     title: 'Fixture article',
     excerpt: 'A published example.',
     content: '# Fixture article\n\n## Eligibility\nCheck the official notice.\n\n<script>alert(1)</script>',
@@ -55,6 +58,13 @@ assert.match(res.body, /Eligible applicants/);
 assert.match(res.body, /href="https:\/\/example.edu\/apply"/);
 assert.equal(seen[1].searchParams.get('status'), 'eq.published');
 assert.doesNotMatch(seen[1].searchParams.get('select'), /raw_notes/);
+
+// UUID request for a slugged row: single-hop 301 to the slug URL.
+reply = 'slugged';
+res = response();
+await handler(request, res);
+assert.equal(res.code, 301);
+assert.equal(res.headers.Location, '/blog/fixture-article');
 
 reply = 'missing';
 res = response();

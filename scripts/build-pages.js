@@ -8,6 +8,7 @@ import { renderHomeResources } from './render-home-resources.js';
 import { adSetup } from '../src/lib/commerce.js';
 import { trustBody } from './prerender-trust.js';
 import { recordPath } from '../src/lib/slug.js';
+import { breadcrumbList, graph, itemList, webPage } from '../src/lib/structured-data.js';
 import { loadEnv } from 'vite';
 const dir = resolve(process.argv[2] || 'dist');
 const env = loadEnv('production', process.cwd(), 'VITE_');
@@ -50,11 +51,29 @@ async function listingLinks() {
       opportunities: '<h2>Current opportunities</h2><ul>' +
         opps.map((o) => item('opportunities', o, [o.country, o.degree_level, o.deadline ? 'deadline ' + String(o.deadline).slice(0, 10) : ''].filter(Boolean).join(' · '))).join('') + '</ul>',
       blog: '<h2>Latest articles</h2><ul>' + posts.map((b) => item('blog', b)).join('') + '</ul>',
+      opportunityItems: opps.map((o) => [o.title, recordPath('opportunities', o)]),
+      blogItems: posts.map((b) => [b.title, recordPath('blog', b)]),
     };
   } catch {
-    return { opportunities: '', blog: '' };
+    return { opportunities: '', blog: '', opportunityItems: [], blogItems: [] };
   }
 }
+// Prerendered H1 must match the React H1, not the SEO <title>.
+const HEADINGS = {
+  '/': homeHeading.join(' '),
+  '/opportunities': 'All Opportunities',
+  '/blog': 'Study Abroad Blog',
+  '/about': 'Built by a student, for students.',
+  '/contact': 'Get in touch',
+  '/faq': 'Frequently Asked Questions',
+  '/privacy': 'Privacy Policy',
+  '/terms': 'Terms & Conditions',
+  '/disclaimer': 'Disclaimer',
+  '/cookie-policy': 'Cookie Policy',
+  '/advertising': 'Advertising and partnerships',
+  '/editorial-policy': 'Editorial policy',
+  '/guides': 'Scholarship field guides',
+};
 const listings = await listingLinks();
 for (const [path, title, description] of pages) {
   const guide = guides.find((g) => guidePath(g.slug) === path);
@@ -82,12 +101,26 @@ for (const [path, title, description] of pages) {
       : path === '/opportunities' ? '<h2>Explore the funding directory</h2><p>Search scholarships and internships by country, degree level and field of study. Compare tuition and living support, and check each provider’s requirements and closing time before applying.</p><p><a href="/guides">Explore scholarship guides</a> for help comparing funding and eligibility.</p>' + listings.opportunities
       : path === '/blog' ? '<p>Practical advice on scholarships, application essays, interviews, funding and visas.</p>' + listings.blog + '<p><a href="/guides">Explore scholarship guides</a></p>'
       : trustBody(path);
+  const pageGraph = graph(
+    webPage({ name: guide ? guide.title : title, path, description }),
+    guide
+      ? breadcrumbList([['Home', '/'], ['Field guides', '/guides'], [guide.title, path]])
+      : null,
+    path === '/guides'
+      ? itemList(guides.map((g) => [g.title, guidePath(g.slug)]))
+      : path === '/opportunities' && listings.opportunityItems.length
+        ? itemList(listings.opportunityItems)
+        : path === '/blog' && listings.blogItems.length
+          ? itemList(listings.blogItems)
+          : null,
+  );
   emit(path === '/' ? 'index.html' : path.slice(1) + '/index.html', {
     path,
     title,
     description,
     body,
-    heading: path === '/' ? homeHeading.join(' ') : title,
+    graph: pageGraph,
+    heading: HEADINGS[path] || (guide ? guide.title : title.replace(/ — FullyFundedHub$/, '')),
   });
 }
 emit('private.html', {

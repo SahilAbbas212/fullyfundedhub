@@ -5,6 +5,9 @@ import { guides, guidePath } from '@/content/guides';
 import PageNotFound from '@/lib/PageNotFound';
 import { useCatalog } from '@/hooks/useCatalog';
 import { byDeadline, daysUntil, filterKeys, matches } from '@/lib/catalog';
+import { opportunityPath } from '@/lib/slug';
+import { seoTitle } from '@/lib/metadata';
+import { breadcrumbList, graph, itemList, webPage } from '@/lib/structured-data';
 
 const GpaCalculator = lazy(() => import('@/components/GpaCalculator'));
 const StudyCostCalculator = lazy(() => import('@/components/StudyCostCalculator'));
@@ -23,7 +26,7 @@ function GuideListings({ guide }) {
       <ul className="space-y-3">
         {results.map(row => (
           <li key={row.id}>
-            <Link className="text-primary underline underline-offset-4" to={'/opportunities/' + row.id}>{row.title}</Link>
+            <Link className="text-primary underline underline-offset-4" to={opportunityPath(row)}>{row.title}</Link>
           </li>
         ))}
       </ul>
@@ -58,22 +61,14 @@ export default function Guides() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-12 sm:py-20">
       <SEO
-        title={title + ' — FullyFundedHub'}
+        title={seoTitle(title)}
         description={description}
-        jsonLd={
-          list
-            ? {
-                '@context': 'https://schema.org',
-                '@type': 'BreadcrumbList',
-                itemListElement: list.map(([name, item], i) => ({
-                  '@type': 'ListItem',
-                  name,
-                  item,
-                  position: i + 1,
-                })),
-              }
-            : undefined
-        }
+        canonicalPath={g ? guidePath(g.slug) : '/guides'}
+        jsonLd={graph(
+          webPage({ name: title, path: g ? guidePath(g.slug) : '/guides', description }),
+          list ? breadcrumbList(list.map(([name, item]) => [name, item.replace('https://fullyfundedhub.com', '') || '/'])) : null,
+          g ? null : itemList(guides.map((x) => [x.title, guidePath(x.slug)])),
+        )}
       />
       <div className="max-w-3xl">
         <Link className="eyebrow" to="/guides">

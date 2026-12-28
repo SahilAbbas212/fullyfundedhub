@@ -5,7 +5,8 @@ import { renderOpportunity } from '../scripts/render-opportunity.js';
 import { readFile } from 'node:fs/promises';
 import { reader } from '../scripts/reader.js';
 import { documentHtml, escapeHtml as esc, seoTitle } from '../scripts/document.js';
-import { isUuid, isValidSlug, isMissingSlugColumn, recordPath } from '../src/lib/slug.js';
+import { isUuid, isValidSlug, isMissingSlugColumn, recordPath, detailRedirect } from '../src/lib/slug.js';
+import { article as articleSchema, breadcrumbList, graph as graphOf, webPage } from '../src/lib/structured-data.js';
 
 // Detail documents for /opportunities/<id-or-slug> and /blog/<id-or-slug>.
 // UUID URLs keep working forever: when the row has a slug, a UUID request
@@ -33,7 +34,7 @@ export default async function handler(req, res) {
     const article = section === 'blog';
     const table = article ? 'blog_posts' : 'opportunities';
     const columns = article
-      ? 'id,title,excerpt,content,cover_image_url,created_at,updated_at'
+      ? 'id,title,excerpt,content,cover_image_url,created_at,updated_at,author'
       : 'id,title,country,organization,degree_level,field_of_study,funding_type,funding_amount,deadline,deadline_note,description,benefits,eligibility_criteria,application_steps,application_url';
     const client = reader(process.env);
     const query = (withSlug) =>
@@ -57,43 +58,30 @@ export default async function handler(req, res) {
     if (error) throw error;
     if (!data) return await missing();
     const path = recordPath(section, data);
-    if (isUuid(id) && path !== '/' + section + '/' + id) {
-      res.setHeader('Location', path);
+    const redirect = detailRedirect(section, id, data);
+    if (redirect) {
+      res.setHeader('Location', redirect);
       return res.status(301).end();
     }
-    const page = 'https://fullyfundedhub.com' + path;
     const description = article ? (data.excerpt || data.title)
       .trim()
       .replace(/\s+/g, ' ')
       .slice(0, 160) : opportunitySummary(data);
-    const graph = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        {
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            ['Home', '/'],
-            [article ? 'Blog' : 'Opportunities', '/' + section],
-            [data.title, path],
-          ].map(([name, url], i) => ({
-            '@type': 'ListItem',
-            position: i + 1,
-            name,
-            item: 'https://fullyfundedhub.com' + url,
-          })),
-        },
-      ],
-    };
-    if (article)
-      graph['@graph'].push({
-        '@type': 'Article',
-        headline: data.title,
-        mainEntityOfPage: page,
-        datePublished: data.created_at,
-        dateModified: data.updated_at || data.created_at,
-        image: data.cover_image_url || undefined,
-        publisher: { '@type': 'Organization', name: 'FullyFundedHub' },
-      });
+    const graph = graphOf(
+      webPage({ name: data.title, path, description }),
+      breadcrumbList([
+        ['Home', '/'],
+        [article ? 'Blog' : 'Opportunities', '/' + section],
+        [data.title, path],
+      ]),
+      article
+        ? articleSchema({
+            headline: data.title, path, description,
+            image: data.cover_image_url, datePublished: data.created_at,
+            dateModified: data.updated_at || data.created_at, author: data.author,
+          })
+        : null,
+    );
     const breadcrumb =
       '<nav aria-label="Breadcrumb"><ol>' +
       '<li><a href="/">Home</a></li>' +
@@ -110,7 +98,7 @@ export default async function handler(req, res) {
         article,
         graph,
         body: breadcrumb + (article
-          ? renderReadingNote(data.id) + (data.content ? renderArticle(data.content) : '<p>Article content is unavailable.</p>') + renderRelatedReading(data.id)
+          ? (data.author || data.created_at ? '<p>' + (data.author ? 'By ' + esc(data.author) : '') + (data.author && data.created_at ? ' · ' : '') + (data.created_at ? 'Published ' + esc(String(data.created_at).slice(0, 10)) : '') + '</p>' : '') + renderReadingNote(data.id) + (data.content ? renderArticle(data.content) : '<p>Article content is unavailable.</p>') + renderRelatedReading(data.id)
           : renderOpportunity(data)),
       }),
     );

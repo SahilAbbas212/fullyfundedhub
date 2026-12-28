@@ -1,5 +1,6 @@
 import { guides, guidePath, homeSearchMetadata } from '../src/content/guides.js';
 import { directorySearchMetadata } from '../src/lib/catalog.js';
+import { seoTitle } from '../src/lib/metadata.js';
 export const pages = [
   [
     '/',
@@ -68,7 +69,7 @@ export const pages = [
   ],
   ...guides.map((g) => [
     guidePath(g.slug),
-    g.title + ' — FullyFundedHub',
+    seoTitle(g.title),
     g.intro,
   ]),
 ];

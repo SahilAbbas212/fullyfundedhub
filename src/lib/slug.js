@@ -89,3 +89,17 @@ export function isMissingSlugColumn(error) {
       /slug/.test(error.message || ''),
   );
 }
+
+/**
+ * Single-hop redirect decision for a detail request. Returns the slug path
+ * only when a UUID was requested and the row has a valid slug; slug requests
+ * and slug-less rows serve 200. The target is never a UUID, so the redirect
+ * cannot chain or loop.
+ */
+export function detailRedirect(section, requestedId, row) {
+  // Only a genuine, valid slug is a redirect target. A slug-less row (or a
+  // row missing its id) must serve 200 at the requested UUID URL — never
+  // redirect to a fabricated path such as /blog/undefined.
+  if (!row || !isUuid(requestedId) || !isValidSlug(row.slug)) return null;
+  return `/${section}/${row.slug}`;
+}

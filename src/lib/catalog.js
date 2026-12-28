@@ -162,3 +162,21 @@ export async function readPages(fetchPage) {
     if (!data.length || rows.length > count) throw new Error('Incomplete catalog');
   }
 }
+
+/** Genuine editorial review date for a row: an explicit reviewed-date
+ *  field when present, else the "Reviewed YYYY-MM-DD" line editors put in
+ *  the description. Null when neither exists — never invent one. */
+export function reviewedDate(row) {
+  const real = (value) => {
+    const day = String(value ?? '').trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+    const parsed = new Date(day + 'T00:00:00Z');
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day ? day : null;
+  };
+  for (const value of [row?.reviewed_at, row?.last_reviewed_at, row?.verified_on]) {
+    const day = real(value);
+    if (day) return day;
+  }
+  const match = String(row?.description ?? '').match(/^Reviewed (\d{4}-\d{2}-\d{2})$/m);
+  return match ? real(match[1]) : null;
+}

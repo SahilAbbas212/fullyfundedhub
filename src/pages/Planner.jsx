@@ -12,6 +12,7 @@ import { useSaved } from '@/hooks/useSaved';
 import { useCatalog } from '@/hooks/useCatalog';
 import { assess, stages, reminders } from '@/lib/planner';
 import { fundingLabel } from '@/lib/catalog';
+import { opportunityPath } from '@/lib/slug';
 import { calendarEvent, deadlineCalendar } from '@/lib/deadlines';
 import CatalogError from '@/components/CatalogError';
 import SEO from '@/components/SEO';
@@ -152,7 +153,7 @@ function Workspace({ account, rows, saved }) {
   const details = (r) => (
     <Link
       className="text-primary font-semibold inline-flex gap-1 items-center"
-      to={'/opportunities/' + r.id}
+      to={opportunityPath(r)}
     >
       View details <ArrowUpRight size={16} />
     </Link>

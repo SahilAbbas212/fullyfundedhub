@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { opportunitySummary } from '@/lib/description';
+import { detailSections, documentChecklist, fundingRows, overviewFacts, sourceReview } from '@/lib/opportunity-detail';
 import { fundingLabel } from '@/lib/catalog';
 import { opportunityPath } from '@/lib/slug';
 import { useParams, Link } from 'react-router-dom';
@@ -11,13 +13,16 @@ import SaveButton from '@/components/SaveButton';
 import OpportunityCard from '@/components/OpportunityCard';
 import SEO from '@/components/SEO';
 import { guidesForOpportunity, guidePath } from '@/content/guides';
-import { Building2, MapPin, GraduationCap, Wallet, ExternalLink, CheckCircle2, ArrowLeft, Calendar, Gift, ListChecks } from 'lucide-react';
+import { seoTitle } from '@/lib/metadata';
+import { breadcrumbList, graph, webPage } from '@/lib/structured-data';
+import { Building2, MapPin, GraduationCap, Wallet, ExternalLink, CheckCircle2, ArrowLeft, Calendar, Gift, ListChecks, ShieldCheck, Share2, Scale, FileCheck2 } from 'lucide-react';
 
 export default function OpportunityDetail() {
   const { id } = useParams();
   const { data: opp, isPending: loading, isError, refetch } = useOpportunity(id);
   const relatedQuery = useRelated(opp);
   const related = relatedQuery.data || [];
+  const [shareState, setShareState] = useState('idle');
 
   if (isError) {
     return <div className="max-w-4xl mx-auto px-4 py-20">
@@ -44,27 +49,31 @@ export default function OpportunityDetail() {
     );
   }
 
-  const reviewed = opp.description?.match(/^Reviewed (\d{4}-\d{2}-\d{2})$/m)?.[1];
+  const review = sourceReview(opp);
+  const facts = overviewFacts(opp);
+  const funding = fundingRows(opp);
+  const checklist = documentChecklist(opp);
+  const sections = detailSections(opp);
   const deadlineStatus = getDeadlineStatus(opp.deadline);
   const daysLeft = getDaysUntil(opp.deadline);
   const official = applicationLink(opp.application_url);
   const pageUrl = `https://fullyfundedhub.com${opportunityPath(opp)}`;
-
-  // The directory cannot reliably establish all job posting requirements.
-  const breadcrumbJsonLd = {
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://fullyfundedhub.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Opportunities', item: 'https://fullyfundedhub.com/opportunities' },
-      { '@type': 'ListItem', position: 3, name: opp.title, item: pageUrl },
-    ],
+  const share = async () => {
+    try {
+      if (navigator.share) { await navigator.share({ title: opp.title, url: pageUrl }); setShareState('shared'); }
+      else { await navigator.clipboard.writeText(pageUrl); setShareState('copied'); }
+    } catch { setShareState('idle'); }
   };
 
-  const jsonLd = { '@context': 'https://schema.org', ...breadcrumbJsonLd };
+  // The directory cannot reliably establish all job posting requirements.
+  const jsonLd = graph(
+    webPage({ name: opp.title, path: opportunityPath(opp), description: opportunitySummary(opp) }),
+    breadcrumbList([['Home', '/'], ['Opportunities', '/opportunities'], [opp.title, opportunityPath(opp)]]),
+  );
 
   return (
     <div>
-      <SEO title={`${opp.title} — FullyFundedHub`} description={opportunitySummary(opp)} jsonLd={jsonLd} />
+      <SEO title={seoTitle(opp.title)} description={opportunitySummary(opp)} canonicalPath={opportunityPath(opp)} jsonLd={jsonLd} />
 
       <div className="detail-banner relative border-b border-white/5 overflow-hidden">
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -83,6 +92,12 @@ export default function OpportunityDetail() {
                 }`}>{fundingLabel(opp)}</span>
                 {opp.is_featured && (
                   <span className="px-3 py-1 rounded-full text-xs font-semibold border bg-primary/15 text-primary border-primary/30">★ Featured</span>
+                )}
+                <CountdownBadge deadline={opp.deadline} deadlineNote={opp.deadline_note} />
+                {review && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border bg-accent/10 text-emerald-400 border-accent/30">
+                    <ShieldCheck className="w-3.5 h-3.5" /> Source reviewed {review.reviewed}
+                  </span>
                 )}
               </div>
 
@@ -111,6 +126,33 @@ export default function OpportunityDetail() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 min-w-0 break-words space-y-8">
+            <section id="overview" aria-labelledby="overview-heading" className="glass-card rounded-2xl p-6 scroll-mt-24">
+              <h2 id="overview-heading" className="font-heading text-xl font-bold mb-4">Overview</h2>
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-4">
+                {facts.map((fact) => (
+                  <div key={fact.label}>
+                    <dt className="text-xs uppercase tracking-wider text-muted-foreground">{fact.label}</dt>
+                    <dd className="mt-1 text-sm font-medium">{fact.value}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-muted-foreground">Deadline status</dt>
+                  <dd className="mt-1"><CountdownBadge deadline={opp.deadline} deadlineNote={opp.deadline_note} /></dd>
+                </div>
+              </dl>
+              {review ? (
+                <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                  <span>Checked against the official source on {review.reviewed}.</span>
+                  <Link className="underline underline-offset-4" to="/editorial-policy">How we check sources</Link>
+                </p>
+              ) : (
+                <p className="mt-5 text-sm text-muted-foreground">
+                  Review date unavailable — confirm current terms on the official page before applying.{' '}
+                  <Link className="underline underline-offset-4" to="/editorial-policy">How we check sources</Link>
+                </p>
+              )}
+            </section>
             <div className={`glass-card rounded-2xl p-6 border-l-4 ${
               deadlineStatus.tone === 'urgent' ? 'border-l-destructive' :
               deadlineStatus.tone === 'approaching' ? 'border-l-amber-500' :
@@ -145,15 +187,9 @@ export default function OpportunityDetail() {
             </div>
 
             {opp.description && (
-              <div>
-                <h2 className="font-heading text-xl font-bold mb-3">Overview</h2>
-                <div className="source-note">
-                  {reviewed
-                    ? 'Last reviewed ' + reviewed
-                    : 'Review date unavailable'}
-                  <Link className="block underline" to="/editorial-policy">How we check sources</Link>
-                  {official && <> Check current terms at <a className="underline" href={official.href} target="_blank" rel="noopener noreferrer">{official.hostname}</a></>}
-                </div>
+              <section id="about" aria-labelledby="about-heading" className="scroll-mt-24">
+                <h2 id="about-heading" className="font-heading text-xl font-bold mb-3">About this opportunity</h2>
+                {official && <p className="source-note">Check current terms at <a className="underline" href={official.href} target="_blank" rel="noopener noreferrer">{official.hostname}</a></p>}
                 <div className="text-muted-foreground leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
                   {opp.description.split('\n').map((line, index) => {
                     const url = applicationLink(line);
@@ -163,13 +199,13 @@ export default function OpportunityDetail() {
                       : <span key={index}>{index > 0 && '\n'}{line}</span>;
                   })}
                 </div>
-              </div>
+              </section>
             )}
 
             {/* BENEFITS — new section */}
             {Array.isArray(opp.benefits) && opp.benefits.length > 0 && (
-              <div>
-                <h2 className="font-heading text-xl font-bold mb-4 flex items-center gap-2">
+              <section id="benefits" aria-labelledby="benefits-heading" className="scroll-mt-24">
+                <h2 id="benefits-heading" className="font-heading text-xl font-bold mb-4 flex items-center gap-2">
                   <Gift className="w-5 h-5 text-primary" /> Benefits
                 </h2>
                 <div className="grid sm:grid-cols-2 gap-3">
@@ -182,13 +218,13 @@ export default function OpportunityDetail() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
             {/* Eligibility */}
             {Array.isArray(opp.eligibility_criteria) && opp.eligibility_criteria.length > 0 && (
-              <div>
-                <h2 className="font-heading text-xl font-bold mb-4">Eligibility Criteria</h2>
+              <section id="eligibility" aria-labelledby="eligibility-heading" className="scroll-mt-24">
+                <h2 id="eligibility-heading" className="font-heading text-xl font-bold mb-4">Eligibility Criteria</h2>
                 <ul className="space-y-3">
                   {opp.eligibility_criteria.map((item, i) => (
                     <li key={i} className="flex items-start gap-3 glass-card rounded-xl p-3.5">
@@ -197,13 +233,32 @@ export default function OpportunityDetail() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             )}
+
+            <section id="documents" aria-labelledby="documents-heading" className="scroll-mt-24">
+              <h2 id="documents-heading" className="font-heading text-xl font-bold mb-2 flex items-center gap-2">
+                <FileCheck2 className="w-5 h-5 text-primary" /> Document checklist
+              </h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                {checklist.source === 'listing'
+                  ? 'Mentioned in this listing — confirm the exact list and formats on the official page.'
+                  : 'Typical documents for applications like this — this listing does not specify its own list, so confirm requirements on the official page.'}
+              </p>
+              <ul className="grid sm:grid-cols-2 gap-3">
+                {checklist.items.map((item) => (
+                  <li key={item} className="flex items-start gap-3 glass-card rounded-xl p-3.5">
+                    <CheckCircle2 className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <span className="text-sm leading-relaxed">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
             {/* APPLICATION STEPS — new section, numbered timeline */}
             {Array.isArray(opp.application_steps) && opp.application_steps.length > 0 && (
-              <div>
-                <h2 className="font-heading text-xl font-bold mb-4 flex items-center gap-2">
+              <section id="how-to-apply" aria-labelledby="how-to-apply-heading" className="scroll-mt-24">
+                <h2 id="how-to-apply-heading" className="font-heading text-xl font-bold mb-4 flex items-center gap-2">
                   <ListChecks className="w-5 h-5 text-accent" /> How to Apply
                 </h2>
                 <div className="relative space-y-1">
@@ -221,21 +276,28 @@ export default function OpportunityDetail() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
-            {opp.funding_amount && (
-              <div>
-                <h2 className="font-heading text-xl font-bold mb-3">Funding Details</h2>
-                <div className="glass-card rounded-xl p-5 flex items-start gap-3">
-                  <Wallet className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-semibold">{fundingLabel(opp)}</p>
-                    <p className="text-sm text-muted-foreground mt-1">{opp.funding_amount}</p>
-                  </div>
-                </div>
+            <section id="funding" aria-labelledby="funding-heading" className="scroll-mt-24">
+              <h2 id="funding-heading" className="font-heading text-xl font-bold mb-4 flex items-center gap-2">
+                <Wallet className="w-5 h-5 text-primary" /> Funding details
+              </h2>
+              <div className="glass-card rounded-2xl overflow-hidden">
+                <table className="w-full text-sm">
+                  <caption className="sr-only">Funding summary for {opp.title}</caption>
+                  <tbody>
+                    {funding.map((row) => (
+                      <tr key={row.label} className="border-b border-white/5 last:border-0">
+                        <th scope="row" className="px-5 py-3.5 text-left align-top font-medium text-muted-foreground w-36 sm:w-44">{row.label}</th>
+                        <td className="px-5 py-3.5 leading-relaxed">{row.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            )}
+              <p className="mt-3 text-xs text-muted-foreground">Coverage is summarised from the official call as reviewed; the provider’s terms prevail if they differ.</p>
+            </section>
           </div>
 
           <div className="min-w-0 break-words space-y-4">
@@ -259,38 +321,35 @@ export default function OpportunityDetail() {
                 Opens {official.hostname}
               </p>}
 
-              <div className="mt-6 pt-6 border-t border-white/5 space-y-3 text-sm">
-                {opp.organization && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">Organization</span>
-                    <span className="font-medium text-right">{opp.organization}</span>
-                  </div>
-                )}
-                {opp.country && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">Country</span>
-                    <span className="font-medium">{opp.country}</span>
-                  </div>
-                )}
-                {opp.degree_level && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">Level</span>
-                    <span className="font-medium">{opp.degree_level}</span>
-                  </div>
-                )}
-                {opp.field_of_study && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">Field</span>
-                    <span className="font-medium text-right">{opp.field_of_study}</span>
-                  </div>
-                )}
+              <div className="mt-5 grid grid-cols-2 gap-2">
+                <Link to={'/planner?item=' + opp.id}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-medium hover:bg-primary/10 hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary">
+                  <Scale size={16} aria-hidden="true" /> Compare
+                </Link>
+                <button type="button" onClick={share}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-medium hover:bg-primary/10 hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary">
+                  <Share2 size={16} aria-hidden="true" />
+                  <span aria-live="polite">{shareState === 'copied' ? 'Link copied' : shareState === 'shared' ? 'Shared' : 'Share'}</span>
+                </button>
               </div>
+              <p className="mt-2 text-center text-xs text-muted-foreground">Save with the heart above; compare funding and track deadlines in the planner.</p>
+
+              <nav aria-label="On this page" className="mt-6 pt-6 border-t border-white/5">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">On this page</h2>
+                <ul className="space-y-1.5 text-sm">
+                  {sections.map((section) => (
+                    <li key={section.id}>
+                      <a href={'#' + section.id} className="block rounded-lg px-2 py-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary">{section.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </div>
           </div>
         </div>
 
-        <section className="mt-10 glass-card rounded-2xl p-5">
-          <h2 className="font-heading text-xl font-bold mb-3">Guides for this application</h2>
+        <section id="guides" aria-labelledby="guides-heading" className="mt-10 glass-card rounded-2xl p-5 scroll-mt-24">
+          <h2 id="guides-heading" className="font-heading text-xl font-bold mb-3">Guides for this application</h2>
           <ul className="space-y-2">
             {guidesForOpportunity(opp).map(guide => (
               <li key={guide.slug}><Link className="text-primary underline underline-offset-4" to={guidePath(guide.slug)}>{guide.title}</Link></li>
@@ -300,12 +359,12 @@ export default function OpportunityDetail() {
 
         {relatedQuery.isError && <CatalogError retry={relatedQuery.refetch} label="related opportunities" />}
         {related.length > 0 && (
-          <div className="mt-16">
-            <h2 className="font-heading text-2xl font-bold mb-6">Related opportunities</h2>
+          <section id="related" aria-labelledby="related-heading" className="mt-16 scroll-mt-24">
+            <h2 id="related-heading" className="font-heading text-2xl font-bold mb-6">Related opportunities</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {related.map((r) => <OpportunityCard key={r.id} opportunity={r} />)}
             </div>
-          </div>
+          </section>
         )}
       </div>
     </div>

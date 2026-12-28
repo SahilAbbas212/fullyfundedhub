@@ -1,3 +1,5 @@
+import { metaDescription, seoTitle } from '../src/lib/metadata.js';
+export { seoTitle };
 const host = 'https://fullyfundedhub.com';
 export function escapeHtml(value) {
   return String(value ?? '').replace(
@@ -31,10 +33,11 @@ export function documentHtml(
   const tags = path
     ? '<link rel="canonical" href="' + escapeHtml(canonical) + '" />'
     : '<meta name="robots" content="noindex, nofollow" />';
+  const headDescription = metaDescription(description);
   const props = {
-    description,
-    'og:description': description,
-    'twitter:description': description,
+    description: headDescription,
+    'og:description': headDescription,
+    'twitter:description': headDescription,
     'og:title': title,
     'twitter:title': title,
     'og:url': canonical,
@@ -50,7 +53,9 @@ export function documentHtml(
     .replace(
       /<meta (name|property)="([^"]+)" content="[^"]*"\s*\/>/g,
       (original, attr, key) =>
-        Object.hasOwn(props, key)
+        key === 'og:url' && !canonical
+          ? ''
+          : Object.hasOwn(props, key)
           ? '<meta ' +
             attr +
             '="' +
@@ -74,13 +79,3 @@ export function documentHtml(
     );
 }
 
-// Keep <title> within ~65 chars: drop the brand suffix first, then truncate
-// at a word boundary. The full title still appears as the page H1.
-export function seoTitle(title, suffix = ' — FullyFundedHub') {
-  const clean = String(title ?? '').replace(/\s+/g, ' ').trim();
-  if ((clean + suffix).length <= 65) return clean + suffix;
-  if (clean.length <= 65) return clean;
-  const cut = clean.slice(0, 64);
-  const lastSpace = cut.lastIndexOf(' ');
-  return (lastSpace > 30 ? cut.slice(0, lastSpace) : cut).trim() + '…';
-}

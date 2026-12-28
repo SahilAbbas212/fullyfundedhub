@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/api/supabaseClient';
 import { Save, Send, Sparkles, ArrowLeft } from 'lucide-react';
 import { slugifyTitle, isValidSlug, isMissingSlugColumn } from '@/lib/slug';
+import { validateOpportunity } from '@/lib/data-quality';
 
 const emptyForm = {
   title: '', organization: '', country: '', country_code: '',
@@ -19,6 +20,7 @@ export default function AdminOpportunityForm() {
   const [eligibilityText, setEligibilityText] = useState('');
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [qualityIssues, setQualityIssues] = useState([]);
 
   // Load existing if editing
   useEffect(() => {
@@ -51,6 +53,11 @@ export default function AdminOpportunityForm() {
   };
 
   const handleSave = async (publish = false) => {
+    if (publish) {
+      const issues = validateOpportunity({ ...form, eligibility_criteria: eligibilityText.split('\n').filter(Boolean) });
+      setQualityIssues(issues);
+      if (issues.some((i) => i.severity === 'error')) return;
+    }
     setLoading(true);
     const criteriaArray = eligibilityText.split('\n').map((s) => s.trim()).filter(Boolean);
     const { id: _id, created_at, updated_at, ...rest } = form;
@@ -190,6 +197,15 @@ export default function AdminOpportunityForm() {
         </FormField>
 
         {/* Action buttons */}
+        {qualityIssues.length > 0 && (
+          <ul className="space-y-1" role="alert" aria-label="Data quality issues">
+            {qualityIssues.map((issue) => (
+              <li key={issue.code + issue.message} className={`text-sm ${issue.severity === 'error' ? 'text-destructive' : 'text-amber-400'}`}>
+                {issue.severity === 'error' ? 'Fix before publishing: ' : 'Review: '}{issue.message}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <button
             onClick={() => handleSave(false)}

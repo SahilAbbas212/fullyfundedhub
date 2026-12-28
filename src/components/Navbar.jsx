@@ -41,6 +41,13 @@ export default function Navbar() {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
   const handleLogout = async () => {
     await logout();
     window.location.href = '/';
@@ -139,7 +146,7 @@ export default function Navbar() {
           <button
             className="xl:hidden p-2 text-foreground"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-expanded={mobileOpen} aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen} aria-controls="mobile-menu" aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -148,6 +155,7 @@ export default function Navbar() {
         {/* Mobile Navigation Dropdown */}
           {mobileOpen && (
             <div
+              id="mobile-menu"
               className="xl:hidden max-h-[80dvh] overflow-y-auto border-t border-white/5"
             >
               <div className="flex flex-col gap-1 py-4">
