@@ -2,7 +2,9 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { documentHtml, escapeHtml as esc } from './document.js';
 import { pages } from './pages.js';
-import { guides, guidePath, featuredGuides } from '../src/content/guides.js';
+import { pakistanLinks, guides, guidePath, featuredGuides } from '../src/content/guides.js';
+import { renderTutorial } from './render-tutorial.js';
+import { hungaryTutorial } from '../src/content/tutorials.js';
 import { homeHeading, homeIntro, homeSearchResources } from '../src/content/home-search.js';
 import { renderHomeResources } from './render-home-resources.js';
 import { adSetup } from '../src/lib/commerce.js';
@@ -83,7 +85,10 @@ const listings = await listingLinks();
 for (const [path, title, description] of pages) {
   const guide = guides.find((g) => guidePath(g.slug) === path);
   const body = guide
-    ? guide.steps
+    ? (guide.slug === 'pakistan' ? '<h2>Find your scholarship route</h2><p>Degree searches include international listings. Confirm Pakistani eligibility with each provider.</p><ul>' +
+        pakistanLinks.map(([label, href]) => '<li><a href="' + esc(href) + '">' + esc(label) + '</a></li>').join('') + '</ul>' : '') +
+      (guide.slug === 'hungary' ? renderTutorial(hungaryTutorial) : '') +
+      guide.steps
         .map(([h, p]) => '<h2>' + esc(h) + '</h2><p>' + esc(p) + '</p>')
         .join('') +
       '<a href="' +

@@ -18,12 +18,13 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   const location = useLocation();
-  const isActive = (path) => location.pathname.startsWith(path);
+  const isActive = (path) => location.pathname === '/guides/pakistan' ? path === location.pathname : location.pathname.startsWith(path);
 
   const isAdmin = user?.role === 'admin';
 
   const navLinks = [
     { label: 'Opportunities', to: '/opportunities' },
+    { label: 'Pakistan', to: '/guides/pakistan' },
     { label: 'Planner', to: '/planner' },
     { label: 'Guides', to: '/guides' },
     { label: 'Blog', to: '/blog' },
@@ -83,7 +84,7 @@ export default function Navbar() {
                 <Link
                   key={link.to} aria-current={isActive(link.to) ? 'page' : undefined}
                   to={link.to} onPointerEnter={() => warmRoute(link.to)} onFocus={() => warmRoute(link.to)}
-                  className={`relative px-3 lg:px-4 py-2 text-sm font-medium transition-colors duration-300 rounded-full ${
+                  className={`relative px-2 py-2 text-sm font-medium transition-colors duration-300 rounded-full ${
                     active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >

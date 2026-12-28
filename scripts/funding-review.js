@@ -37,7 +37,7 @@ export function drafts(day = today()) {
       status:'draft', is_featured:false, opportunity_type:'Scholarship',
       degree_level:a.degree, field_of_study:multi ? 'Multiple undergraduate disciplines' : a.programs,
       funding_type:a.funding==='Fully funded' ? 'Full' : 'Partial',
-      funding_amount:a.funding+' — '+a.coverage.tuition,
+      funding_amount:a.funding+' — '+Object.values(a.coverage).join('; '), // itemise tuition AND living support; label+tuition alone is not Full
       application_url:a.application_url, deadline:a.deadline, deadline_note:a.deadline_note,
       eligibility_criteria:[a.eligibility,a.pakistan,a.fees],
       description:[...detail,'Reviewed '+a.verified_on,...new Set(group.flatMap(x=>x.sources))].join('\n')

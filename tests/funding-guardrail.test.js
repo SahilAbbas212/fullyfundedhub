@@ -77,3 +77,32 @@ test('stored type conflicting with itemised coverage is flagged in both directio
   assert.ok(fundingIssues({ funding_type: 'Partial', funding_amount: 'Full tuition and monthly stipend' }).length >= 1);
   assert.ok(fundingIssues({ funding_type: 'Full', funding_amount: 'Partial funding — contribution towards fees' }).length >= 1);
 });
+
+test('explicit Fully funded label plus tuition alone is not Full without living support', () => {
+  // Label + tuition info only -> Unverified/needs-review.
+  for (const amount of [
+    'Fully funded — tuition fees covered',
+    'Fully funded — tuition waiver for admitted students',
+    'Fully funded',
+  ]) {
+    const a = fundingAssessment({ funding_type: 'Full', funding_amount: amount });
+    assert.equal(a.class, 'Unverified', amount);
+    assert.equal(a.status, 'needs-review', amount);
+    assert.equal(matches({ funding_type: 'Full', funding_amount: amount }, { funding_type: 'Full' }, ''), false, amount);
+  }
+  // Label + tuition + living support -> Full.
+  for (const amount of [
+    'Fully funded — tuition and boarding',
+    'Fully funded — tuition, monthly stipend and accommodation',
+    'Fully funded — tuition plus EUR 1,400/month',
+  ]) {
+    assert.equal(fundingClass({ funding_type: 'Full', funding_amount: amount }), 'Full', amount);
+  }
+  // Tuition + living, no explicit label, full tuition evidenced -> Full.
+  assert.equal(fundingClass({ funding_type: 'Full', funding_amount: 'Full tuition and living allowance' }), 'Full');
+  // Tuition-only award evidenced -> Partial / Full tuition, never Full.
+  assert.equal(fundingClass({ funding_type: 'Full', funding_amount: 'Fully funded — tuition only' }), 'Partial');
+  assert.equal(fundingClass({ funding_type: 'Full', funding_amount: 'Fully funded — 100% tuition' }), 'Full tuition');
+  // Competitive + full coverage stays Full.
+  assert.equal(fundingClass({ funding_type: 'Full', funding_amount: 'Competitive, subject to selection: full tuition, stipend and housing' }), 'Full');
+});

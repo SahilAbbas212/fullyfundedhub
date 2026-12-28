@@ -1,7 +1,9 @@
+import ApplicationTutorial from '@/components/ApplicationTutorial';
+import { hungaryTutorial } from '@/content/tutorials';
 import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import SEO from '@/components/SEO';
-import { guides, guidePath } from '@/content/guides';
+import { pakistanLinks, guides, guidePath } from '@/content/guides';
 import PageNotFound from '@/lib/PageNotFound';
 import { useCatalog } from '@/hooks/useCatalog';
 import { byDeadline, daysUntil, filterKeys, matches } from '@/lib/catalog';
@@ -103,6 +105,16 @@ export default function Guides() {
         <div className="max-w-3xl mt-9">
           {g.slug === 'gpa-calculator' && <Suspense fallback={<p role="status">Loading calculator…</p>}><GpaCalculator /></Suspense>}
           {g.slug === 'scholarship-cost-calculator' && <Suspense fallback={<p role="status">Loading calculator…</p>}><StudyCostCalculator /></Suspense>}
+          {g.slug === 'pakistan' && (
+            <section className="glass-card rounded-2xl p-6 mb-8">
+              <h2 className="font-heading text-xl font-bold">Find your scholarship route</h2>
+              <p className="my-3 text-sm">Degree searches include international listings. Confirm Pakistani eligibility with each provider.</p>
+              <div className="flex flex-wrap gap-3">
+                {pakistanLinks.map(([label, to]) => <Link key={to} to={to} className="rounded-xl bg-primary/10 px-4 py-3 text-sm font-semibold text-primary hover:underline">{label} →</Link>)}
+              </div>
+            </section>
+          )}
+          {g.slug === 'hungary' && <ApplicationTutorial tutorial={hungaryTutorial} />}
           {g.steps.map(([heading, body], i) => (
             <section className="flex gap-4 py-7 border-t" key={heading}>
               <span className="text-primary font-semibold">0{i + 1}</span>

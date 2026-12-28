@@ -36,7 +36,7 @@ const cappedTuitionSignal = /\bup to\b[^.;]{0,30}\b(?:tuition|fees|%)|\b\d{1,2}\
 const conditionalCoverageSignal = /\bsubject to (?:availability|funding)\b|\bconditional (?:funding|coverage|award amount)\b/i;
 const fullTuitionSignal = /\bfull tuition\b|\b100\s*%\s*(?:of\s+)?tuition\b|\ball tuition\b|\btuition(?: fees)?\b[^.;]{0,30}\b(?:fully covered|covered in full|waived in full)\b/i;
 const tuitionSignal = /\btuition\b/i;
-const livingSignal = /\b(?:stipend|living (?:allowance|expenses|costs|support)|monthly allowance|maintenance allowance|accommodation|housing|boarding|rent allowance)\b/i;
+const livingSignal = /\b(?:stipend|living (?:allowance|expenses|costs|support)|monthly allowance|maintenance allowance|accommodation|housing|boarding|rent allowance|salaried|salary)\b|(?:€|EUR|£|GBP|\$|USD|HUF|PKR)\s*[\d,]+(?:\.\d+)?\s*(?:\/|per\s+)(?:month|mo\b)|[\d,]+\s*(?:\/|per\s+)(?:month|mo\b)/i;
 // A living component that is explicitly absent/none is not living support.
 const livingAbsentSignal = /\b(?:no|without|not covered|excluded)\b[^.;]{0,20}\b(?:stipend|living|accommodation|housing)\b|\b(?:stipend|living|accommodation|housing)\b[^.;]{0,20}\b(?:not covered|excluded|none)\b/i;
 
@@ -59,8 +59,11 @@ export function fundingAssessment(row) {
   const components = {
     fullTuition: fullTuitionSignal.test(evidence),
     tuition: tuitionSignal.test(evidence),
-    living: livingSignal.test(evidence) && !livingAbsentSignal.test(evidence)
-      && !livingContributionOnly,
+    // Clause-level: vague "housing assistance, amount unspecified" is not
+    // adequate living-support evidence; a concrete boarding/stipend clause is.
+    living: evidence.split(/[;.]/).some(clause => livingSignal.test(clause)
+      && !/unspecified|assistance/i.test(clause))
+      && !livingAbsentSignal.test(evidence) && !livingContributionOnly,
     competitive: selectionSignals.test(evidence),
   };
   if (!evidence && !claimed) {
@@ -78,10 +81,15 @@ export function fundingAssessment(row) {
     // Full coverage wins even when the award is competitive/selective or
     // an extra (travel etc.) is only a contribution / capped amount.
     cls = 'Full';
-  } else if (segment === 'Fully funded' && components.tuition
+  } else if (segment === 'Fully funded' && components.tuition && components.living
     && !tuitionOnlySignal.test(evidence) && !contributionSignal.test(evidence)
     && !cappedTuitionSignal.test(evidence)) {
-    // Reviewed explicit label backed by itemised tuition coverage.
+    // Reviewed explicit label backed by itemised tuition AND living
+    // support. The label plus tuition info alone is not Full: without
+    // adequate living-support evidence it falls through to Full tuition
+    // (only when full tuition is evidenced), Partial (only when a
+    // tuition-only/contribution/capped award is evidenced), or otherwise
+    // Unverified/needs-review below.
     cls = 'Full';
   } else if (cappedTuitionSignal.test(evidence)) {
     cls = 'Partial';

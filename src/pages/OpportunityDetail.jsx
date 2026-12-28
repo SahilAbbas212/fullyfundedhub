@@ -1,3 +1,6 @@
+import ApplicationTutorial from '@/components/ApplicationTutorial';
+import { tutorialForListing } from '@/content/tutorials';
+import { applicationChecks } from '@/lib/applicationChecks';
 import { useState } from 'react';
 import { opportunitySummary } from '@/lib/description';
 import { detailSections, documentChecklist, fundingRows, overviewFacts, sourceReview } from '@/lib/opportunity-detail';
@@ -56,6 +59,7 @@ export default function OpportunityDetail() {
   const sections = detailSections(opp);
   const deadlineStatus = getDeadlineStatus(opp.deadline);
   const daysLeft = getDaysUntil(opp.deadline);
+  const checks = applicationChecks(opp);
   const official = applicationLink(opp.application_url);
   const pageUrl = `https://fullyfundedhub.com${opportunityPath(opp)}`;
   const share = async () => {
@@ -186,6 +190,13 @@ export default function OpportunityDetail() {
               <DeadlineTools key={opp.id} opportunity={opp} url={pageUrl} />
             </div>
 
+            {checks.length > 0 && (
+              <section className="rounded-xl border p-5">
+                <h2 className="font-heading text-xl font-bold">What to confirm before applying</h2>
+                <ul className="list-disc pl-5 mt-3 space-y-2">{checks.map(check => <li key={check}>{check}</li>)}</ul>
+              </section>
+            )}
+            <Link className="block text-primary underline" to="/guides/pakistan">Applying from Pakistan? Check nomination and document requirements</Link>
             {opp.description && (
               <section id="about" aria-labelledby="about-heading" className="scroll-mt-24">
                 <h2 id="about-heading" className="font-heading text-xl font-bold mb-3">About this opportunity</h2>
@@ -255,6 +266,7 @@ export default function OpportunityDetail() {
               </ul>
             </section>
 
+            <ApplicationTutorial tutorial={tutorialForListing(opp)} />
             {/* APPLICATION STEPS — new section, numbered timeline */}
             {Array.isArray(opp.application_steps) && opp.application_steps.length > 0 && (
               <section id="how-to-apply" aria-labelledby="how-to-apply-heading" className="scroll-mt-24">
